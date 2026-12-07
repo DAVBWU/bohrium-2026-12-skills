@@ -1,0 +1,77 @@
+# Alignment, comparability gate, temporal drift, and retraction rules for literature KG.
+version: "2.0.0"
+
+# pollutant is not a global default. Enable it only when the case
+# lists it under comparability_dimensions / gate_dimensions / condition_keys.
+default_gate_dimensions:
+  - task
+  - metric
+  - units
+  - material
+  - budget
+  - sample_population
+  - protocol
+  - dataset_version
+  - electrode
+  - electrolyte
+
+workorder_extension:
+  rule: >
+    If case.json / workorder lists comparability_dimensions / gate_dimensions /
+    condition_keys, union them with default_gate_dimensions.
+
+gate_outcomes:
+  comparable: "All required dimensions match (including normalized units/chemical formula spacing)."
+  comparable_in_subset: "Comparable only under an explicit subset; record it."
+  not_comparable: "At least one required gate failed; do NOT assert outperforms/true_contradiction."
+  unreported: "Required condition missing on one side; do NOT pretend comparable."
+  both_unreported_inactive: "If BOTH sides omit a dimension, that dimension does not block (still do not invent values)."
+
+alignment_rules:
+  merge_requires_evidence: >
+    Alias/abbreviation merges require dual evidence locators showing same object
+    (e.g., "SEI" expanded as "solid-electrolyte interphase" in the same paper).
+  not_merged_when_conditions_differ: >
+    Same generic term across papers with different electrode / electrolyte /
+    protocol / dataset / sample instance MUST remain distinct nodes logged as
+    not_merged (conflict_kind=different_physical_instance) with explicit rationale.
+  temporal_concept_drift: >
+    Same term across papers separated by >= 5 years or shifted task/protocol paradigm
+    MUST NOT be silently collapsed; log not_merged (conflict_kind=temporal_concept_drift)
+    and optionally link via concept_evolves_from.
+  root_metadata_primary_only: >
+    case.json root DOI/title/authors apply ONLY to the primary paper.
+    Applying them to secondary nodes is illegal.
+
+retraction_and_evolution:
+  retraction_statuses: [active, corrected, expression_of_concern, retracted]
+  propagation_rule: >
+    When a source or node carries retraction_status=retracted, incremental_update.py
+    propagates downstream_retraction_warning along outgoing supports / extends_method /
+    restates_or_replicates edges and lowers affected trust_tier to tier3_flagged_review.
+
+relation_illegality:
+  - id: cooccurrence_as_direct_edge
+    check: "Edge created solely because two names appear in one paragraph, without relational predicate"
+    action: reject_and_log
+  - id: outperforms_without_gate
+    check: "outperforms or true_contradiction while gate status in {not_comparable, unreported}"
+    action: reject_and_log
+  - id: inferred_as_reported
+    check: "evidence_strength/confidence marked reported when marked inferred"
+    action: reject_and_log
+  - id: missing_provenance
+    check: "substantive node/edge missing source_id or paragraph_id or short quote"
+    action: reject_and_log
+  - id: primary_metadata_on_secondary
+    check: "secondary node source metadata copies primary root DOI/title/authors incorrectly"
+    action: reject_and_log
+  - id: forced_merge_without_evidence
+    check: "alias merge without dual locators / merge rationale, or cross-paper merge despite differing conditions"
+    action: reject_and_log
+
+claim_layers:
+  author_claim: "What the authors wrote."
+  evidence_backed_claim: "What the cited evidence actually supports under claim_scope."
+  statement_type: ["own_finding", "citation_of_others", "speculation"]
+  evidence_modalities: ["text", "table", "figure_caption", "formula", "unreported"]

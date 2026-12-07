@@ -1,0 +1,99 @@
+{
+  "_comment": "EXAMPLE ONLY",
+  "alignment_log": [
+    {
+      "alignment_id": "EXAMPLE-align-merge-p1-sei-abbr",
+      "decision": "merged",
+      "left_node_id": "EXAMPLE-n-p1-material-sei",
+      "right_node_id": "EXAMPLE-n-p1-material-sei-expanded",
+      "left_surface": "SEI",
+      "right_surface": "solid-electrolyte interphase",
+      "rationale": "Primary abstract and introduction expand SEI as solid-electrolyte interphase (SEI) in the same paper; dual locators support same-object alias merge within primary.",
+      "evidence_locators": [
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "quote": "solid-electrolyte interphase (SEI) layer"
+        },
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-intro-001",
+          "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to"
+        }
+      ]
+    },
+    {
+      "alignment_id": "EXAMPLE-align-merge-p2-sei-abbr",
+      "decision": "merged",
+      "left_node_id": "EXAMPLE-n-p2-material-sei",
+      "right_node_id": "EXAMPLE-n-p2-material-sei-expanded",
+      "left_surface": "SEI",
+      "right_surface": "solid electrolyte interphase",
+      "rationale": "Secondary abstract/intro expand SEI as solid electrolyte interphase; merge within secondary only.",
+      "evidence_locators": [
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-abs-001",
+          "quote": "The solid electrolyte interphase (SEI) is a key component"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-intro-001",
+          "quote": "The solid electrolyte interphase (SEI) forming at the interface"
+        }
+      ]
+    },
+    {
+      "alignment_id": "EXAMPLE-align-notmerge-cross-sei",
+      "decision": "not_merged",
+      "left_node_id": "EXAMPLE-n-p1-material-sei",
+      "right_node_id": "EXAMPLE-n-p2-material-sei",
+      "left_surface": "SEI (graphite / LiClO4 EC:DMC ultrathin cell)",
+      "right_surface": "SEI (GC / LiPF6 EC:EMC liquid cell)",
+      "rationale": "Same generic term SEI, but electrode, electrolyte, and cell protocol differ; official rule: identical generic method/material terms do not imply the same physical sample. Keep distinct nodes.",
+      "evidence_locators": [
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-method-003",
+          "quote": "single-crystal flake of natural graphite ... serves as the anode"
+        },
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-method-002",
+          "quote": "1 M LiClO 4 in EC:DMC serves as the electrolyte"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-method-002",
+          "quote": "glassy carbon (GC) acting as the working electrode"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-method-001",
+          "quote": "1 M LiPF 6 in EC/EMC = 3/7 (v/v)"
+        }
+      ]
+    },
+    {
+      "alignment_id": "EXAMPLE-align-notmerge-stem-methods",
+      "decision": "not_merged",
+      "left_node_id": "EXAMPLE-n-p1-method-stem-eels",
+      "right_node_id": "EXAMPLE-n-p2-method-ec-lc-stem",
+      "left_surface": "operando STEM-EELS (ultrathin sealed cell)",
+      "right_surface": "operando ec-LC-STEM (Protochips liquid cell)",
+      "rationale": "Both are STEM-family operando methods, but instrumentation modality (EELS spectrum imaging vs electrochemical liquid-cell STEM), cell architecture, and electrodes differ. Do not collapse into one method node.",
+      "evidence_locators": [
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "quote": "EELS in a scanning transmission electron microscope (STEM)"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-abs-001",
+          "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM)"
+        }
+      ]
+    }
+  ]
+}

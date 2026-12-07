@@ -1,0 +1,19 @@
+{
+  "_comment": "EXAMPLE ONLY — illegal co-occurrence edge for validator demo; NOT part of final graph",
+  "edge": {
+    "edge_id": "EXAMPLE-e-ILLEGAL-cooccurrence-sei-dendrite",
+    "subject_id": "EXAMPLE-n-p1-material-sei",
+    "object_id": "EXAMPLE-n-p1-material-li-lih-dendrites",
+    "relation_type": "supports",
+    "direction": "subject_to_object",
+    "cooccurrence_only": true,
+    "derived_from_cooccurrence": true,
+    "evidence_strength": "direct_evidence",
+    "source_id": "EXAMPLE-paper-primary",
+    "paragraph_id": "p-abs-001",
+    "quote": "We observe the growth of Li and LiH dendrites in the SEI",
+    "confidence": "reported",
+    "note": "Bad example: treating mere co-mention as supports without relational analysis. Not kept in final graph; real observes edge already exists.",
+    "page": "unreported"
+  }
+}

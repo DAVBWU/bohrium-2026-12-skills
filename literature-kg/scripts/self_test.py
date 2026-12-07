@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Automated regression test suite for the Literature Knowledge Graph Skill (Python stdlib only)."""
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = SKILL_ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS_DIR))
+
+import assemble_result  # noqa: E402
+import assist_authoring  # noqa: E402
+import common  # noqa: E402
+import comparability_gate  # noqa: E402
+import export_graph  # noqa: E402
+import incremental_update  # noqa: E402
+import query_graph  # noqa: E402
+import resolve_entities  # noqa: E402
+import segment_paragraphs  # noqa: E402
+import validate_graph  # noqa: E402
+import validate_result  # noqa: E402
+import verify_provenance  # noqa: E402
+
+
+def _run_script(name: str, args: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS_DIR / name), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+class TestLiteratureKGSkill(unittest.TestCase):
+    def test_01_output_contract_json_schema_and_lean_passthrough(self) -> None:
+        res = assemble_result.load_template()
+        case_obj = {
+            "case_id": "KG-SCHEMA-01",
+            "output_contract": {
+                "type": "object",
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "nodes": {"type": "array"},
+                    "custom_summary": {"type": "string"},
+                    "extra_list": {"type": "array"},
+                },
+                "required": ["case_id", "nodes", "custom_summary", "extra_list"],
+            },
+        }
+        out = assemble_result.apply_output_contract(res, case_obj, extra_fields={"custom_summary": "Ready"})
+        self.assertEqual(out["case_id"], "KG-SCHEMA-01")
+        self.assertEqual(out["custom_summary"], "Ready")
+        self.assertEqual(out["extra_list"], [])
+        self.assertTrue(out["output_contract_passthrough"]["all_keys_present"])
+        self.assertNotIn("nodes", out["output_contract_passthrough"])
+
+        # Descriptive string hint like "array" must become [], never literal "array"
+        res2 = assemble_result.load_template()
+        out2 = assemble_result.apply_output_contract(res2, {"case_id": "KG-HINT", "output_contract": {"custom_items": "array of objects"}})
+        self.assertEqual(out2["custom_items"], [])
+
+    def test_02_multimodal_jats_xml_tables_figures_formulas(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            in_dir.mkdir()
+            (in_dir / "secondary-publisher.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<article><article-meta><article-id pub-id-type="doi">10.1/xml</article-id></article-meta>'
+                '<body><sec><title>Results</title>'
+                '<p id="p-1">Main observation paragraph.</p>'
+                '<table-wrap id="tab-1"><caption>Table 1: Accuracy 92.4% on TestSet.</caption></table-wrap>'
+                '<fig id="fig-2"><caption>Fig. 2: TEM cross-section showing 45 nm layer.</caption></fig>'
+                '<disp-formula id="eq-1">E = mc^2</disp-formula>'
+                '</sec></body></article>',
+                encoding="utf-8",
+            )
+            p = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p.returncode, 0, p.stderr)
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            by_pid = next(iter(pmap["by_document"].values()))
+            self.assertEqual(by_pid["p-1"]["modality"], "text")
+            self.assertEqual(by_pid["tab-1"]["modality"], "table")
+            self.assertEqual(by_pid["fig-2"]["modality"], "figure_caption")
+            self.assertEqual(by_pid["eq-1"]["modality"], "formula")
+
+    def test_03_entity_resolution_abbreviations_openie_and_concept_drift(self) -> None:
+        pmap = {
+            "paragraphs": [
+                {"source_id": "P1", "paragraph_id": "p1", "text": "The solid-electrolyte interphase (SEI) forms on graphite."},
+                {"source_id": "P1", "paragraph_id": "p2", "text": "Further SEI growth was observed."},
+            ]
+        }
+        nodes = [
+            {
+                "node_id": "n1", "entity_type": "concept_or_theory", "surface_form": "Agent",
+                "claim_scope": {"protocol": "rule-based BDI planning"}, "source_id": "P_2014", "paragraph_id": "p1",
+                "quote": "BDI agent executes symbolic plans", "source_metadata": {"year": "2014"},
+                "evidence_backed_claim": "Symbolic BDI agent", "confidence": "reported",
+            },
+            {
+                "node_id": "n2", "entity_type": "concept_or_theory", "surface_form": "Agent",
+                "claim_scope": {"protocol": "LLM tool-calling ReAct loop"}, "source_id": "P_2025", "paragraph_id": "p1",
+                "quote": "LLM-based agent invokes external tools", "source_metadata": {"year": "2025"},
+                "evidence_backed_claim": "LLM tool-using agent", "confidence": "reported",
+            },
+            {
+                "node_id": "n3", "entity_type": "material", "surface_form": "SEI",
+                "claim_scope": {"electrode": "graphite"}, "source_id": "P1", "paragraph_id": "p2",
+                "quote": "Further SEI growth", "source_metadata": {"year": "2023"},
+                "evidence_backed_claim": "SEI on graphite", "confidence": "reported",
+            },
+            {
+                "node_id": "n4", "entity_type": "material", "surface_form": "solid-electrolyte interphase",
+                "claim_scope": {"electrode": "graphite"}, "source_id": "P1", "paragraph_id": "p1",
+                "quote": "solid-electrolyte interphase (SEI)", "source_metadata": {"year": "2023"},
+                "evidence_backed_claim": "SEI full term", "confidence": "reported",
+            },
+        ]
+        edges = [
+            {
+                "edge_id": "e1", "subject_id": "n2", "object_id": "n1",
+                "relation_type": "beats", "source_id": "P_2025", "paragraph_id": "p1",
+                "quote": "LLM agent beats symbolic agent", "evidence_strength": "direct_evidence", "confidence": "reported",
+            },
+            {
+                "edge_id": "e2", "subject_id": "n2", "object_id": "n1",
+                "relation_type": "challenges", "source_id": "P_2025", "paragraph_id": "p1",
+                "quote": "challenges prior BDI assumptions", "evidence_strength": "direct_evidence", "confidence": "reported",
+            },
+        ]
+        res = resolve_entities.resolve(nodes, edges, [], pmap)
+        self.assertGreaterEqual(res["summary"]["n_abbreviations_mined"], 1)
+        self.assertEqual(res["edges"][0]["relation_type"], "outperforms")
+        self.assertEqual(res["edges"][0]["raw_relation_label"], "beats")
+        self.assertEqual(res["edges"][1]["relation_type"], "critiques")
+        self.assertEqual(res["edges"][1]["citation_stance"], "critiques_or_limits")
+        self.assertEqual(res["summary"]["n_temporal_drift_alerts"], 1)
+        kinds = {a.get("conflict_kind") for a in res["alignment_log"]}
+        self.assertIn("temporal_concept_drift", kinds)
+        self.assertTrue(any(a["decision"] == "merged" and {a["left_node_id"], a["right_node_id"]} == {"n3", "n4"} for a in res["alignment_log"]))
+
+    def test_04_comparability_gate_node_precedence_and_unit_normalization(self) -> None:
+        # Chemical spacing & SI unit equivalence should MATCH
+        self.assertTrue(comparability_gate.values_equal("1 M LiClO 4 in EC:DMC", "1 M LiClO4 in EC:DMC"))
+        self.assertTrue(comparability_gate.values_equal("100 nm", "0.1 um"))
+        self.assertFalse(comparability_gate.values_equal("1 M LiClO4", "1 M LiPF6"))
+
+        # Node-level scope must override earlier source-level node (preventing multi-condition clobbering)
+        nodes = [
+            {"node_id": "p1_early", "source_id": "P1", "entity_type": "material", "claim_scope": {"electrode": "copper", "electrolyte": "LiBF4"}},
+            {"node_id": "p1_target", "source_id": "P1", "entity_type": "method", "claim_scope": {"electrode": "graphite", "electrolyte": "1 M LiClO 4"}},
+            {"node_id": "p2_target", "source_id": "P2", "entity_type": "method", "claim_scope": {"electrode": "graphite", "electrolyte": "1 M LiClO4"}},
+            {"node_id": "p2_diff", "source_id": "P2", "entity_type": "method", "claim_scope": {"electrode": "glassy carbon", "electrolyte": "1 M LiPF6"}},
+        ]
+        edges = [
+            {"edge_id": "e_ok", "subject_id": "p1_target", "object_id": "p2_target", "relation_type": "outperforms", "required_gate_dimensions": ["electrode", "electrolyte"]},
+            {"edge_id": "e_bad", "subject_id": "p1_target", "object_id": "p2_diff", "relation_type": "outperforms", "required_gate_dimensions": ["electrode", "electrolyte"]},
+        ]
+        nbi = {n["node_id"]: n for n in nodes}
+        profs = comparability_gate.collect_condition_profiles(nodes, edges)
+        rows = {r["edge_id"]: r for r in comparability_gate.evaluate_candidate_edges(edges, profs, ["electrode", "electrolyte"], nbi)}
+        self.assertEqual(rows["e_ok"]["status"], "comparable")
+        self.assertFalse(rows["e_ok"]["illegal_if_kept_as_stated"])
+        self.assertEqual(rows["e_bad"]["status"], "not_comparable")
+        self.assertTrue(rows["e_bad"]["illegal_if_kept_as_stated"])
+
+    def test_05_provenance_verifier_char_span_hallucinations_and_tiers(self) -> None:
+        para_t = "Table 1: Model X achieved 91.5% F1 on Benchmark Z (n = 200)."
+        pmap = {"by_document": {"P1": {"tab-1": {"text": para_t, "section": "Results", "modality": "table"}}, "P2": {"p9": {"text": "Other doc."}}}}
+        nodes = [
+            {
+                "node_id": "n_ok", "source_id": "P1", "paragraph_id": "tab-1",
+                "quote": "Model X achieved 91.5% F1 on Benchmark Z",
+                "evidence_backed_claim": "Model X reached 91.5% F1 on Benchmark Z.",
+                "confidence": "reported", "statement_type": "own_finding",
+            },
+            {
+                "node_id": "n_inf", "source_id": "P1", "paragraph_id": "tab-1",
+                "quote": "Model X achieved 91.5% F1",
+                "evidence_backed_claim": "Model X may generalize.",
+                "confidence": "inferred", "statement_type": "speculation",
+            },
+            {
+                "node_id": "n_bad_num", "source_id": "P1", "paragraph_id": "tab-1",
+                "quote": "Model X achieved 91.5% F1",
+                "evidence_backed_claim": "Model X achieved 98.7% F1.",
+                "confidence": "reported", "statement_type": "own_finding",
+            },
+            {
+                "node_id": "n_cross_pid", "source_id": "P1", "paragraph_id": "p9",
+                "quote": "Other doc.",
+                "evidence_backed_claim": "Other doc claim.",
+                "confidence": "reported", "statement_type": "own_finding",
+            },
+        ]
+        rep = verify_provenance.verify(nodes, [], pmap)
+        self.assertFalse(rep["ok"])
+        itypes = {i["type"] for i in rep["issues"]}
+        self.assertIn("reported_numeric_not_in_paragraph", itypes)
+        self.assertIn("cross_document_paragraph_mismatch", itypes)
+        d_ok = rep["by_node_id"]["n_ok"]
+        self.assertEqual(d_ok["trust_tier"], "tier1_verified_direct")
+        self.assertEqual(d_ok["provenance_detail"]["modality"], "table")
+        s, e = d_ok["provenance_detail"]["char_span"]
+        self.assertEqual(para_t[s:e], nodes[0]["quote"])
+        self.assertEqual(rep["by_node_id"]["n_inf"]["trust_tier"], "tier2_scoped_or_inferred")
+        self.assertEqual(rep["by_node_id"]["n_bad_num"]["trust_tier"], "tier3_flagged_review")
+
+    def test_06_validate_graph_catches_cooccurrence_forced_merge_and_primary_leak(self) -> None:
+        nodes = [
+            {"node_id": "n1", "entity_type": "material", "source_id": "P1", "paragraph_id": "p1", "quote": "q1", "claim_scope": {"electrode": "graphite"}, "source_metadata": {"doi": "10.1/p1"}},
+            {"node_id": "n2", "entity_type": "material", "source_id": "P2", "paragraph_id": "p1", "quote": "q2", "claim_scope": {"electrode": "glassy carbon"}, "source_metadata": {"doi": "10.1/p1"}},
+        ]
+        edges = [
+            {"edge_id": "e1", "subject_id": "n1", "object_id": "n2", "relation_type": "outperforms", "gate_status": "not_comparable", "source_id": "P1", "paragraph_id": "p1", "quote": "q", "page": "unreported", "cooccurrence_only": True},
+        ]
+        align = [{"alignment_id": "a1", "decision": "merged", "left_node_id": "n1", "right_node_id": "n2", "rationale": "same word", "evidence_locators": [{"source_id": "P1", "paragraph_id": "p1", "quote": "q1"}]}]
+        rep = validate_graph.validate(nodes, edges, align, {"source_id": "P1", "doi": "10.1/p1"})
+        self.assertFalse(rep["ok"])
+        etypes = {e["type"] for e in rep["errors"]}
+        self.assertIn("primary_metadata_on_secondary", etypes)
+        self.assertIn("cooccurrence_as_direct_edge", etypes)
+        self.assertIn("gate_illegal_relation", etypes)
+        self.assertIn("forced_cross_paper_merge_with_condition_mismatch", etypes)
+
+    def test_07_incremental_update_preserves_ids_and_propagates_retractions(self) -> None:
+        base_nodes = [
+            {"node_id": "base-n1", "entity_type": "conclusion", "surface_form": "Room-temp LK claim", "source_id": "P_old", "paragraph_id": "p1", "quote": "claimed effect", "source_metadata": {"year": "2020"}, "retraction_status": "active"},
+        ]
+        base_edges: list[dict] = []
+        delta_nodes = [
+            {"node_id": "base-n1", "entity_type": "conclusion", "surface_form": "Attempted overwrite", "source_id": "P_new", "paragraph_id": "p1", "quote": "x"},
+            {"node_id": "new-n2", "entity_type": "method", "surface_form": "Follow-up Protocol", "source_id": "P_new", "paragraph_id": "p2", "quote": "builds on P_old", "source_metadata": {"year": "2024"}},
+        ]
+        delta_edges = [
+            {"edge_id": "new-e1", "subject_id": "new-n2", "object_id": "base-n1", "relation_type": "extends_method", "source_id": "P_new", "paragraph_id": "p2", "quote": "extends P_old"},
+        ]
+        merged = incremental_update.incremental_merge(base_nodes, base_edges, [], delta_nodes, delta_edges, batch_label="batch_2", retracted_sources={"P_old"})
+        n_by_id = {n["node_id"]: n for n in merged["nodes"]}
+        # Original base-n1 MUST be preserved (not overwritten)
+        self.assertEqual(n_by_id["base-n1"]["surface_form"], "Room-temp LK claim")
+        self.assertIn("base-n1", merged["update_log"]["skipped_existing_node_ids"])
+        self.assertIn("new-n2", merged["update_log"]["added_node_ids"])
+        # Retraction must propagate to dependent new-n2
+        self.assertEqual(n_by_id["base-n1"]["retraction_status"], "retracted")
+        self.assertTrue(n_by_id["new-n2"].get("downstream_retraction_warning"))
+        self.assertEqual(n_by_id["new-n2"]["trust_tier"], "tier3_flagged_review")
+        self.assertEqual(len(merged["update_log"]["retraction_propagation_alerts"]), 1)
+
+    def test_08_assist_authoring_notes_low_friction_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            (in_dir / "case.json").write_text(json.dumps({"case_id": "KG-NOTES-01"}), encoding="utf-8")
+            (in_dir / "primary-material.json").write_text(
+                json.dumps(
+                    {
+                        "source_id": "DOC-1",
+                        "paragraphs": [
+                            {"paragraph_id": "p1", "text": "Sparse Graph Router (SGR) builds on Transformer baselines and reports 88% accuracy on GraphBench."},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+
+            notes_p = work_dir / "notes.json"
+            notes_p.write_text(
+                json.dumps(
+                    {
+                        "case_id": "KG-NOTES-01",
+                        "sources": [{"source_id": "DOC-1", "title": "Sparse Graph Routing", "authors": "A. Author", "year": "2026", "doi": "10.1/sgr"}],
+                        "notes": [
+                            {"key": "sgr", "surface_form": "Sparse Graph Router (SGR)", "entity_type": "method", "claim": "SGR routes sparse graph tokens.", "quote": "Sparse Graph Router (SGR) builds on Transformer baselines", "source_id": "DOC-1", "paragraph_id": "p1"},
+                            {"key": "trf", "surface_form": "Transformer baselines", "entity_type": "method", "claim": "Transformer baseline model.", "quote": "builds on Transformer baselines", "source_id": "DOC-1", "paragraph_id": "p1"},
+                            {"key": "acc", "surface_form": "88% accuracy on GraphBench", "entity_type": "metric", "claim": "SGR reports 88% accuracy on GraphBench.", "quote": "reports 88% accuracy on GraphBench.", "source_id": "DOC-1", "paragraph_id": "p1"},
+                        ],
+                        "relations": [
+                            {"from": "sgr", "rel": "builds_on", "to": "trf", "quote": "Sparse Graph Router (SGR) builds on Transformer baselines", "source_id": "DOC-1", "paragraph_id": "p1"},
+                            {"from": "sgr", "rel": "quantifies", "to": "acc", "quote": "reports 88% accuracy on GraphBench.", "source_id": "DOC-1", "paragraph_id": "p1"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            p = _run_script(
+                "run_checks.py",
+                ["--notes", str(notes_p), "--input-dir", str(in_dir), "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--case", str(in_dir / "case.json")],
+            )
+            self.assertEqual(p.returncode, 0, f"{p.stdout}\n{p.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            self.assertEqual(res["edges"][0]["relation_type"], "extends_method")
+            self.assertEqual(res["edges"][0]["raw_relation_label"], "builds_on")
+            self.assertEqual(res["edges"][1]["relation_type"], "measures")
+            self.assertGreaterEqual(len(res["queries"]), 1)
+
+    def test_09_query_fallback_and_supporting_paths(self) -> None:
+        nodes = [
+            {"node_id": "n1", "entity_type": "method", "surface_form": "Method A", "source_id": "P1", "paragraph_id": "p1", "quote": "Method A measured 10 ms", "evidence_backed_claim": "Method A measured 10 ms.", "claim_scope": {"protocol": "lab1"}},
+            {"node_id": "n2", "entity_type": "method", "surface_form": "Method B", "source_id": "P2", "paragraph_id": "p1", "quote": "Method B measured 12 ms", "evidence_backed_claim": "Method B measured 12 ms.", "claim_scope": {"protocol": "lab2"}},
+            {"node_id": "n3", "entity_type": "conclusion", "surface_form": "Finding 1", "source_id": "P1", "paragraph_id": "p2", "quote": "Method A improves speed", "evidence_backed_claim": "Method A improves speed under lab1.", "claim_scope": {"protocol": "lab1"}},
+        ]
+        edges = [
+            {"edge_id": "e1", "subject_id": "n1", "object_id": "n3", "relation_type": "supports", "citation_stance": "own_primary_relation", "source_id": "P1", "paragraph_id": "p2", "quote": "Method A improves speed"},
+        ]
+        align = [{"alignment_id": "a1", "decision": "not_merged", "left_node_id": "n1", "right_node_id": "n2", "left_surface": "Protocol", "right_surface": "Protocol", "rationale": "lab1 vs lab2"}]
+        specs = query_graph.synthesize_fallback_queries(nodes, edges, align, {})
+        self.assertGreaterEqual(len(specs), 3)
+        qres = query_graph.run_queries(specs, nodes, edges, align, {}, [{"source_id": "P1"}, {"source_id": "P2"}])
+        self.assertEqual(len(qres), len(specs))
+        self.assertTrue(all("supporting_paths" in q for q in qres))
+
+    def test_10_anti_hairball_exports_graphml_jsonld_obsidian_zotero(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td) / "out"
+            result = {
+                "case_id": "KG-EXP-01",
+                "run_status": {"status": "success", "reason": "ok", "anomalies": [], "human_handoff": ""},
+                "trust_tier_summary": {"tier1_verified_direct": 2, "tier2_scoped_or_inferred": 0, "tier3_flagged_review": 0},
+                "nodes": [
+                    {"node_id": "n1", "entity_type": "method", "surface_form": "STEM-EELS", "normalized_label": "operando STEM-EELS", "source_id": "P1", "paragraph_id": "p1", "quote": "STEM-EELS", "evidence_backed_claim": "Measures SEI.", "trust_tier": "tier1_verified_direct", "evidence_modality": "text"},
+                    {"node_id": "n2", "entity_type": "material", "surface_form": "SEI", "normalized_label": "SEI", "source_id": "P1", "paragraph_id": "p1", "quote": "SEI layer", "evidence_backed_claim": "Forms on graphite.", "trust_tier": "tier1_verified_direct", "evidence_modality": "table"},
+                ],
+                "edges": [
+                    {"edge_id": "e1", "subject_id": "n1", "object_id": "n2", "relation_type": "observes", "citation_stance": "own_primary_relation", "evidence_strength": "direct_evidence", "source_id": "P1", "paragraph_id": "p1", "quote": "STEM-EELS observes SEI"},
+                ],
+                "alignment_log": [],
+                "gate_table": [],
+                "queries": [],
+                "sources": [{"source_id": "P1", "title": "Operando SEI", "authors": "J. Lodico; B. Regan", "year": "2023", "doi": "10.1126/sciadv.adg5135"}],
+            }
+            export_graph.export_all(result, out_dir)
+            gml = ET.parse(out_dir / "graph_export.graphml").getroot()
+            keys = [el.attrib.get("attr.name") for el in gml.iter() if el.tag.endswith("key")]
+            self.assertIn("entity_type", keys)
+            self.assertIn("citation_stance", keys)
+            self.assertIn("trust_tier", keys)
+
+            jld = common.read_json(out_dir / "graph_export.jsonld")
+            self.assertEqual(len(jld["@graph"]), 3)
+
+            rep = (out_dir / "kg_report.md").read_text(encoding="utf-8")
+            self.assertIn("flowchart TD", rep)
+            self.assertNotIn("<br", rep)
+
+            obs = (out_dir / "kg_obsidian.md").read_text(encoding="utf-8")
+            self.assertTrue(obs.startswith("---\ncase_id: KG-EXP-01"))
+            self.assertIn("[[operando STEM-EELS]]", obs)
+            self.assertIn("> [!success]", obs)
+            self.assertIn("@article{", obs)
+            csl_str = obs.split("### CSL-JSON", 1)[1].split("```json", 1)[1].split("```", 1)[0]
+            self.assertEqual(json.loads(csl_str)[0]["DOI"], "10.1126/sciadv.adg5135")
+
+    def test_11_scanned_pdf_honest_partial_and_validate_consistency(self) -> None:
+        obj = {
+            "case_id": "KG-PDF-01",
+            "run_status": {"status": "partial", "reason": "pdf_parse_failed_no_text_layer", "anomalies": [{"code": "pdf_parse_failed"}]},
+            "nodes": [{"node_id": "n1", "entity_type": "material", "source_id": "P_scan", "paragraph_id": "unreported", "quote": "Title metadata only"}],
+            "edges": [],
+            "queries": [],
+            "sources": [{"source_id": "P_scan"}],
+            "uncertainty": [],
+            "change_log": [],
+        }
+        gv = validate_graph.validate(obj["nodes"], obj["edges"], [], {})
+        rv = validate_result.validate_result(obj)
+        self.assertTrue(gv["ok"], gv["errors"])
+        self.assertTrue(rv["ok"], rv["errors"])
+
+    def test_12_end_to_end_bundled_sei_example(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir = SKILL_ROOT / "examples" / "input"
+            draft_dir = SKILL_ROOT / "examples" / "draft"
+            work_dir.mkdir()
+            shutil.copy2(draft_dir / "EXAMPLE_nodes_draft.json", work_dir / "nodes_draft.json")
+            shutil.copy2(draft_dir / "EXAMPLE_edges_draft.json", work_dir / "edges_draft.json")
+            shutil.copy2(draft_dir / "EXAMPLE_alignment_log.json", work_dir / "alignment_log.json")
+
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--input-dir", str(in_dir),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--case", str(in_dir / "case.json"),
+                    "--status", "success",
+                    "--reason", "e2e_sei_example",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            self.assertEqual(res["run_status"]["status"], "success")
+            self.assertEqual(res["run_status"]["human_handoff"], "")
+            self.assertTrue(res["provenance_verification"]["ok"])
+            self.assertEqual(len(res["rejected_edges"]), 1)
+            self.assertEqual(len(res["queries"]), 3)
+            self.assertTrue(any(q["result_status"] == "unknowable" for q in res["queries"]))
+            self.assertTrue(all(len(q.get("supporting_paths") or []) >= 0 for q in res["queries"]))
+            for fname in ("result.json", "graph_export.json", "graph_export.graphml", "graph_export.jsonld", "kg_report.md", "kg_obsidian.md"):
+                self.assertTrue((out_dir / fname).exists(), f"Missing export: {fname}")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

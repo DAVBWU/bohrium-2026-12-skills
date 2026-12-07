@@ -1,0 +1,32 @@
+{
+  "_comment": "EXAMPLE ONLY — corpus manifest for two independent CC-BY papers.",
+  "corpus_id": "EXAMPLE-sei-operando-corpus",
+  "documents": [
+    {
+      "source_id": "EXAMPLE-paper-primary",
+      "role": "primary",
+      "doi": "10.1126/sciadv.adg5135",
+      "title": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+      "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+      "year": 2023,
+      "license": "CC-BY-4.0",
+      "pmcid": "PMC10337899",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10337899/",
+      "source_hash_sha256": "87fa3bea042458759d29db58a0e4edc8aaa0dec6729036968611be826443ea98",
+      "redistribution_note": "CC-BY-4.0 via PMC; excerpts redistributable with attribution."
+    },
+    {
+      "source_id": "EXAMPLE-paper-secondary",
+      "role": "secondary",
+      "doi": "10.1021/acsnano.3c06879",
+      "title": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+      "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+      "year": 2023,
+      "license": "CC-BY-4.0",
+      "pmcid": "PMC10604081",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10604081/",
+      "source_hash_sha256": "8091dbf741959e841f2d7d00b85811576476d9d7b3ef647eb2241344400103bc",
+      "redistribution_note": "CC-BY-4.0 via PMC; excerpts redistributable with attribution."
+    }
+  ]
+}

@@ -1,0 +1,503 @@
+{
+  "_comment": "EXAMPLE ONLY",
+  "nodes": [
+    {
+      "node_id": "EXAMPLE-n-p1-researcher-lodico",
+      "entity_type": "researcher",
+      "surface_form": "Jared J. Lodico",
+      "normalized_label": "Jared J. Lodico",
+      "claim_scope": {
+        "sample": "unreported",
+        "method": "unreported",
+        "metric": "unreported",
+        "conditions": {},
+        "boundary": "author of primary paper"
+      },
+      "author_claim": "unreported",
+      "evidence_backed_claim": "Named as an author of the primary study.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-abs-001",
+      "quote": "we demonstrate operando spectrum imaging of a Li-ion battery anode",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-material-sei",
+      "entity_type": "material",
+      "surface_form": "SEI",
+      "normalized_label": "solid-electrolyte interphase (SEI)",
+      "claim_scope": {
+        "sample": "ultrathin Li-ion fluid cell with natural graphite anode",
+        "method": "operando STEM EELS",
+        "metric": "composition / morphology",
+        "conditions": {
+          "electrode": "natural graphite flake anode",
+          "electrolyte": "1 M LiClO4 in EC:DMC"
+        },
+        "boundary": "SEI observed in primary ultrathin cell under operando STEM-EELS"
+      },
+      "author_claim": "The solid-electrolyte interphase (SEI) layer is a key interfacial structure in Li-ion cells.",
+      "evidence_backed_claim": "Primary text defines SEI as the solid-electrolyte interphase layer at the electrode-electrolyte interface and fingerprints it with EELS.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-intro-001",
+      "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to as the most important and least understood component of the LIB",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported",
+      "claim_overbroad": {
+        "value": "no",
+        "reason": "Scoped to LIB SEI as discussed in-text."
+      }
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-method-stem-eels",
+      "entity_type": "method",
+      "surface_form": "electron energy-loss spectroscopy (EELS) in a scanning transmission electron microscope (STEM)",
+      "normalized_label": "operando STEM-EELS",
+      "claim_scope": {
+        "sample": "ultrathin sealed electrochemical fluid cells",
+        "method": "STEM EELS spectrum imaging",
+        "metric": "spatial + chemical mapping",
+        "conditions": {
+          "protocol": "operando spectrum imaging over charge-discharge cycles"
+        },
+        "boundary": "primary paper method"
+      },
+      "author_claim": "Operando STEM EELS enables spectrum imaging of a Li-ion battery anode over multiple cycles.",
+      "evidence_backed_claim": "Authors demonstrate operando spectrum imaging using EELS in STEM on ultrathin Li-ion cells.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-abs-001",
+      "quote": "using electron energy-loss spectroscopy (EELS) in a scanning transmission electron microscope (STEM)",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-material-graphite-anode",
+      "entity_type": "material",
+      "surface_form": "single-crystal flake of natural graphite",
+      "normalized_label": "natural graphite anode (primary cell)",
+      "claim_scope": {
+        "sample": "mechanically exfoliated natural graphite flake",
+        "method": "fluid-cell assembly",
+        "metric": "unreported",
+        "conditions": {
+          "electrode": "natural graphite anode",
+          "electrolyte": "1 M LiClO4 in EC:DMC"
+        },
+        "boundary": "physical anode instance in primary"
+      },
+      "author_claim": "A single-crystal flake of natural graphite serves as the anode.",
+      "evidence_backed_claim": "Primary describes assembling a cell with a natural-graphite flake anode fixed to a platinum lead.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-method-003",
+      "quote": "a single-crystal flake of natural graphite (1, 36), which serves as the anode (the negative electrode)",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-material-electrolyte-liclo4",
+      "entity_type": "material",
+      "surface_form": "1 M LiClO 4 in EC:DMC",
+      "normalized_label": "1 M LiClO4 in EC:DMC electrolyte",
+      "claim_scope": {
+        "sample": "primary ultrathin fluid cell",
+        "method": "operando STEM EELS",
+        "metric": "unreported",
+        "conditions": {
+          "electrolyte": "1 M LiClO4 in EC:DMC"
+        },
+        "boundary": "electrolyte instance in primary"
+      },
+      "author_claim": "1 M LiClO4 in EC:DMC serves as the electrolyte and lithium source.",
+      "evidence_backed_claim": "Figure caption states a droplet of 1 M LiClO4 in EC:DMC serves as electrolyte and lithium source.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-method-002",
+      "quote": "A droplet of 1 M LiClO 4 in EC:DMC serves as the electrolyte and as the lithium source",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-task-sei-imaging",
+      "entity_type": "task",
+      "surface_form": "operando spectrum imaging of a Li-ion battery anode",
+      "normalized_label": "operando SEI spectrum imaging",
+      "claim_scope": {
+        "sample": "ultrathin Li-ion cells",
+        "method": "STEM EELS",
+        "metric": "chemical fingerprint maps",
+        "conditions": {},
+        "boundary": "primary task"
+      },
+      "author_claim": "Demonstrate operando spectrum imaging of anode SEI chemistry.",
+      "evidence_backed_claim": "Authors perform operando EELS spectrum imaging of graphite-electrolyte interface through lithiations.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-abs-001",
+      "quote": "we demonstrate operando spectrum imaging of a Li-ion battery anode over multiple charge-discharge cycles",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-metric-sei-thickness",
+      "entity_type": "metric",
+      "surface_form": "tens to hundreds of nanometers thick",
+      "normalized_label": "SEI thickness (tens–hundreds nm)",
+      "claim_scope": {
+        "sample": "primary operando ultrathin cell",
+        "method": "operando STEM EELS without invasive processing",
+        "metric": "SEI thickness",
+        "conditions": {
+          "electrode": "natural graphite",
+          "electrolyte": "1 M LiClO4 in EC:DMC",
+          "protocol": "depends on charging conditions"
+        },
+        "boundary": "thickness range under primary charging conditions"
+      },
+      "author_claim": "Under operando conditions the SEI ranges from tens to hundreds of nanometers thick depending on charging conditions.",
+      "evidence_backed_claim": "Primary reports SEI thickness from tens to hundreds of nanometers depending on charging conditions under their operando setup.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-result-002",
+      "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-material-li-lih-dendrites",
+      "entity_type": "material",
+      "surface_form": "Li and LiH dendrites",
+      "normalized_label": "Li and LiH dendrites",
+      "claim_scope": {
+        "sample": "primary graphite-electrolyte interface",
+        "method": "operando STEM EELS",
+        "metric": "observation of growth",
+        "conditions": {},
+        "boundary": "dendrites observed within SEI in primary"
+      },
+      "author_claim": "Li and LiH dendrites grow in the SEI.",
+      "evidence_backed_claim": "Authors observe growth of Li and LiH dendrites in the SEI during operando imaging.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-abs-001",
+      "quote": "We observe the growth of Li and LiH dendrites in the SEI and fingerprint the SEI itself",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
+      "entity_type": "conclusion",
+      "surface_form": "chemically heterogeneous SEI that consists primarily of inorganic Li compounds",
+      "normalized_label": "SEI primarily inorganic Li compounds (heterogeneous)",
+      "claim_scope": {
+        "sample": "primary operando cell",
+        "method": "operando STEM EELS",
+        "metric": "chemical composition mapping",
+        "conditions": {},
+        "boundary": "primary own finding; author also notes prior methods saw similar composition"
+      },
+      "author_claim": "We observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds; STEM EELS spatial+chemical identification is unmatched by other techniques.",
+      "evidence_backed_claim": "Evidence supports a chemically heterogeneous, primarily inorganic SEI with Li/LiH dendrites and oxide shells under primary conditions. The 'unmatched by other techniques' phrasing is an author comparative claim without a gated cross-paper metric in this corpus.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-concl-001",
+      "quote": "we observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported",
+      "claim_overbroad": {
+        "value": "yes",
+        "reason": "'unmatched by other techniques' is broader than the corpus-comparable evidence; keep as author_claim, narrow evidence_backed_claim."
+      }
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-material-sei",
+      "entity_type": "material",
+      "surface_form": "SEI",
+      "normalized_label": "solid electrolyte interphase (SEI) on GC / LiPF6 cell",
+      "claim_scope": {
+        "sample": "glassy carbon working electrode in electrochemical liquid cell",
+        "method": "operando ec-LC-STEM",
+        "metric": "growth morphology / mosaic structure",
+        "conditions": {
+          "electrode": "glassy carbon (GC) working electrode",
+          "electrolyte": "1 M LiPF6 in EC/EMC = 3/7 (v/v)"
+        },
+        "boundary": "SEI instance in secondary; NOT the same physical film as primary"
+      },
+      "author_claim": "The solid electrolyte interphase (SEI) is a key component forming during the first few discharge/charge cycles.",
+      "evidence_backed_claim": "Secondary defines SEI and tracks its multistep growth on a GC electrode in 1 M LiPF6 EC/EMC electrolyte.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-abs-001",
+      "quote": "The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery forming during the first few dischage/charge cycles",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-method-ec-lc-stem",
+      "entity_type": "method",
+      "surface_form": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM)",
+      "normalized_label": "operando ec-LC-STEM",
+      "claim_scope": {
+        "sample": "Protochips electrochemical liquid cell with GC WE",
+        "method": "ec-LC-STEM",
+        "metric": "real-time nanoscale imaging",
+        "conditions": {
+          "protocol": "in situ electrochemical liquid cell STEM"
+        },
+        "boundary": "secondary method; distinct from primary STEM-EELS ultrathin cell"
+      },
+      "author_claim": "ec-LC-STEM monitors nanoscale SEI processes in native electrolyte environment.",
+      "evidence_backed_claim": "Secondary employs operando ec-LC-STEM to monitor anode-electrolyte interface processes.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-abs-001",
+      "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed to monitor in real time the nanoscale processes",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-material-gc-electrode",
+      "entity_type": "material",
+      "surface_form": "glassy carbon (GC)",
+      "normalized_label": "glassy carbon working electrode",
+      "claim_scope": {
+        "sample": "secondary liquid cell",
+        "method": "ec-LC-STEM",
+        "metric": "unreported",
+        "conditions": {
+          "electrode": "glassy carbon (GC) working electrode"
+        },
+        "boundary": "physical WE instance in secondary"
+      },
+      "author_claim": "Si3N4 viewing window supports glassy carbon (GC) acting as the working electrode.",
+      "evidence_backed_claim": "Secondary cell uses GC as working electrode.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-method-002",
+      "quote": "the Si 3 N 4 viewing window supports glassy carbon (GC) acting as the working electrode",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-material-electrolyte-lipf6",
+      "entity_type": "material",
+      "surface_form": "1 M LiPF 6 in EC/EMC = 3/7 (v/v)",
+      "normalized_label": "1 M LiPF6 in EC/EMC 3:7 electrolyte",
+      "claim_scope": {
+        "sample": "secondary liquid cell",
+        "method": "ec-LC-STEM",
+        "metric": "unreported",
+        "conditions": {
+          "electrolyte": "1 M LiPF6 in EC/EMC = 3/7 (v/v)"
+        },
+        "boundary": "electrolyte instance in secondary"
+      },
+      "author_claim": "Electrolyte is 1 M LiPF6 in EC/EMC = 3/7 (v/v).",
+      "evidence_backed_claim": "Materials section states 1 M LiPF6 in EC/EMC = 3/7 (v/v) purchased under argon.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-method-001",
+      "quote": "1 M LiPF 6 in EC/EMC = 3/7 (v/v), 99.9% under argon",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-task-sei-growth",
+      "entity_type": "task",
+      "surface_form": "unravel the formation of the SEI layer during the first cycles",
+      "normalized_label": "SEI nucleation and evolution imaging",
+      "claim_scope": {
+        "sample": "GC / LiPF6 liquid cell",
+        "method": "ec-LC-STEM",
+        "metric": "growth pathway",
+        "conditions": {},
+        "boundary": "secondary task"
+      },
+      "author_claim": "Unravel SEI formation during the first cycles via operando ec-LC-STEM.",
+      "evidence_backed_claim": "Secondary tracks multistep SEI nucleation and evolution on GC.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-abs-001",
+      "quote": "To unravel the formation of the SEI layer during the first cycles, operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+      "entity_type": "conclusion",
+      "surface_form": "growth of the mosaic SEI layer is a multistep process",
+      "normalized_label": "mosaic SEI forms via multistep nucleation and densification",
+      "claim_scope": {
+        "sample": "GC electrode + 1 M LiPF6 EC:EMC (3:7)",
+        "method": "operando ec-LC-STEM",
+        "metric": "morphological pathway",
+        "conditions": {
+          "electrode": "GC",
+          "electrolyte": "1 M LiPF6 in EC:EMC 3:7"
+        },
+        "boundary": "secondary own finding"
+      },
+      "author_claim": "Mosaic SEI growth is a multistep process: inorganic nanoparticle nucleation, island-like growth, then densification with organic matrix.",
+      "evidence_backed_claim": "Under GC + LiPF6/EC:EMC operando imaging, SEI formation proceeds via nucleation of inorganic nanoparticles, island-like layer, then dense mosaic with organic and inorganic compounds.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-concl-001",
+      "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported",
+      "claim_overbroad": {
+        "value": "no",
+        "reason": "Conclusion is scoped to the imaged GC–electrolyte system."
+      }
+    },
+    {
+      "node_id": "EXAMPLE-n-p2-researcher-dachraoui",
+      "entity_type": "researcher",
+      "surface_form": "Walid Dachraoui",
+      "normalized_label": "Walid Dachraoui",
+      "claim_scope": {
+        "boundary": "author of secondary paper"
+      },
+      "author_claim": "unreported",
+      "evidence_backed_claim": "Named corresponding author context in secondary materials.",
+      "statement_type": "own_finding",
+      "source_id": "EXAMPLE-paper-secondary",
+      "paragraph_id": "p-concl-001",
+      "quote": "In this work, we have reported that fast imaging in STEM combined with in situ electrochemical liquid cell measurements",
+      "page": "unreported",
+      "source_metadata": {
+        "paper": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+        "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+        "year": "2023",
+        "version": "unreported",
+        "identifier": "10.1021/acsnano.3c06879",
+        "license": "CC-BY-4.0"
+      },
+      "confidence": "reported"
+    }
+  ]
+}

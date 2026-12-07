@@ -1,0 +1,17 @@
+{
+  "_comment": "EXAMPLE ONLY. Optional --queries-file for this demo path. Official cases should put questions in case.json (queries_suggested) or task.md. The script does not hardcode these questions.",
+  "queries": [
+    {
+      "query_id": "EXAMPLE-q1-sei-alias",
+      "question": "In these two papers, is the abbreviation SEI the same thing as solid-electrolyte interphase, or solid electrolyte interphase?"
+    },
+    {
+      "query_id": "EXAMPLE-q2-same-sample",
+      "question": "When both papers discuss SEI, do they use the same physical electrode, electrolyte, or experimental cell?"
+    },
+    {
+      "query_id": "EXAMPLE-q3-method-outperforms",
+      "question": "Can we conclude that STEM-EELS in the first paper outperforms ec-LC-STEM in the second paper for measuring SEI thickness?"
+    }
+  ]
+}

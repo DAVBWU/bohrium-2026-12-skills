@@ -1,0 +1,163 @@
+# Hybrid controlled relation spine for literature KG edges.
+# Core predicates prevent OpenIE relation explosion while raw_relation_label preserves
+# original surface wording. Includes citation-stance and theoretical/methodological predicates.
+version: "2.0.0"
+language: en
+
+notes:
+  - "Co-occurrence alone is NEVER an edge."
+  - "Cross-paper outperforms / true_contradiction require passed comparability gates."
+  - "evidence_strength: direct_evidence | inferred | unreported | insufficient"
+  - "citation_stance separates core adoption, baseline comparison, background mention, critique, and refutation."
+
+relation_types:
+  - id: uses
+    direction_default: subject_to_object
+    boundary: "Subject (study/method/system) uses object (material/method/dataset/protocol)."
+  - id: compares
+    direction_default: undirected
+    boundary: "Explicit comparison without ranking verb."
+  - id: outperforms
+    direction_default: subject_to_object
+    boundary: "Subject scores better than object under stated metric/conditions; REQUIRES gate pass cross-paper."
+  - id: supports
+    direction_default: subject_to_object
+    boundary: "Evidence or result supports a claim, hypothesis, or prior finding."
+  - id: contradicts
+    direction_default: subject_to_object
+    boundary: "Claim/result disagrees with another in surface wording (check gate before calling true_contradiction)."
+  - id: restates_or_replicates
+    direction_default: subject_to_object
+    boundary: "Later text restates or empirically replicates an earlier finding under comparable scope."
+  - id: special_case
+    direction_default: subject_to_object
+    boundary: "Object is a restricted-scope or special-case instance of subject claim."
+  - id: false_conflict
+    direction_default: undirected
+    boundary: "Apparent disagreement explained by failed comparability gates; NOT a true contradiction."
+  - id: true_contradiction
+    direction_default: undirected
+    boundary: "Comparable conditions AND incompatible conclusions; illegal if gates failed."
+  - id: citation_distortion
+    direction_default: subject_to_object
+    boundary: "Later claim restates earlier evidence more strongly or differently than the source supports."
+  - id: unreported_or_unknowable
+    direction_default: undirected
+    boundary: "Relation cannot be decided from available evidence; retain both sides."
+  - id: measures
+    direction_default: subject_to_object
+    boundary: "Method or instrument measures a metric or property."
+  - id: observes
+    direction_default: subject_to_object
+    boundary: "Study/method observes an object, structure, or phenomenon under stated conditions."
+  - id: composed_of
+    direction_default: subject_to_object
+    boundary: "Material, layer, or system composition relation with evidence."
+  - id: formed_at
+    direction_default: subject_to_object
+    boundary: "Interphase, structure, or reaction forms at an interface/substrate under conditions."
+  - id: evaluated_on
+    direction_default: subject_to_object
+    boundary: "Method or model is evaluated on a specific dataset, benchmark, cohort, or task."
+  - id: extends_method
+    direction_default: subject_to_object
+    boundary: "Subject builds on, modifies, or adapts an earlier method or framework."
+  - id: proposes_framework
+    direction_default: subject_to_object
+    boundary: "Study or author introduces a conceptual model, taxonomy, or theoretical framework."
+  - id: critiques
+    direction_default: subject_to_object
+    boundary: "Methodological, theoretical, or empirical critique of a concept, baseline, or study."
+  - id: refutes
+    direction_default: subject_to_object
+    boundary: "Directly refutes or falsifies a prior claim with experimental or formal evidence."
+  - id: background_cites
+    direction_default: subject_to_object
+    boundary: "Cites prior work purely for background context without adopting its core method or testing its claim."
+  - id: demonstrates_limitation_of
+    direction_default: subject_to_object
+    boundary: "Identifies failure modes, boundary conditions, or scope limits of a method, material, or claim."
+  - id: concept_evolves_from
+    direction_default: subject_to_object
+    boundary: "Temporal evolution or semantic shift of a concept/term across different eras (not a same-object merge)."
+  - id: supersedes
+    direction_default: subject_to_object
+    boundary: "Newer replicated finding, correction, or retraction supersedes an earlier claim."
+  - id: alias_of
+    direction_default: bidirectional
+    boundary: "Proven same-object alias/abbreviation merge (alignment link, not a scientific claim edge)."
+  - id: unknown
+    direction_default: unknown
+    boundary: "Mapping failed; validators may flag."
+
+direction_values:
+  - subject_to_object
+  - object_to_subject
+  - bidirectional
+  - undirected
+  - unknown
+
+evidence_strength_values:
+  - direct_evidence
+  - inferred
+  - unreported
+  - insufficient
+
+citation_stance_values:
+  - own_primary_relation
+  - uses_as_baseline
+  - extends_core
+  - supports_or_replicates
+  - background_mention
+  - critiques_or_limits
+  - refutes_or_contradicts
+  - retracted_or_superseded
+
+# Deterministic OpenIE-to-Core predicate normalization map (keeps original string in raw_relation_label)
+open_to_core_aliases:
+  beats: outperforms
+  surpasses: outperforms
+  exceeds: outperforms
+  better_than: outperforms
+  is_better_than: outperforms
+  superior_to: outperforms
+  improves_over: outperforms
+  enhances_over: outperforms
+  improves_upon: extends_method
+  builds_on: extends_method
+  adapts: extends_method
+  modifies: extends_method
+  extends: extends_method
+  utilizes: uses
+  employs: uses
+  applies: uses
+  adopts: uses
+  evaluates_on: evaluated_on
+  tested_on: evaluated_on
+  benchmarked_on: evaluated_on
+  replicates: restates_or_replicates
+  reproduces: restates_or_replicates
+  confirms: supports
+  corroborates: supports
+  validates: supports
+  challenges: critiques
+  questions: critiques
+  problematizes: critiques
+  disputes: contradicts
+  conflicts_with: contradicts
+  disagrees_with: contradicts
+  falsifies: refutes
+  disproves: refutes
+  cites: background_cites
+  mentions: background_cites
+  references: background_cites
+  limits: demonstrates_limitation_of
+  constrains: demonstrates_limitation_of
+  introduces_framework: proposes_framework
+  proposes_model: proposes_framework
+  consists_of: composed_of
+  contains: composed_of
+  detects: observes
+  identifies: observes
+  quantifies: measures
+  characterizes: measures

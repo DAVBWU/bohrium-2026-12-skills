@@ -1,0 +1,33 @@
+{
+  "_comment": "EXAMPLE ONLY — aggregated paragraph index across two papers.",
+  "documents": [
+    {
+      "source_id": "EXAMPLE-paper-primary",
+      "n_paragraphs": 8,
+      "paragraph_ids": [
+        "p-abs-001",
+        "p-intro-001",
+        "p-method-001",
+        "p-method-002",
+        "p-method-003",
+        "p-result-001",
+        "p-result-002",
+        "p-concl-001"
+      ]
+    },
+    {
+      "source_id": "EXAMPLE-paper-secondary",
+      "n_paragraphs": 8,
+      "paragraph_ids": [
+        "p-abs-001",
+        "p-intro-001",
+        "p-intro-002",
+        "p-method-001",
+        "p-method-002",
+        "p-method-003",
+        "p-result-001",
+        "p-concl-001"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "_comment": "EXAMPLE ONLY — not an official Bohrium fixed case.",
+  "case_id": "EXAMPLE-kg-sei-operando-001",
+  "title": "Literature knowledge graph from two operando SEI imaging papers",
+  "doi": "10.1126/sciadv.adg5135",
+  "title_paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+  "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+  "year": 2023,
+  "note_root_metadata": "Root DOI/title/authors belong to the PRIMARY paper only; do not apply to secondary.",
+  "task": "Build a literature knowledge graph with conditional claim nodes and gated relations; run at least 3 real queries.",
+  "comparability_dimensions": [
+    "task",
+    "metric",
+    "units",
+    "material",
+    "protocol",
+    "sample_population",
+    "electrode",
+    "electrolyte"
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "run_status": "object",
+    "nodes": "array",
+    "edges": "array",
+    "queries": "array",
+    "sources": "array",
+    "uncertainty": "array",
+    "change_log": "array",
+    "alignment_log": "array",
+    "gate_table": "array",
+    "graph_export_path": "string"
+  },
+  "queries_suggested": [
+    {
+      "query_id": "EXAMPLE-q1-sei-alias",
+      "question": "In these two papers, is the abbreviation SEI the same thing as solid-electrolyte interphase, or solid electrolyte interphase?"
+    },
+    {
+      "query_id": "EXAMPLE-q2-same-sample",
+      "question": "When both papers discuss SEI, do they use the same physical electrode, electrolyte, or experimental cell?"
+    },
+    {
+      "query_id": "EXAMPLE-q3-method-outperforms",
+      "question": "Can we conclude that STEM-EELS in the first paper outperforms ec-LC-STEM in the second paper for measuring SEI thickness?"
+    }
+  ]
+}

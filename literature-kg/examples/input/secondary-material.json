@@ -1,0 +1,53 @@
+{
+  "_comment": "EXAMPLE ONLY — excerpted redistributable paragraphs; not an official evaluation case.",
+  "source_id": "EXAMPLE-paper-secondary",
+  "doi": "10.1021/acsnano.3c06879",
+  "title": "Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries",
+  "authors": "Walid Dachraoui; Robin Pauer; Corsin Battaglia; Rolf Erni",
+  "year": 2023,
+  "license": "CC-BY-4.0",
+  "pmcid": "PMC10604081",
+  "page_note": "unreported — package has no PDF page numbers; paragraph_id values are stable JATS-like ids, not PDF pages.",
+  "paragraphs": [
+    {
+      "paragraph_id": "p-abs-001",
+      "section": "abstract",
+      "text": "The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery forming during the first few dischage/charge cycles at the interface between the anode and the electrolyte. The SEI passivates the anode-electrolyte interface by inhibiting further electrolyte decomposition, extending the battery's cycle life. Insights into SEI growth and evolution in terms of structure and composition remain difficult to access. To unravel the formation of the SEI layer during the first cycles, operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed to monitor in real time the nanoscale processes that occur at the anode-electrolyte interface in their native electrolyte environment. The results show that the formation of the SEI layer is not a one-step process but comprises multiple steps. The growth of the SEI is initiated at low potential during the first charge by decomposition of the electrolyte leading to the nucleation of inorganic nanoparticles. Thereafter, the growth continues during subsequent cycles by forming an island-like layer. Eventually, a dense layer is formed with a mosaic structure composed of larger inorganic patches embedded in a matrix of organic compounds. While the mosaic model for the structure of the SEI is generally accepted, our observations document in detail how the complex structure of the SEI is built up during discharge/charge cycling."
+    },
+    {
+      "paragraph_id": "p-intro-001",
+      "section": "introduction",
+      "text": "The solid electrolyte interphase (SEI) forming at the interface between the anode and the electrolyte is a key-enabling component of a lithium-ion battery and thus contributes essentially to the commercial success of the lithium-ion battery technology. The SEI allows the cells to be charged to high cell voltages exceeding the width of the electrochemical stability window of the electrolyte. The term SEI was proposed by Peled in 1979 implying that the ideal SEI should possess (1) negligible electronic conductivity to prevent further electrolyte decomposition and thereby passivate the interface and (2) high lithium-ion conductivity to guarantee lithium-ion transport across the layer. Originally proposed for alkali-metal anodes, the SEI concept was generalized to carbonaceous anodes and later to other anodes and more recently to cathodes, then often called a cathode (solid) electrolyte interphase (CEI)."
+    },
+    {
+      "paragraph_id": "p-intro-002",
+      "section": "introduction",
+      "text": "The formation of a passivating SEI during the first few discharge/charge cycles is a critical step in cell manufacturing and is carried out typically by the cell manufacturers to guarantee batteries with long cycle and calendar life and high safety. Consequently, the SEI is often named \"the most important but least understood\" component of a lithium-ion battery. The SEI basically consists of organic and inorganic electrolyte decomposition products."
+    },
+    {
+      "paragraph_id": "p-method-001",
+      "section": "methods",
+      "text": "A solution of lithium hexafluorophosphate in ethylene carbonate and dimethyl carbonate (1 M LiPF 6 in EC/EMC = 3/7 (v/v), 99.9% under argon) and bis(cyclopentadienyl)iron (Fe(C 5 H 5) 2) were purchased from Solvinic. Acetone, methanol, and dimethyl carbonate (anhydrous, 99%) were purchased from Sigma-Aldrich. All chemicals were used without further purification. Microchips (e-chips) for the electrochemical liquid cell were purchased from Protochips."
+    },
+    {
+      "paragraph_id": "p-method-002",
+      "section": "methods",
+      "text": "The in situ electrochemical liquid cell was assembled in the way shown in Figure S1, where two microchips are aligned on top of each other to form a closed cell with the help of an O-ring gasket sealing the liquid phase from the vacuum environment. The removable silicon microchip devices used in this study have a 50 nm thick amorphous Si 3 N 4, electron-transparent window of 50 × 200 μm 2. In addition to the silicon support frame and the silicon nitride membrane the small microchip (lower) has a 150 nm thick SU-8 photoresist material patterned on the corner of the e-chip (Figure S1), which acts as a spacer between the upper and lower microchips and controls the liquid layer thickness. The upper e-chip contains patterned electrodes, namely the Pt reference electrode (RE) and the counter electrode (CE). In addition, the Si 3 N 4 viewing window supports glassy carbon (GC) acting as the working electrode."
+    },
+    {
+      "paragraph_id": "p-method-003",
+      "section": "methods",
+      "text": "For the cell preparation, two e-chips were used: the top e-chip with GC as the working electrode and Pt as the reference and counter electrodes (Figure S1). The bottom e-chip contains a spacer of 150 nm. After cleaning both of them using a conventional method (acetone 4 min and isopropanol 4 min, drying gently with air), both e-chips were deposited carefully (to avoid damage of the silicon nitride membranes) on top of each other to form a sealed cell of a thickness around 1 μm."
+    },
+    {
+      "paragraph_id": "p-result-001",
+      "section": "results",
+      "text": "According to our operando observations, the mechanism governing the formation of the mosaic SEI layer appears to be more complex than expected and comprises multiple steps. Our real-time observations reveal that this mosaic structure is formed via two main steps: the first step is called \"initial SEI nucleation\", where the electrolyte is reduced to form an island-like layer. The second step is called \"SEI evolution\", in which the SEI layer matures by growth and densification processes, as illustrated in Figure 7."
+    },
+    {
+      "paragraph_id": "p-concl-001",
+      "section": "conclusion",
+      "text": "In this work, we have reported that fast imaging in STEM combined with in situ electrochemical liquid cell measurements provides a powerful tool to shed light on chemical reactions occurring inside batteries on the nanoscale. We monitored and controlled operando the very earlier stage of the nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte. We identified that the growth of the mosaic SEI layer is governed by nanoparticle growth. We demonstrated that the growth of the mosaic SEI layer is a multistep process. By imaging the GC-electrolyte interface in situ, we show that the decomposition of the electrolyte at low potential results in the nucleation of inorganic nanoparticles. In this first step, nucleation of nanoparticles occurs during the first charge process, which is called initial formation. Then, in the second step, called SEI evolution, the island-like SEI layer transforms into a dispersed layer via a growth process, and then along with the deposition of organic components to a dense continuous layer via a densification process. Finally, a mosaic structured SEI layer is formed, which is composed of organic and inorganic compounds."
+    }
+  ]
+}

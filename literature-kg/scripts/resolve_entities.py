@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Deterministic entity resolution, abbreviation mining, OpenIE predicate normalization, and temporal drift audit."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from common import (
+    canonical_term,
+    canonicalize_relation,
+    compute_content_hash,
+    default_work_dir,
+    emptyish,
+    ensure_dir,
+    extract_epistemic_profile,
+    infer_citation_stance,
+    load_list_any,
+    normalize_str,
+    read_json,
+    short_quote,
+    write_json,
+)
+
+# Inline definition pattern: "solid-electrolyte interphase (SEI)", "glassy carbon (GC)"
+_ABBR_DEF_RE = re.compile(
+    r"\b([A-Za-z][A-Za-z0-9\-/\s]{3,75}?)\s*\(([A-Za-z][A-Za-z0-9\-]{1,14})\)",
+)
+_INSTANCE_KEYS = ("electrode", "electrolyte", "protocol", "dataset", "dataset_version", "sample", "sample_population", "cell")
+
+
+def mine_abbreviations(para_map: Dict[str, Any]) -> Dict[str, Dict[str, List[Dict[str, str]]]]:
+    """Extract inline full-form <-> abbreviation definitions per source_id directly from paragraph_map."""
+    out: Dict[str, Dict[str, List[Dict[str, str]]]] = {}
+    for p in para_map.get("paragraphs") or []:
+        if not isinstance(p, dict):
+            continue
+        sid = str(p.get("source_id") or "")
+        pid = str(p.get("paragraph_id") or "")
+        txt = str(p.get("text") or "")
+        for m in _ABBR_DEF_RE.finditer(txt):
+            full = m.group(1).strip()
+            abbr = m.group(2).strip()
+            # Filter out non-abbreviation parentheticals like "value (p < 0.05)" or "(1)" or "(v/v)"
+            if not any(ch.isupper() for ch in abbr) or abbr.isdigit() or len(full.split()) < 2:
+                continue
+            # Check acronym plausibility: first letter of abbr matches one of the words in full
+            words = [w for w in re.split(r"[\s\-/]+", full) if w]
+            initials = "".join(w[0].lower() for w in words if w)
+            if abbr[0].lower() not in initials:
+                continue
+            # Trim leading determiners/verbs from full form
+            full_clean = re.sub(r"^(?:the|a|an|this|these|our|of|for|in|with|using|as)\s+", "", full, flags=re.I).strip()
+            if len(full_clean.split()) < 2:
+                continue
+            key = canonical_term(abbr)
+            out.setdefault(sid, {}).setdefault(key, []).append(
+                {
+                    "abbr": abbr,
+                    "full_form": full_clean,
+                    "canonical_full": canonical_term(full_clean),
+                    "source_id": sid,
+                    "paragraph_id": pid,
+                    "quote": short_quote(m.group(0), 140),
+                }
+            )
+    return out
+
+
+def _extract_node_conditions(node: Dict[str, Any]) -> Dict[str, str]:
+    conds: Dict[str, str] = {}
+    scope = node.get("claim_scope")
+    if isinstance(scope, dict):
+        for k in ("sample", "method", "metric", "electrode", "electrolyte", "protocol", "dataset", "dataset_version"):
+            v = scope.get(k)
+            if not emptyish(v) and not isinstance(v, dict):
+                conds[k] = str(v)
+        nested = scope.get("conditions")
+        if isinstance(nested, dict):
+            for ck, cv in nested.items():
+                if not emptyish(cv):
+                    conds[str(ck)] = str(cv)
+    return conds
+
+
+def _node_year(node: Dict[str, Any]) -> Optional[int]:
+    sm = node.get("source_metadata") if isinstance(node.get("source_metadata"), dict) else {}
+    y = str(sm.get("year") or "").strip()
+    m = re.search(r"\b(19\d{2}|20\d{2})\b", y)
+    return int(m.group(1)) if m else None
+
+
+def _differing_instance_dims(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
+    ca = _extract_node_conditions(a)
+    cb = _extract_node_conditions(b)
+    diffs: List[str] = []
+    for k in _INSTANCE_KEYS:
+        va, vb = ca.get(k), cb.get(k)
+        if va and vb and canonical_term(va) != canonical_term(vb):
+            diffs.append(k)
+    return diffs
+
+
+def resolve(
+    nodes: List[Dict[str, Any]],
+    edges: List[Dict[str, Any]],
+    existing_alignment: List[Dict[str, Any]],
+    para_map: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    abbr_index = mine_abbreviations(para_map or {})
+    alignment = [dict(a) for a in (existing_alignment or []) if isinstance(a, dict)]
+    logged_pairs: Set[Tuple[str, str]] = set()
+    for a in alignment:
+        l_id, r_id = str(a.get("left_node_id") or ""), str(a.get("right_node_id") or "")
+        if l_id and r_id:
+            logged_pairs.add(tuple(sorted((l_id, r_id))))
+
+    # Enrich nodes with epistemic_profile + content_hash + canonical_key
+    node_by_id: Dict[str, Dict[str, Any]] = {}
+    for n in nodes:
+        nid = str(n.get("node_id") or "")
+        if not nid:
+            continue
+        node_by_id[nid] = n
+        if not isinstance(n.get("epistemic_profile"), dict):
+            n["epistemic_profile"] = extract_epistemic_profile(
+                str(n.get("author_claim") or n.get("evidence_backed_claim") or ""),
+                str(n.get("quote") or ""),
+            )
+        if not n.get("content_hash"):
+            n["content_hash"] = compute_content_hash(
+                n, ["entity_type", "surface_form", "source_id", "paragraph_id", "evidence_backed_claim"]
+            )
+        n.setdefault("retraction_status", "active")
+
+    # Normalize free-form OpenIE predicates onto controlled spine + infer citation_stance & epistemic_profile
+    normalized_predicates: List[Dict[str, Any]] = []
+    for e in edges:
+        canon_rel, raw_rel = canonicalize_relation(e.get("relation_type"))
+        if raw_rel:
+            e["raw_relation_label"] = raw_rel
+            e["relation_type"] = canon_rel
+            normalized_predicates.append({"edge_id": e.get("edge_id"), "from": raw_rel, "to": canon_rel})
+        subj = node_by_id.get(str(e.get("subject_id") or ""))
+        obj = node_by_id.get(str(e.get("object_id") or ""))
+        e["citation_stance"] = infer_citation_stance(e, subj, obj)
+        if not isinstance(e.get("epistemic_profile"), dict):
+            e["epistemic_profile"] = extract_epistemic_profile(str(e.get("explanation") or ""), str(e.get("quote") or ""))
+
+    # Detect unlogged alias / homonym / temporal concept drift pairs across nodes
+    auto_records: List[Dict[str, Any]] = []
+    drift_alerts: List[Dict[str, Any]] = []
+    n_list = list(nodes)
+    for i in range(len(n_list)):
+        a = n_list[i]
+        aid = str(a.get("node_id") or "")
+        if not aid:
+            continue
+        sa = canonical_term(a.get("surface_form") or "")
+        la = canonical_term(a.get("normalized_label") or "")
+        sid_a = str(a.get("source_id") or "")
+        et_a = normalize_str(a.get("entity_type"))
+
+        for j in range(i + 1, len(n_list)):
+            b = n_list[j]
+            bid = str(b.get("node_id") or "")
+            if not bid or et_a != normalize_str(b.get("entity_type")):
+                continue
+            pk = tuple(sorted((aid, bid)))
+            if pk in logged_pairs:
+                continue
+
+            sb = canonical_term(b.get("surface_form") or "")
+            lb = canonical_term(b.get("normalized_label") or "")
+            sid_b = str(b.get("source_id") or "")
+
+            # Match if identical surface/label OR text-mined abbreviation equivalence
+            same_surface = bool(sa and sb and (sa == sb or (la and lb and la == lb)))
+            abbr_match_locs: List[Dict[str, str]] = []
+            if not same_surface and sid_a == sid_b:
+                doc_abbrs = abbr_index.get(sid_a, {})
+                for cand_abbr, cand_full in ((sa, sb), (sb, sa)):
+                    for rec in doc_abbrs.get(cand_abbr, []):
+                        if rec["canonical_full"] == cand_full or cand_full in rec["canonical_full"]:
+                            abbr_match_locs.append(
+                                {"source_id": rec["source_id"], "paragraph_id": rec["paragraph_id"], "quote": rec["quote"]}
+                            )
+            if not same_surface and not abbr_match_locs:
+                continue
+
+            diffs = _differing_instance_dims(a, b)
+            ya, yb = _node_year(a), _node_year(b)
+            year_gap = abs(ya - yb) if (ya and yb) else 0
+
+            # Build dual locators
+            locs = [
+                {"source_id": sid_a, "paragraph_id": str(a.get("paragraph_id") or "unreported"), "quote": short_quote(str(a.get("quote") or ""), 150)},
+                {"source_id": sid_b, "paragraph_id": str(b.get("paragraph_id") or "unreported"), "quote": short_quote(str(b.get("quote") or ""), 150)},
+            ]
+
+            if sid_a == sid_b and not diffs:
+                rec = {
+                    "alignment_id": f"auto-merge-{len(auto_records) + 1:03d}",
+                    "decision": "merged",
+                    "conflict_kind": "none",
+                    "left_node_id": aid,
+                    "right_node_id": bid,
+                    "left_surface": a.get("surface_form"),
+                    "right_surface": b.get("surface_form"),
+                    "rationale": f"Same paper ({sid_a}) with matching surface/abbreviation expansion and compatible claim_scope.",
+                    "evidence_locators": abbr_match_locs[:2] if len(abbr_match_locs) >= 2 else locs,
+                    "auto_detected": True,
+                }
+                alignment.append(rec)
+                auto_records.append(rec)
+                logged_pairs.add(pk)
+            elif sid_a != sid_b:
+                if year_gap >= 5 and (et_a in {"concept_or_theory", "method", "task"} or diffs):
+                    ckind = "temporal_concept_drift"
+                    rationale = (
+                        f"Same term '{a.get('surface_form')}' appears across papers {ya} vs {yb} "
+                        f"(gap={year_gap}y{', differing ' + ', '.join(diffs) if diffs else ''}); "
+                        "kept separate to prevent temporal concept drift."
+                    )
+                    drift_alerts.append(
+                        {"left_node_id": aid, "right_node_id": bid, "term": a.get("surface_form"), "years": [ya, yb], "differing_dims": diffs}
+                    )
+                elif diffs:
+                    ckind = "different_physical_instance"
+                    rationale = (
+                        f"Same generic term '{a.get('surface_form')}' across papers ({sid_a} vs {sid_b}), "
+                        f"but {', '.join(diffs)} differ; kept distinct nodes."
+                    )
+                else:
+                    ckind = "unverified_cross_paper_candidate"
+                    rationale = (
+                        f"Same term '{a.get('surface_form')}' across papers ({sid_a} vs {sid_b}) without explicit "
+                        "same-instance confirmation; deferred to avoid forced merge."
+                    )
+                rec = {
+                    "alignment_id": f"auto-notmerge-{len(auto_records) + 1:03d}",
+                    "decision": "not_merged" if ckind != "unverified_cross_paper_candidate" else "deferred",
+                    "conflict_kind": ckind,
+                    "left_node_id": aid,
+                    "right_node_id": bid,
+                    "left_surface": a.get("surface_form"),
+                    "right_surface": b.get("surface_form"),
+                    "differing_dimensions": diffs,
+                    "year_gap": year_gap,
+                    "rationale": rationale,
+                    "evidence_locators": locs,
+                    "auto_detected": True,
+                }
+                alignment.append(rec)
+                auto_records.append(rec)
+                logged_pairs.add(pk)
+
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "alignment_log": alignment,
+        "summary": {
+            "n_abbreviations_mined": sum(len(v) for v in abbr_index.values()),
+            "n_predicates_normalized": len(normalized_predicates),
+            "n_auto_alignment_records": len(auto_records),
+            "n_temporal_drift_alerts": len(drift_alerts),
+            "total_alignment_records": len(alignment),
+        },
+        "abbreviations_mined": abbr_index,
+        "normalized_predicates": normalized_predicates,
+        "temporal_drift_alerts": drift_alerts,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Resolve entities, mine abbreviations, normalize predicates, and detect temporal drift")
+    ap.add_argument("--work-dir", type=Path, default=default_work_dir())
+    ap.add_argument("--nodes", type=Path, default=None)
+    ap.add_argument("--edges", type=Path, default=None)
+    ap.add_argument("--alignment", type=Path, default=None)
+    ap.add_argument("--paragraph-map", type=Path, default=None)
+    args = ap.parse_args()
+    ensure_dir(args.work_dir)
+
+    nodes_p = args.nodes or (args.work_dir / "nodes" if (args.work_dir / "nodes").is_dir() else args.work_dir / "nodes_draft.json")
+    edges_p = args.edges or (args.work_dir / "edges" if (args.work_dir / "edges").is_dir() else args.work_dir / "edges_draft.json")
+    align_p = args.alignment or (args.work_dir / "alignment_log.json")
+    pmap_p = args.paragraph_map or (args.work_dir / "paragraph_map.json")
+
+    nodes, _ = load_list_any(nodes_p, "nodes")
+    edges, _ = load_list_any(edges_p, "edges")
+    alignment, _ = load_list_any(align_p, "alignment_log")
+    para_map = read_json(pmap_p) if pmap_p.exists() else {}
+
+    res = resolve(nodes, edges, alignment, para_map)
+    write_json(args.work_dir / "nodes_draft.json", {"nodes": res["nodes"]})
+    write_json(args.work_dir / "edges_draft.json", {"edges": res["edges"]})
+    write_json(args.work_dir / "alignment_log.json", {"alignment_log": res["alignment_log"]})
+    write_json(
+        args.work_dir / "entity_resolution_report.json",
+        {
+            "summary": res["summary"],
+            "abbreviations_mined": res["abbreviations_mined"],
+            "normalized_predicates": res["normalized_predicates"],
+            "temporal_drift_alerts": res["temporal_drift_alerts"],
+        },
+    )
+    print(json.dumps({"wrote": str(args.work_dir / "entity_resolution_report.json"), **res["summary"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

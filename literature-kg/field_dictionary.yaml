@@ -1,0 +1,89 @@
+# Field dictionary — Conditional claim nodes + comparability-gated relations
+# Hybrid core spine + open extension slot, aligned with shared Bohrium claim layer.
+version: "2.0.0"
+language: en
+
+node_fields:
+  node_id: {type: string, rule: "Stable id; strictly preserved across incremental updates."}
+  entity_type: {type: string, rule: "From vocab/entity_types.yaml: researcher|material|method|task|metric|conclusion|dataset_or_corpus|concept_or_theory."}
+  node_paradigm: {type: enum, values: [empirical_entity, theoretical_construct, methodological_artifact, interpretive_claim]}
+  surface_form: {type: string, rule: "Exact span as written in source."}
+  normalized_label: {type: string, rule: "Canonical label after evidenced alignment."}
+  claim_scope:
+    type: object
+    rule: "Conditions under which the node/claim holds."
+    subfields: [sample, method, metric, conditions, boundary]
+  author_claim: {type: string, rule: "Author-stated claim associated with this node."}
+  evidence_backed_claim: {type: string, rule: "Claim supported by cited evidence under claim_scope."}
+  statement_type: {type: enum, values: [own_finding, citation_of_others, speculation]}
+  source_id: {type: string, rule: "Independent paper/document id (never copy primary root meta onto secondary)."}
+  paragraph_id: {type: string, rule: "Prefer official/JATS paragraph, table-wrap, fig, or formula id; else generated id from segment_paragraphs.py."}
+  quote: {type: string, rule: "Short verbatim quote (<= ~240 chars preferred)."}
+  page: {type: string, rule: "PDF page if available; else 'unreported'. Never invent PDF pages."}
+  evidence_modality: {type: enum, values: [text, table, figure_caption, formula, unreported]}
+  source_metadata:
+    type: object
+    subfields: [paper, authors, year, version, identifier, license]
+  confidence: {type: enum, values: [reported, inferred, unreported, insufficient]}
+  epistemic_profile:
+    type: object
+    subfields: [modality_strength, hedges, stats]
+  retraction_status: {type: enum, values: [active, corrected, expression_of_concern, retracted]}
+  downstream_retraction_warning: {type: boolean, rule: "Set by incremental_update.py when depending on a retracted node."}
+  provenance_detail:
+    type: object
+    subfields: [id_verified, quote_grounded, char_span, section, modality]
+  trust_tier: {type: enum, values: [tier1_verified_direct, tier2_scoped_or_inferred, tier3_flagged_review]}
+  custom_attributes: {type: object, rule: "Optional open typed attributes for novel or interdisciplinary domains."}
+  ontology_alignment: {type: object, rule: "{status: mapped|unmapped_novel_term, uri: string|null}."}
+
+edge_fields:
+  edge_id: {type: string, rule: "Stable id preserved across incremental updates."}
+  subject_id: {type: string}
+  object_id: {type: string}
+  relation_type: {type: string, rule: "Controlled spine predicate from vocab/relation_types.yaml."}
+  raw_relation_label: {type: string, rule: "Original free-form predicate preserved when normalized onto the controlled spine."}
+  direction: {type: enum, values: [subject_to_object, object_to_subject, bidirectional, undirected, unknown]}
+  citation_stance:
+    type: enum
+    values: [own_primary_relation, uses_as_baseline, extends_core, supports_or_replicates, background_mention, critiques_or_limits, refutes_or_contradicts, retracted_or_superseded]
+  applicable_conditions: {type: object, rule: "Conditions required for the relation to hold (supports paired {left, right} overrides)."}
+  evidence_strength: {type: enum, values: [direct_evidence, inferred, unreported, insufficient]}
+  source_id: {type: string}
+  paragraph_id: {type: string}
+  quote: {type: string}
+  page: {type: string, rule: "PDF page if available; else 'unreported'."}
+  evidence_modality: {type: enum, values: [text, table, figure_caption, formula, unreported]}
+  gate_status: {type: string, rule: "Comparability gate outcome for cross-paper quantitative/outperforms/contradiction candidates."}
+  gate_failing_dimensions: {type: list}
+  confidence: {type: enum, values: [reported, inferred, unreported, insufficient]}
+  epistemic_profile: {type: object}
+  provenance_detail: {type: object}
+  trust_tier: {type: enum, values: [tier1_verified_direct, tier2_scoped_or_inferred, tier3_flagged_review]}
+  explanation: {type: string, rule: "Plain-language explanation of the relation, scope, or gate outcome."}
+
+alignment_log_fields:
+  alignment_id: {type: string}
+  decision: {type: enum, values: [merged, not_merged, deferred]}
+  conflict_kind: {type: enum, values: [none, different_physical_instance, temporal_concept_drift, homonym, unverified_cross_paper_candidate]}
+  left_node_id: {type: string}
+  right_node_id: {type: string}
+  differing_dimensions: {type: list}
+  year_gap: {type: integer}
+  rationale: {type: string}
+  evidence_locators: {type: list, rule: "Each item: source_id + paragraph_id + quote."}
+
+query_fields:
+  query_id: {type: string}
+  question: {type: string}
+  result_status: {type: enum, values: [answered, partial, unknowable, empty]}
+  answer_summary: {type: string}
+  subgraph_node_ids: {type: list}
+  subgraph_edge_ids: {type: list}
+  supporting_paths: {type: list, rule: "Multi-hop node-edge chains backing the answer."}
+  evidence: {type: list}
+  unknowns: {type: list}
+
+result_top_level:
+  required: [case_id, run_status, nodes, edges, queries, sources, uncertainty, change_log]
+  also_include: [alignment_log, gate_table, rejected_edges, conflict_clusters, retraction_alerts, trust_tier_summary, provenance_verification, entity_resolution_summary, incremental_update_log, graph_export, output_contract_passthrough, skill_name, method]

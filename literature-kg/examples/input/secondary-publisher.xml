@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- EXAMPLE ONLY — abbreviated publisher-style snippet for cross-check; not full JATS. -->
+<article>
+  <article-meta>
+    <article-id pub-id-type="doi">10.1021/acsnano.3c06879</article-id>
+    <title-group><article-title>Operando Electrochemical Liquid Cell Scanning Transmission Electron Microscopy Investigation of the Growth and Evolution of the Mosaic Solid Electrolyte Interphase for Lithium-Ion Batteries</article-title></title-group>
+    <contrib-group>
+      <contrib><name><surname>Dachraoui</surname><given-names>Walid</given-names></name></contrib>
+      <contrib><name><surname>Erni</surname><given-names>Rolf</given-names></name></contrib>
+    </contrib-group>
+    <permissions><license><license-p>CC-BY-4.0</license-p></license></permissions>
+  </article-meta>
+  <body>
+    <sec><title>Abstract</title>
+      <p id="p-abs-001">The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery...</p>
+    </sec>
+  </body>
+</article>

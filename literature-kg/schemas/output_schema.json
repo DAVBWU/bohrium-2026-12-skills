@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/bohrium-kg/output_schema.json",
+  "title": "LiteratureKnowledgeGraphResult",
+  "description": "Extensible result schema for conditional-claim-nodes-gated-relations with multimodal provenance, entity resolution, temporal evolution, and multi-view exports.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "run_status",
+    "nodes",
+    "edges",
+    "queries",
+    "sources",
+    "uncertainty",
+    "change_log"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": {"type": "string"},
+    "skill_name": {"type": "string"},
+    "method": {"type": "string"},
+    "run_status": {
+      "type": "object",
+      "required": ["status", "reason"],
+      "additionalProperties": true,
+      "properties": {
+        "status": {"type": "string", "enum": ["success", "partial", "unknowable", "refused"]},
+        "reason": {"type": "string"},
+        "anomalies": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+        "human_handoff": {"type": "string"}
+      }
+    },
+    "nodes": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "edges": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "rejected_edges": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "queries": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "alignment_log": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "gate_table": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "conflict_clusters": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "retraction_alerts": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "trust_tier_summary": {"type": "object", "additionalProperties": true},
+    "provenance_verification": {"type": "object", "additionalProperties": true},
+    "entity_resolution_summary": {"type": "object", "additionalProperties": true},
+    "incremental_update_log": {"type": "object", "additionalProperties": true},
+    "sources": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "uncertainty": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "change_log": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+    "graph_export": {"type": "object", "additionalProperties": true},
+    "output_contract_passthrough": {"type": "object", "additionalProperties": true}
+  }
+}

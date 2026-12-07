@@ -1,0 +1,30 @@
+{
+  "case_id": "",
+  "skill_name": "conditional-claim-nodes-gated-relations",
+  "method": "conditional-claim-nodes-gated-relations",
+  "run_status": {
+    "status": "partial",
+    "reason": "template_initialized",
+    "anomalies": [],
+    "human_handoff": ""
+  },
+  "nodes": [],
+  "edges": [],
+  "rejected_edges": [],
+  "queries": [],
+  "alignment_log": [],
+  "gate_table": [],
+  "conflict_clusters": [],
+  "retraction_alerts": [],
+  "trust_tier_summary": {
+    "tier1_verified_direct": 0,
+    "tier2_scoped_or_inferred": 0,
+    "tier3_flagged_review": 0
+  },
+  "provenance_verification": {},
+  "sources": [],
+  "uncertainty": [],
+  "change_log": [],
+  "graph_export": {},
+  "output_contract_passthrough": {}
+}

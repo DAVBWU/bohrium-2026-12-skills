@@ -1,0 +1,53 @@
+{
+  "_comment": "EXAMPLE ONLY — excerpted redistributable paragraphs; not an official evaluation case.",
+  "source_id": "EXAMPLE-paper-primary",
+  "doi": "10.1126/sciadv.adg5135",
+  "title": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+  "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+  "year": 2023,
+  "license": "CC-BY-4.0",
+  "pmcid": "PMC10337899",
+  "page_note": "unreported — package has no PDF page numbers; paragraph_id values are stable JATS-like ids, not PDF pages.",
+  "paragraphs": [
+    {
+      "paragraph_id": "p-abs-001",
+      "section": "abstract",
+      "text": "The lithium-ion battery is currently the preferred power source for applications ranging from smart phones to electric vehicles. Imaging the chemical reactions governing its function as they happen, with nanoscale spatial resolution and chemical specificity, is a long-standing open problem. Here, we demonstrate operando spectrum imaging of a Li-ion battery anode over multiple charge-discharge cycles using electron energy-loss spectroscopy (EELS) in a scanning transmission electron microscope (STEM). Using ultrathin Li-ion cells, we acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer and then apply these \"chemical fingerprints\" to high-resolution, real-space mapping of the corresponding physical structures. We observe the growth of Li and LiH dendrites in the SEI and fingerprint the SEI itself."
+    },
+    {
+      "paragraph_id": "p-intro-001",
+      "section": "introduction",
+      "text": "The lithium ion battery (LIB), already the most common rechargeable battery, also constitutes the fastest growing market segment (1). Given its enormous economic importance, it is perhaps surprising that basic questions remain about the chemistry governing the operation of the LIB. Ideally, charging and discharging a Li-ion cell simply moves Li + ions back and forth between the cell's graphite anode and its metal-oxide cathode as an equal number of electrons travel separately through the external circuit. However, many important and poorly understood side reactions occur as well (2-6). In particular, a fragile and multicomponent structure forms at the electrode-electrolyte interface during the first few charge-discharge cycles that plays a key role in preserving the electrode's chemical and structural integrity over the hundreds of cycles that follow (2-4, 7-10). This solid-electrolyte interphase (SEI) layer has been famously referred to as the most important and least understood component of the LIB (3, 11)."
+    },
+    {
+      "paragraph_id": "p-method-001",
+      "section": "results",
+      "text": "Using first an argon atmosphere and then vacuum to avoid air exposure, we assemble ultrathin, sealed electrochemical fluid cells that allow high-quality STEM EELS imaging of realistic Li-ion battery chemistries under operando conditions. Two silicon chips framing 20-nm-thick Si 3 N 4 windows form the body of the TEM-compatible fluid cell (Fig. 1A). The bottom chip is instrumented with four platinum leads."
+    },
+    {
+      "paragraph_id": "p-method-002",
+      "section": "results",
+      "text": "(A) Schematic showing an exploded view of the fluid cell. A droplet of 1 M LiClO 4 in EC:DMC serves as the electrolyte and as the lithium source (fig. S2). The top and bottom chips are epoxied together on three sides in a glove bag under 1 atm of ultrahigh-purity argon. (B) The fourth and final edge is sealed inside a vacuum chamber assembled inside the glove bag (not shown). (C) A zoom view with a cutaway in the glass slide shows how opposing NdFeB magnets provide mechanical access for epoxying inside the vacuum chamber (fig. S1). (D) ADF STEM image of a pristine graphite flake contacted by a platinum electrode within a sealed fluid cell. Red and yellow boxes outline the scan areas for the first and second lithiations, respectively. Scale bar, 2 μm. See fig. S13 for more details."
+    },
+    {
+      "paragraph_id": "p-method-003",
+      "section": "results",
+      "text": "To assemble the cell, a single-crystal flake of natural graphite (1, 36), which serves as the anode (the negative electrode), is first mechanically exfoliated from bulk graphite and fixed to one of the platinum leads (37)."
+    },
+    {
+      "paragraph_id": "p-result-001",
+      "section": "results",
+      "text": "To examine the SEI formation, we bias a fluid cell in situ through two lithiations (i.e., charging half-cycles) while acquiring EELS spectrum images of the graphite-electrolyte interface. During the first lithiation, we observe the growth of Li and LiH dendrites in the SEI."
+    },
+    {
+      "paragraph_id": "p-result-002",
+      "section": "discussion",
+      "text": "Under operando conditions and thus without invasive sample processing, we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions (2, 4, 30, 33). We see no remarkable differences in the structure of the SEI surrounding Li dendrites versus that surrounding LiH dendrites (30). The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model (4, 6). On the other hand, excepting the dendrites and their oxide shells (which are not necessary nor desirable components of an SEI), we see no structures that can fairly be described as being akin to the tiles of a mosaic. Although, for instance, the relative concentrations of Li 2 O and Li 2 CO 3 vary throughout the SEI, with our nanometer-scale spatial resolution, we see no evidence for abrupt \"grain boundaries\" between microphases (5, 6). Pressed to give an analogy, we would say that the SEI appears to be more like pastry dough, where incomplete mixing of flour, water, salt, sugar, and fat produces a structure that is not homogeneous, but not as well segregated as a mosaic either."
+    },
+    {
+      "paragraph_id": "p-concl-001",
+      "section": "conclusion",
+      "text": "In conclusion, we observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds, as has been seen previously using other methods (4-6). However, operando STEM EELS allows this interfacial layer to be observed, as it grows, with a combination of spatial resolution and chemical identification that is unmatched by other techniques. We clearly see, for instance, not only Li and LiH dendrites but also their nanometer-scale oxide shells. Unfortunately, however, here we are only able to detect and map the SEI compounds that qualify as well-known suspects. This shortcoming is not fundamental. Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI, without adding experimental complexity."
+    }
+  ]
+}

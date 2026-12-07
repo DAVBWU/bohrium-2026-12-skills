@@ -1,0 +1,43 @@
+# Controlled entity types for literature knowledge graphs (Hybrid Core Spine).
+# Domain-agnostic English ids; preserves the 6 official core types and adds
+# dataset_or_corpus + concept_or_theory for non-benchmark, theoretical, and survey papers.
+version: "2.0.0"
+language: en
+
+entity_types:
+  - id: researcher
+    label_zh: 研究者
+    boundary: "Named person or research group credited as author or cited investigator."
+  - id: material
+    label_zh: 材料
+    boundary: "Physical material, electrode, electrolyte, compound, biological specimen, or hardware instance."
+  - id: method
+    label_zh: 方法
+    boundary: "Experimental, computational, statistical, or analytical method, model, instrument mode, or protocol."
+  - id: task
+    label_zh: 任务
+    boundary: "Scientific task, research problem, benchmark objective, or measurement goal."
+  - id: metric
+    label_zh: 指标
+    boundary: "Reported quantitative or qualitative metric, parameter, or diagnostic criterion."
+  - id: conclusion
+    label_zh: 结论
+    boundary: "Claim-bearing finding, proposition, or limitation scoped by experimental or analytical conditions."
+  - id: dataset_or_corpus
+    label_zh: 数据集与语料
+    boundary: "Named dataset, cohort, archive, clinical registry, or corpus used for evaluation or analysis."
+  - id: concept_or_theory
+    label_zh: 概念与理论
+    boundary: "Theoretical construct, conceptual framework, taxonomy, or abstract phenomenon (tracks temporal concept drift)."
+
+node_paradigms:
+  - empirical_entity
+  - theoretical_construct
+  - methodological_artifact
+  - interpretive_claim
+
+notes:
+  - "Nodes are conditional claim-bearing research objects, not bare entity strings."
+  - "Every substantive node needs source_id, paragraph_id, short verbatim quote, and evidence_modality."
+  - "Do not invent entities absent from the corpus text, tables, figures, or formulas."
+  - "Open domain-specific properties belong in node.custom_attributes rather than inventing unmapped entity_type strings."
