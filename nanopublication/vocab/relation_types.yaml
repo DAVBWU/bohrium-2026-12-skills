@@ -121,6 +121,30 @@ relation_types:
     direction_default: subject_to_object
     inverse_of: required_for
     boundary: "Dependency / precondition."
+  - id: argues_for
+    direction_default: subject_to_object
+    inverse_of: argued_for_by
+    boundary: "Theoretical, conceptual, or humanities argument advancing a thesis or position."
+  - id: critiques
+    direction_default: subject_to_object
+    inverse_of: critiqued_by
+    boundary: "Methodological, theoretical, or interpretive critique of a concept, framework, or study."
+  - id: proposes_framework
+    direction_default: subject_to_object
+    inverse_of: proposed_by
+    boundary: "Author/study proposes a conceptual model, taxonomy, design principle, or methodology."
+  - id: reinterprets
+    direction_default: subject_to_object
+    inverse_of: reinterpreted_by
+    boundary: "Reinterprets prior evidence, texts, historical records, or theoretical constructs."
+  - id: demonstrates_limitation_of
+    direction_default: subject_to_object
+    inverse_of: limited_by
+    boundary: "Identifies boundary conditions, failure modes, or scope limits of a method or claim."
+  - id: contrasts_with
+    direction_default: bidirectional
+    inverse_of: contrasts_with
+    boundary: "Explicit contrast between two findings, interpretations, or design choices."
   - id: unknown
     direction_default: unknown
     inverse_of: unknown
@@ -148,3 +172,9 @@ verb_hints:
   cites: [cite, according to, previously reported]
   supports: [support, consistent with]
   contradicts: [contradict, conflict with, disagree]
+  argues_for: [argue, contend, propose that, maintain that, posit]
+  critiques: [critique, challenge, question, problematize, refute]
+  proposes_framework: [propose a framework, introduce a model, formulate, design principle]
+  reinterprets: [reinterpret, reframe, reconceptualize, revisit]
+  demonstrates_limitation_of: [limit, fail to generalize, boundary condition, caveat, restricted to]
+  contrasts_with: [contrast with, diverge from, differ from, unlike]

@@ -58,6 +58,77 @@
         "properties": {
           "nanopub_id": { "type": "string" },
           "content_hash": { "type": "string" },
+          "discourse_role": {
+            "type": "string",
+            "enum": [
+              "research_gap",
+              "hypothesis",
+              "method_design",
+              "empirical_finding",
+              "inference",
+              "limitation",
+              "prior_claim"
+            ]
+          },
+          "assertion_paradigm": {
+            "type": "string",
+            "enum": [
+              "empirical_triple",
+              "theoretical_proposition",
+              "methodological_claim",
+              "interpretive_argument"
+            ]
+          },
+          "premise": { "type": ["string", "null"] },
+          "interpretive_frame": { "type": ["string", "null"] },
+          "epistemic_profile": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "modality_strength": { "type": "string", "enum": ["strong", "moderate", "tentative", "negated"] },
+              "claim_hedges": { "type": "array", "items": { "type": "string" } },
+              "evidence_hedges": { "type": "array", "items": { "type": "string" } },
+              "stats": { "type": "object", "additionalProperties": true }
+            }
+          },
+          "ontology_alignment": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "subject_status": { "type": "string", "enum": ["mapped", "unmapped_novel_term"] },
+              "subject_uri": { "type": ["string", "null"] },
+              "object_status": { "type": "string", "enum": ["mapped", "unmapped_novel_term"] },
+              "object_uri": { "type": ["string", "null"] }
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["target_nanopub_id", "link_type"],
+              "additionalProperties": true,
+              "properties": {
+                "target_nanopub_id": { "type": "string" },
+                "link_type": { "type": "string" },
+                "reason": { "type": "string" }
+              }
+            }
+          },
+          "provenance_detail": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "id_verified": { "type": "boolean" },
+              "evidence_grounded": { "type": "boolean" },
+              "char_span": { "type": ["array", "null"], "items": { "type": "integer" } },
+              "section": { "type": ["string", "null"] },
+              "method_anchors": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          },
+          "trust_tier": {
+            "type": "string",
+            "enum": ["tier1_verified_direct", "tier2_scoped_or_inferred", "tier3_flagged_review"]
+          },
           "author_claim": { "type": "string" },
           "evidence_backed_claim": { "type": "string" },
           "claim_scope": { "type": "string" },
@@ -127,7 +198,8 @@
                     "missing_source",
                     "compound_not_split",
                     "evidence_not_minimal",
-                    "claim_evidence_conflict"
+                    "claim_evidence_conflict",
+                    "hedge_or_context_lost"
                   ]
                 },
                 "hit": { "type": "boolean" },
@@ -140,7 +212,10 @@
     },
     "quality_summary": { "type": "object", "additionalProperties": true },
     "provenance_verification": { "type": "object", "additionalProperties": true },
+    "trust_tier_summary": { "type": "object", "additionalProperties": true },
     "dedup_groups": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "argument_graph": { "type": "object", "additionalProperties": true },
+    "conflict_clusters": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "sources": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "uncertainty": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "change_log": { "type": "array", "items": { "type": "object", "additionalProperties": true } },

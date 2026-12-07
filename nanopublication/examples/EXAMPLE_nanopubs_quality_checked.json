@@ -72,9 +72,33 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_7bc4232cd15d0cba77ff0a68"
+      "content_hash": "np_sha256_7bc4232cd15d0cba77ff0a68",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01",
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np002",
@@ -148,9 +172,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_bb0f4b110c1c4a5f2f248351"
+      "content_hash": "np_sha256_bb0f4b110c1c4a5f2f248351",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.004"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "Δ = 0.13"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np003",
@@ -224,9 +270,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_472a1b77c2f928d6da6f3a2e"
+      "content_hash": "np_sha256_472a1b77c2f928d6da6f3a2e",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "negated",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np004",
@@ -300,9 +366,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_1186ab0b73d644755d3cb4b5"
+      "content_hash": "np_sha256_1186ab0b73d644755d3cb4b5",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "did not survive FDR"
+        ],
+        "evidence_hedges": [
+          "did not survive FDR"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np005",
@@ -376,9 +464,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_b772b5da4e47e5cc672a170b"
+      "content_hash": "np_sha256_b772b5da4e47e5cc672a170b",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np006",
@@ -452,9 +558,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_114ceddafce9fffbffb4c034"
+      "content_hash": "np_sha256_114ceddafce9fffbffb4c034",
+      "discourse_role": "prior_claim",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np007",
@@ -528,9 +652,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_bb786728ebe74d8485b82d8c"
+      "content_hash": "np_sha256_bb786728ebe74d8485b82d8c",
+      "discourse_role": "limitation",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "may"
+        ],
+        "evidence_hedges": [
+          "may"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np008",
@@ -604,9 +750,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_6a19255f1b4a4acf40028571"
+      "content_hash": "np_sha256_6a19255f1b4a4acf40028571",
+      "discourse_role": "inference",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np009",
@@ -681,9 +845,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_3649dbf59fd8706f25819ec1"
+      "content_hash": "np_sha256_3649dbf59fd8706f25819ec1",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np010",
@@ -757,9 +939,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_e1397c72f99bd3813d50f839"
+      "content_hash": "np_sha256_e1397c72f99bd3813d50f839",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np011",
@@ -833,9 +1033,32 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_fb1f583435bb5e4c18463826"
+      "content_hash": "np_sha256_fb1f583435bb5e4c18463826",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np012",
@@ -909,9 +1132,32 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_48be36ead8f242d245113692"
+      "content_hash": "np_sha256_48be36ead8f242d245113692",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np013",
@@ -985,9 +1231,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_001a2d856907e4766100067d"
+      "content_hash": "np_sha256_001a2d856907e4766100067d",
+      "discourse_role": "inference",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "suggest"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np014",
@@ -1061,9 +1327,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_4d6d2e13d57afb6ffb5152f2"
+      "content_hash": "np_sha256_4d6d2e13d57afb6ffb5152f2",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np015",
@@ -1137,9 +1423,29 @@
           "code": "claim_evidence_conflict",
           "hit": true,
           "reason": "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result (p = 0.27)"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_e2cc146d32ed3914d69a95c1"
+      "content_hash": "np_sha256_e2cc146d32ed3914d69a95c1",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np016",
@@ -1213,9 +1519,35 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": true,
+          "reason": "evidence carries statistical caution ('did not survive FDR') that was stripped from the assertion"
         }
       ],
-      "content_hash": "np_sha256_9297ac8bd73600383abe56ce"
+      "content_hash": "np_sha256_9297ac8bd73600383abe56ce",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "did not survive FDR"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001",
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     }
   ],
   "quality_summary": {
@@ -1229,7 +1561,8 @@
       "missing_source": 1,
       "compound_not_split": 1,
       "evidence_not_minimal": 1,
-      "claim_evidence_conflict": 1
+      "claim_evidence_conflict": 1,
+      "hedge_or_context_lost": 1
     }
   },
   "checker": "scripts/quality_check.py",
@@ -1241,7 +1574,8 @@
     "missing_source",
     "compound_not_split",
     "evidence_not_minimal",
-    "claim_evidence_conflict"
+    "claim_evidence_conflict",
+    "hedge_or_context_lost"
   ],
   "label": "EXAMPLE_ONLY",
   "case_id": "EXAMPLE-nanopub-002",

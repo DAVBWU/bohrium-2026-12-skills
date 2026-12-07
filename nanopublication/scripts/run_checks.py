@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command pipeline runner: quality_check -> verify_provenance -> dedup_merge -> assemble (+export) -> validate."""
+"""One-command pipeline runner: [assist_authoring] -> quality_check -> verify_provenance -> dedup -> argument_graph -> assemble/export -> validate."""
 from __future__ import annotations
 
 import argparse
@@ -37,11 +37,12 @@ def _run_py(script_name: str, argv: List[str]) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Run full nanopub quality, provenance, dedup, assembly, export & validation pipeline")
-    ap.add_argument("--nanopubs", type=Path, required=True, help="Draft nanopubs JSON file or shard directory")
+    ap = argparse.ArgumentParser(description="Run full nanopub verification, graph, export & validation pipeline")
+    ap.add_argument("--nanopubs", type=Path, default=None, help="Draft nanopubs JSON file or shard directory")
+    ap.add_argument("--notes", type=Path, default=None, help="Optional compact reading notes JSON (expanded via assist_authoring.py)")
     ap.add_argument("--case", type=Path, default=None, help="case.json / workorder path")
     ap.add_argument("--paragraph-map", type=Path, default=None)
-    ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract keys")
+    ap.add_argument("--extra-fields", type=Path, default=None)
     ap.add_argument("--anomalies-json", type=Path, default=None)
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
     ap.add_argument("--output-dir", type=Path, default=default_output_dir())
@@ -52,18 +53,27 @@ def main() -> int:
     ensure_dir(args.work_dir)
     ensure_dir(args.output_dir)
 
-    stages: List[Dict[str, Any]] = []
+    if not args.nanopubs and not args.notes:
+        raise SystemExit("Provide either --nanopubs or --notes")
 
-    # 1. Quality checks (+ content_hash)
+    stages: List[Dict[str, Any]] = []
+    nanopubs_input = args.nanopubs
+
+    # 0. Optional low-friction note expansion
+    if args.notes and args.notes.exists():
+        aa_args = ["--notes", str(args.notes), "--work-dir", str(args.work_dir)]
+        if args.case:
+            aa_args.extend(["--case", str(args.case)])
+        stages.append(_run_py("assist_authoring.py", aa_args))
+        nanopubs_input = args.work_dir / "nanopubs_draft.json"
+
+    # 1. Nine independent quality checks + epistemic_profile + content_hash
     stages.append(
-        _run_py(
-            "quality_check.py",
-            ["--nanopubs", str(args.nanopubs), "--work-dir", str(args.work_dir)],
-        )
+        _run_py("quality_check.py", ["--nanopubs", str(nanopubs_input), "--work-dir", str(args.work_dir)])
     )
     checked_path = args.work_dir / "nanopubs_quality_checked.json"
 
-    # 2. Provenance & numeric grounding verification
+    # 2. Provenance verification + char_span + Methods anchors + trust_tier
     pmap = args.paragraph_map or (args.work_dir / "paragraph_map.json")
     prov_path = args.work_dir / "provenance_verification.json"
     if pmap.exists() and checked_path.exists():
@@ -76,22 +86,24 @@ def main() -> int:
 
     # 3. Near-duplicate grouping
     if checked_path.exists():
-        stages.append(
-            _run_py(
-                "dedup_merge.py",
-                ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir)],
-            )
-        )
+        stages.append(_run_py("dedup_merge.py", ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir)]))
     dedup_path = args.work_dir / "dedup_groups.json"
 
-    # 4. Assemble result.json + export JSON-LD / TriG / Markdown / CSV
+    # 4. Paper argumentation graph (Mermaid + orphan inferences) & conflict clusters
+    graph_path = args.work_dir / "argument_graph.json"
+    if checked_path.exists():
+        bg_args = ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir)]
+        if prov_path.exists():
+            bg_args.extend(["--provenance", str(prov_path)])
+        if dedup_path.exists():
+            bg_args.extend(["--dedup", str(dedup_path)])
+        stages.append(_run_py("build_argument_graph.py", bg_args))
+
+    # 5. Assemble result.json + export W3C JSON-LD, TriG, Markdown report, Obsidian+Zotero, CSV
     asm_args = [
-        "--work-dir",
-        str(args.work_dir),
-        "--output-dir",
-        str(args.output_dir),
-        "--nanopubs",
-        str(checked_path if checked_path.exists() else args.nanopubs),
+        "--work-dir", str(args.work_dir),
+        "--output-dir", str(args.output_dir),
+        "--nanopubs", str(checked_path if checked_path.exists() else nanopubs_input),
         "--merge-existing",
     ]
     if args.case:
@@ -100,6 +112,8 @@ def main() -> int:
         asm_args.extend(["--dedup", str(dedup_path)])
     if prov_path.exists():
         asm_args.extend(["--provenance", str(prov_path)])
+    if graph_path.exists():
+        asm_args.extend(["--graph", str(graph_path)])
     if args.extra_fields and args.extra_fields.exists():
         asm_args.extend(["--extra-fields", str(args.extra_fields)])
     if args.anomalies_json and args.anomalies_json.exists():
@@ -112,13 +126,8 @@ def main() -> int:
         asm_args.extend(["--human-handoff", args.human_handoff])
     stages.append(_run_py("assemble_result.py", asm_args))
 
-    # 5. Structural + JSON-LD validation
-    stages.append(
-        _run_py(
-            "validate_result.py",
-            ["--result", str(args.output_dir / "result.json"), "--work-dir", str(args.work_dir)],
-        )
-    )
+    # 6. Validate result.json + JSON-LD export
+    stages.append(_run_py("validate_result.py", ["--result", str(args.output_dir / "result.json"), "--work-dir", str(args.work_dir)]))
 
     all_ok = all(s["returncode"] == 0 for s in stages)
     print(json.dumps({"ok": all_ok, "stages": stages}, ensure_ascii=False, indent=2))

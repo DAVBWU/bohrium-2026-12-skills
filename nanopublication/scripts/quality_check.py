@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Run six reproducible quality checks on each nanopub; write flags + summary.
+"""Run nine reproducible quality checks on each nanopub; write flags + summary.
 
 Checks: overbroad, insufficient_evidence, wrong_relation, subject_mixup,
-missing_source, compound_not_split, evidence_not_minimal, claim_evidence_conflict.
+missing_source, compound_not_split, evidence_not_minimal,
+claim_evidence_conflict, hedge_or_context_lost.
 
 Agent may pre-fill quality_flags; this script ALWAYS re-evaluates independently
 and overwrites quality_flags with script results (preserving order of codes).
@@ -16,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from common import (
+    CHECK_CODES,
     EVIDENCE_VERB_TO_GROUP,
     POLARITY_GROUPS,
     UNIVERSAL_BOOSTERS,
@@ -23,9 +25,13 @@ from common import (
     claim_overbroad_value,
     compute_nanopub_hash,
     default_work_dir,
+    detect_hedges,
     emptyish,
     ensure_dir,
+    extract_epistemic_profile,
     has_nonsignificant_p_value,
+    infer_assertion_paradigm,
+    infer_discourse_role,
     load_nanopubs_any,
     load_relation_vocab,
     looks_compound,
@@ -34,17 +40,6 @@ from common import (
     tokenize,
     write_json,
 )
-
-CHECK_CODES = [
-    "overbroad",
-    "insufficient_evidence",
-    "wrong_relation",
-    "subject_mixup",
-    "missing_source",
-    "compound_not_split",
-    "evidence_not_minimal",
-    "claim_evidence_conflict",
-]
 
 
 def flag(code: str, hit: bool, reason: str) -> Dict[str, Any]:
@@ -838,6 +833,47 @@ def check_claim_evidence_conflict(np: Dict[str, Any]) -> Dict[str, Any]:
     return flag("claim_evidence_conflict", True, "; ".join(reasons))
 
 
+def check_hedge_or_context_lost(np: Dict[str, Any]) -> Dict[str, Any]:
+    """Detect when cautious hedging, statistical non-survival, or scope limiters in evidence are stripped from the assertion."""
+    author = str(np.get("author_claim") or "")
+    backed = str(np.get("evidence_backed_claim") or "")
+    evidence = str(np.get("minimal_evidence") or "")
+    scope = str(np.get("claim_scope") or "")
+    if not author or emptyish(evidence):
+        return flag("hedge_or_context_lost", False, "no evidence snippet to compare hedging/context retention")
+
+    evid_hedges = detect_hedges(evidence)
+    claim_hedges = detect_hedges(author + " " + backed)
+    reasons: List[str] = []
+
+    # 1) Statistical caution (e.g., did not survive FDR / marginal / trend) in evidence dropped from strong positive claim
+    evid_stat_caution = [h["phrase"] for h in evid_hedges if h["category"] == "statistical_caution"]
+    if evid_stat_caution and not any(h["category"] == "statistical_caution" for h in claim_hedges):
+        if not re.search(r"\b(?:did\s+not|not\s+significant|non[- ]significant|failed\s+to|uncorrected|fdr|marginal|tentative|exploratory)\b", author + " " + backed, re.I):
+            reasons.append(
+                f"evidence carries statistical caution ({evid_stat_caution[0]!r}) that was stripped from the assertion"
+            )
+
+    # 2) Modal / preliminary hedge in evidence dropped while assertion is stated in strong definite tone
+    evid_soft = [h["phrase"] for h in evid_hedges if h["category"] in {"modal_hedge", "preliminary_qualifier"}]
+    if evid_soft and not claim_hedges:
+        if not re.search(r"\b(?:may|might|could|suggest|preliminary|exploratory|pilot|tentative|not\s+significant|did\s+not|no\s+evidence)\b", author + " " + backed, re.I):
+            reasons.append(
+                f"evidence uses cautious qualifier ({evid_soft[0]!r}) omitted from both author_claim and evidence_backed_claim"
+            )
+
+    # 3) Explicit narrow-setting qualifier (in vitro / pilot / single-center) in evidence absent from both claim and claim_scope
+    evid_narrow = re.search(r"\b(in\s+vitro|pilot\s+(?:study|trial)|single[- ](?:center|lab|campus)|exploratory\s+analysis)\b", evidence, re.I)
+    if evid_narrow:
+        tok = evid_narrow.group(1)
+        if tok.lower() not in (author + " " + backed + " " + scope).lower():
+            reasons.append(f"narrow boundary qualifier ({tok!r}) in evidence is absent from assertion and claim_scope")
+
+    if not reasons:
+        return flag("hedge_or_context_lost", False, "hedging and key context qualifiers are preserved")
+    return flag("hedge_or_context_lost", True, "; ".join(reasons))
+
+
 def evaluate_nanopub(np: Dict[str, Any], vocab: Dict[str, Any]) -> List[Dict[str, Any]]:
     ids: Set[str] = set(vocab.get("ids") or [])
     defaults: Dict[str, str] = dict(vocab.get("defaults") or {})
@@ -850,6 +886,7 @@ def evaluate_nanopub(np: Dict[str, Any], vocab: Dict[str, Any]) -> List[Dict[str
         check_compound_not_split(np),
         check_evidence_not_minimal(np),
         check_claim_evidence_conflict(np),
+        check_hedge_or_context_lost(np),
     ]
 
 
@@ -900,6 +937,13 @@ def main() -> int:
             continue
         item = dict(np)
         item["content_hash"] = compute_nanopub_hash(item)
+        item["discourse_role"] = infer_discourse_role(item)
+        item["assertion_paradigm"] = infer_assertion_paradigm(item)
+        if not isinstance(item.get("epistemic_profile"), dict):
+            item["epistemic_profile"] = extract_epistemic_profile(
+                str(item.get("author_claim") or ""),
+                str(item.get("minimal_evidence") or ""),
+            )
         item["quality_flags"] = evaluate_nanopub(item, vocab)
         checked.append(item)
 

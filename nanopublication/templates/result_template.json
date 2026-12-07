@@ -15,7 +15,23 @@
     "flag_counts": {}
   },
   "provenance_verification": {},
+  "trust_tier_summary": {
+    "tier1_verified_direct": 0,
+    "tier2_scoped_or_inferred": 0,
+    "tier3_flagged_review": 0
+  },
   "dedup_groups": [],
+  "argument_graph": {
+    "n_nodes": 0,
+    "n_edges": 0,
+    "role_counts": {},
+    "orphan_inferences": [],
+    "unlinked_limitations": [],
+    "nodes": [],
+    "edges": [],
+    "mermaid_flowchart": ""
+  },
+  "conflict_clusters": [],
   "sources": [],
   "uncertainty": [],
   "change_log": [],

@@ -104,6 +104,16 @@ checks:
     reason_must_include: "What the claim says vs what the evidence says."
     note: "Different from wrong_relation, which checks relation_type vs evidence verbs."
 
+  - code: hedge_or_context_lost
+    description: "Cautious hedging, non-survival of correction, or key boundary qualifier in evidence was stripped in the assertion."
+    description_zh: "证据中的谨慎限定词、未通过校正说明或关键边界条件在断言中被剥离。"
+    hit_when:
+      - "minimal_evidence contains explicit hedging or uncertainty qualifiers (may, might, suggests, preliminary, exploratory, did not survive FDR/correction, marginal, trend toward) while author_claim drops all hedging and asserts a definite finding"
+      - "minimal_evidence explicitly qualifies setting/scope (in vitro, pilot, single-center, laboratory only) while author_claim states an unqualified general result"
+    miss_when:
+      - "Assertion preserves matching modality/hedging or explicitly reports the statistical non-survival/scope limit"
+    reason_must_include: "Which hedge or context qualifier appeared in minimal_evidence but disappeared from the assertion."
+
 severity_default: warning
 output_field: quality_flags
 flag_item_schema:

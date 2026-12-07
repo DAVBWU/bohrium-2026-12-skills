@@ -4,7 +4,7 @@
   "method": "conditional-verifiable-assertions-quality-checks",
   "run_status": {
     "status": "success",
-    "reason": "completed_conditional_verifiable_assertions",
+    "reason": "regenerated_example_outputs_v3",
     "anomalies": [],
     "human_handoff": ""
   },
@@ -81,9 +81,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_7bc4232cd15d0cba77ff0a68"
+      "content_hash": "np_sha256_7bc4232cd15d0cba77ff0a68",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01",
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      },
+      "trust_tier": "tier1_verified_direct",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          258,
+          477
+        ],
+        "section": null,
+        "method_anchors": []
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np002",
@@ -157,9 +192,42 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_bb0f4b110c1c4a5f2f248351"
+      "content_hash": "np_sha256_bb0f4b110c1c4a5f2f248351",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.004"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "Δ = 0.13"
+          ]
+        }
+      },
+      "trust_tier": "tier1_verified_direct",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          478,
+          618
+        ],
+        "section": null,
+        "method_anchors": []
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np003",
@@ -233,9 +301,46 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_472a1b77c2f928d6da6f3a2e"
+      "content_hash": "np_sha256_472a1b77c2f928d6da6f3a2e",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "negated",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier1_verified_direct",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          204,
+          288
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np004",
@@ -309,9 +414,48 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_1186ab0b73d644755d3cb4b5"
+      "content_hash": "np_sha256_1186ab0b73d644755d3cb4b5",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "did not survive FDR"
+        ],
+        "evidence_hedges": [
+          "did not survive FDR"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier2_scoped_or_inferred",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          289,
+          423
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np005",
@@ -385,9 +529,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_b772b5da4e47e5cc672a170b"
+      "content_hash": "np_sha256_b772b5da4e47e5cc672a170b",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          145,
+          403
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np006",
@@ -461,9 +640,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_114ceddafce9fffbffb4c034"
+      "content_hash": "np_sha256_114ceddafce9fffbffb4c034",
+      "discourse_role": "prior_claim",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier2_scoped_or_inferred",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          404,
+          567
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np007",
@@ -537,9 +751,48 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_bb786728ebe74d8485b82d8c"
+      "content_hash": "np_sha256_bb786728ebe74d8485b82d8c",
+      "discourse_role": "limitation",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "may"
+        ],
+        "evidence_hedges": [
+          "may"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          568,
+          701
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np008",
@@ -613,9 +866,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_6a19255f1b4a4acf40028571"
+      "content_hash": "np_sha256_6a19255f1b4a4acf40028571",
+      "discourse_role": "inference",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          0,
+          55
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np009",
@@ -690,9 +978,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_3649dbf59fd8706f25819ec1"
+      "content_hash": "np_sha256_3649dbf59fd8706f25819ec1",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          0,
+          171
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np010",
@@ -766,9 +1089,44 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_e1397c72f99bd3813d50f839"
+      "content_hash": "np_sha256_e1397c72f99bd3813d50f839",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          0,
+          144
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np011",
@@ -842,9 +1200,43 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_fb1f583435bb5e4c18463826"
+      "content_hash": "np_sha256_fb1f583435bb5e4c18463826",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          258,
+          477
+        ],
+        "section": null,
+        "method_anchors": []
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np012",
@@ -918,9 +1310,39 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_48be36ead8f242d245113692"
+      "content_hash": "np_sha256_48be36ead8f242d245113692",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": false,
+        "evidence_grounded": false,
+        "char_span": null,
+        "method_anchors": []
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np013",
@@ -994,9 +1416,46 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_001a2d856907e4766100067d"
+      "content_hash": "np_sha256_001a2d856907e4766100067d",
+      "discourse_role": "inference",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "suggest"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          634,
+          921
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np014",
@@ -1070,9 +1529,46 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_4d6d2e13d57afb6ffb5152f2"
+      "content_hash": "np_sha256_4d6d2e13d57afb6ffb5152f2",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier1_verified_direct",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          148,
+          313
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np015",
@@ -1146,9 +1642,46 @@
           "code": "claim_evidence_conflict",
           "hit": true,
           "reason": "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result (p = 0.27)"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_e2cc146d32ed3914d69a95c1"
+      "content_hash": "np_sha256_e2cc146d32ed3914d69a95c1",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": true,
+        "char_span": [
+          204,
+          288
+        ],
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np016",
@@ -1222,9 +1755,49 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": true,
+          "reason": "evidence carries statistical caution ('did not survive FDR') that was stripped from the assertion"
         }
       ],
-      "content_hash": "np_sha256_9297ac8bd73600383abe56ce"
+      "content_hash": "np_sha256_9297ac8bd73600383abe56ce",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "did not survive FDR"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001",
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      },
+      "trust_tier": "tier3_flagged_review",
+      "provenance_detail": {
+        "id_verified": true,
+        "evidence_grounded": false,
+        "char_span": null,
+        "section": null,
+        "method_anchors": [
+          {
+            "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+            "section": null,
+            "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+          }
+        ]
+      }
     }
   ],
   "quality_summary": {
@@ -1238,7 +1811,8 @@
       "missing_source": 1,
       "compound_not_split": 1,
       "evidence_not_minimal": 1,
-      "claim_evidence_conflict": 1
+      "claim_evidence_conflict": 1,
+      "hedge_or_context_lost": 1
     }
   },
   "provenance_verification": {
@@ -1256,6 +1830,11 @@
       "n_warnings": 1
     },
     "n_issues": 1
+  },
+  "trust_tier_summary": {
+    "tier1_verified_direct": 4,
+    "tier2_scoped_or_inferred": 2,
+    "tier3_flagged_review": 10
   },
   "dedup_groups": [
     {
@@ -1276,6 +1855,418 @@
         }
       ],
       "reason": "author_claim token Jaccard=0.94"
+    }
+  ],
+  "argument_graph": {
+    "n_nodes": 16,
+    "n_edges": 10,
+    "role_counts": {
+      "empirical_finding": 12,
+      "prior_claim": 1,
+      "limitation": 1,
+      "inference": 2
+    },
+    "orphan_inferences": [
+      "EXAMPLE-nanopub-002:np008",
+      "EXAMPLE-nanopub-002:np013"
+    ],
+    "unlinked_limitations": [],
+    "nodes": [
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np001",
+        "mermaid_id": "N1__nanopub_002_np001",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "trust_tier": "tier1_verified_direct",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "In 48 Mandarin–English bilinguals in a laboratory silent-reading task, obj…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np002",
+        "mermaid_id": "N2__nanopub_002_np002",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "trust_tier": "tier1_verified_direct",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Regression-out probability from the critical verb region increased from 0.…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np003",
+        "mermaid_id": "N3__nanopub_002_np003",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "trust_tier": "tier1_verified_direct",
+        "subject": "audio preview of clause type",
+        "relation_type": "associated_with",
+        "short_claim": "The clause-type × preview interaction on go-past time was not significant …"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np004",
+        "mermaid_id": "N4__nanopub_002_np004",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "trust_tier": "tier2_scoped_or_inferred",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Spillover total reading time showed a 24 ms object-relative cost that did …"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np005",
+        "mermaid_id": "N5__nanopub_002_np005",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "dual-language experience",
+        "relation_type": "decreases",
+        "short_claim": "A reliable object-relative go-past cost remained in Mandarin–English adult…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np006",
+        "mermaid_id": "N6__nanopub_002_np006",
+        "discourse_role": "prior_claim",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "citation_of_others",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "trust_tier": "tier2_scoped_or_inferred",
+        "subject": "Park et al. Korean–English bilingual sample",
+        "relation_type": "cites",
+        "short_claim": "This paper cites Park et al. as reporting a 62 ms object-relative penalty …"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np007",
+        "mermaid_id": "N7__nanopub_002_np007",
+        "discourse_role": "limitation",
+        "assertion_paradigm": "theoretical_proposition",
+        "statement_type": "speculation",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "continuous natural reading in classrooms",
+        "relation_type": "decreases",
+        "short_claim": "Classroom eye-tracking data are absent from this report, so further reduct…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np008",
+        "mermaid_id": "N8__nanopub_002_np008",
+        "discourse_role": "inference",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p009",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "theta-band synchronization failure in left inferior frontal cortex",
+        "relation_type": "causes",
+        "short_claim": "No EEG, MEG, or fMRI measures were collected; a cortical theta-synchroniza…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np009",
+        "mermaid_id": "N9__nanopub_002_np009",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p012",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Object-relative clauses increased go-past time by 86 ms and raised regress…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np010",
+        "mermaid_id": "N10__nanopub_002_np010",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "object-relative clauses",
+        "relation_type": "decreases",
+        "short_claim": "Object-relative clauses increase go-past time for Mandarin–English bilingu…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np011",
+        "mermaid_id": "N11__nanopub_002_np011",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "Spanish monolingual controls",
+        "relation_type": "increases",
+        "short_claim": "The +86 ms go-past contrast is reported for Mandarin–English bilinguals in…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np012",
+        "mermaid_id": "N12__nanopub_002_np012",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "",
+        "paragraph_id": "",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Mean go-past time differed by +86 ms between object-relative and subject-r…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np013",
+        "mermaid_id": "N13__nanopub_002_np013",
+        "discourse_role": "inference",
+        "assertion_paradigm": "theoretical_proposition",
+        "statement_type": "speculation",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "dual-language experience / left IFG theta failure",
+        "relation_type": "causes",
+        "short_claim": "Neither universal elimination across all bilingual readers nor a left-IFG …"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np014",
+        "mermaid_id": "N14__nanopub_002_np014",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "trust_tier": "tier1_verified_direct",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Abstract reports an 86 ms object-relative go-past increase (p < .01) in th…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np015",
+        "mermaid_id": "N15__nanopub_002_np015",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "audio preview of clause type",
+        "relation_type": "associated_with",
+        "short_claim": "The clause-type × preview interaction was not significant (F(1,47) = 1.24,…"
+      },
+      {
+        "nanopub_id": "EXAMPLE-nanopub-002:np016",
+        "mermaid_id": "N16__nanopub_002_np016",
+        "discourse_role": "empirical_finding",
+        "assertion_paradigm": "empirical_triple",
+        "statement_type": "own_finding",
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "trust_tier": "tier3_flagged_review",
+        "subject": "object-relative clauses",
+        "relation_type": "increases",
+        "short_claim": "Go-past time increased for object-relative clauses at the critical verb re…"
+      }
+    ],
+    "edges": [
+      {
+        "from": "EXAMPLE-nanopub-002:np006",
+        "to": "EXAMPLE-nanopub-002:np003",
+        "link_type": "contrasts_with",
+        "link_origin": "inferred",
+        "reason": "prior claim linked on: ['not', 'object-relative', 'penalty']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np006",
+        "to": "EXAMPLE-nanopub-002:np015",
+        "link_type": "contextualizes",
+        "link_origin": "inferred",
+        "reason": "prior claim linked on: ['not', 'object-relative']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np007",
+        "to": "EXAMPLE-nanopub-002:np003",
+        "link_type": "limits",
+        "link_origin": "inferred",
+        "reason": "limitation scopes shared concepts: ['object-relative', 'penalty']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np007",
+        "to": "EXAMPLE-nanopub-002:np005",
+        "link_type": "limits",
+        "link_origin": "inferred",
+        "reason": "limitation scopes shared concepts: ['object-relative', 'processing']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np007",
+        "to": "EXAMPLE-nanopub-002:np008",
+        "link_type": "limits",
+        "link_origin": "inferred",
+        "reason": "limitation scopes shared concepts: ['object-relative', 'penalty', 'processing']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np007",
+        "to": "EXAMPLE-nanopub-002:np011",
+        "link_type": "limits",
+        "link_origin": "inferred",
+        "reason": "limitation scopes shared concepts: ['object-relative', 'penalty']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np007",
+        "to": "EXAMPLE-nanopub-002:np013",
+        "link_type": "limits",
+        "link_origin": "inferred",
+        "reason": "limitation scopes shared concepts: ['eye-tracking', 'processing']"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np001",
+        "to": "EXAMPLE-nanopub-002:np010",
+        "link_type": "contradicts",
+        "link_origin": "inferred",
+        "reason": "scope_or_condition_divergence"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np003",
+        "to": "EXAMPLE-nanopub-002:np015",
+        "link_type": "contradicts",
+        "link_origin": "inferred",
+        "reason": "scope_or_condition_divergence"
+      },
+      {
+        "from": "EXAMPLE-nanopub-002:np004",
+        "to": "EXAMPLE-nanopub-002:np010",
+        "link_type": "contradicts",
+        "link_origin": "inferred",
+        "reason": "scope_or_condition_divergence"
+      }
+    ],
+    "mermaid_flowchart": "flowchart TD\n  subgraph prior_claim[\"Prior Literature\"]\n    N6__nanopub_002_np006[\"np006 (T2): This paper cites Park et al. as reporting a…\"]\n  end\n  subgraph empirical_finding[\"Empirical Findings\"]\n    N1__nanopub_002_np001[\"np001 (T1): In 48 Mandarin–English bilinguals in a labo…\"]\n    N2__nanopub_002_np002[\"np002 (T1): Regression-out probability from the critica…\"]\n    N3__nanopub_002_np003[\"np003 (T1): The clause-type × preview interaction on go…\"]\n    N4__nanopub_002_np004[\"np004 (T2): Spillover total reading time showed a 24 ms…\"]\n    N5__nanopub_002_np005[\"np005 (T3!): A reliable object-relative go-past cost re…\"]\n    N9__nanopub_002_np009[\"np009 (T3!): Object-relative clauses increased go-past …\"]\n    N10__nanopub_002_np010[\"np010 (T3!): Object-relative clauses increase go-past t…\"]\n    N11__nanopub_002_np011[\"np011 (T3!): The +86 ms go-past contrast is reported fo…\"]\n    N12__nanopub_002_np012[\"np012 (T3!): Mean go-past time differed by +86 ms betwe…\"]\n    N14__nanopub_002_np014[\"np014 (T1): Abstract reports an 86 ms object-relative g…\"]\n    N15__nanopub_002_np015[\"np015 (T3!): The clause-type × preview interaction was …\"]\n    N16__nanopub_002_np016[\"np016 (T3!): Go-past time increased for object-relative…\"]\n  end\n  subgraph inference[\"Inferences & Claims\"]\n    N8__nanopub_002_np008[\"np008 (T3!): No EEG, MEG, or fMRI measures were collect…\"]\n    N13__nanopub_002_np013[\"np013 (T3!): Neither universal elimination across all b…\"]\n  end\n  subgraph limitation[\"Limitations & Boundaries\"]\n    N7__nanopub_002_np007[\"np007 (T3!): Classroom eye-tracking data are absent fro…\"]\n  end\n  N6__nanopub_002_np006 -.->|contrasts_with| N3__nanopub_002_np003\n  N6__nanopub_002_np006 -.->|contextualizes| N15__nanopub_002_np015\n  N7__nanopub_002_np007 -.->|limits| N3__nanopub_002_np003\n  N7__nanopub_002_np007 -.->|limits| N5__nanopub_002_np005\n  N7__nanopub_002_np007 -.->|limits| N8__nanopub_002_np008\n  N7__nanopub_002_np007 -.->|limits| N11__nanopub_002_np011\n  N7__nanopub_002_np007 -.->|limits| N13__nanopub_002_np013\n  N1__nanopub_002_np001 -.->|contradicts| N10__nanopub_002_np010\n  N3__nanopub_002_np003 -.->|contradicts| N15__nanopub_002_np015\n  N4__nanopub_002_np004 -.->|contradicts| N10__nanopub_002_np010"
+  },
+  "conflict_clusters": [
+    {
+      "cluster_id": "conflict-001",
+      "conflict_type": "scope_or_condition_divergence",
+      "shared_concepts": [
+        "bilinguals",
+        "clauses",
+        "english",
+        "go-past",
+        "laboratory",
+        "mandarin"
+      ],
+      "members": [
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np001",
+          "statement_type": "own_finding",
+          "relation_type": "increases",
+          "author_claim": "Object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01).",
+          "claim_scope": "Mandarin–English bilingual adults; n=48; laboratory gaze-contingent silent reading; critical verb region; subject- vs object-relative English clauses",
+          "year": "2025",
+          "trust_tier": "tier1_verified_direct"
+        },
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np010",
+          "statement_type": "own_finding",
+          "relation_type": "decreases",
+          "author_claim": "Object-relative clauses increase go-past time for Mandarin–English bilinguals under laboratory silent reading.",
+          "claim_scope": "laboratory silent reading; Mandarin–English bilinguals",
+          "year": "2025",
+          "trust_tier": "tier3_flagged_review"
+        }
+      ],
+      "summary": "Contrasting claims on bilinguals, clauses, english, go-past (scope_or_condition_divergence)."
+    },
+    {
+      "cluster_id": "conflict-002",
+      "conflict_type": "scope_or_condition_divergence",
+      "shared_concepts": [
+        "audio",
+        "clause",
+        "clause-type",
+        "go-past",
+        "interaction",
+        "not"
+      ],
+      "members": [
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np003",
+          "statement_type": "own_finding",
+          "relation_type": "associated_with",
+          "author_claim": "A follow-up block with audio preview did not reliably change the go-past effect (interaction p = .27).",
+          "claim_scope": "n=48; 1500 ms audio preview block; go-past penalty",
+          "year": "2025",
+          "trust_tier": "tier1_verified_direct"
+        },
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np015",
+          "statement_type": "own_finding",
+          "relation_type": "associated_with",
+          "author_claim": "Audio preview reliably changed the object-relative go-past effect.",
+          "claim_scope": "preview block; go-past penalty; n=48",
+          "year": "2025",
+          "trust_tier": "tier3_flagged_review"
+        }
+      ],
+      "summary": "Contrasting claims on audio, clause, clause-type, go-past (scope_or_condition_divergence)."
+    },
+    {
+      "cluster_id": "conflict-003",
+      "conflict_type": "scope_or_condition_divergence",
+      "shared_concepts": [
+        "clauses",
+        "object-relative",
+        "reading",
+        "time"
+      ],
+      "members": [
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np004",
+          "statement_type": "own_finding",
+          "relation_type": "increases",
+          "author_claim": "Total reading time on spillover regions showed a numerically smaller object-relative cost (24 ms) that did not survive FDR correction.",
+          "claim_scope": "spillover regions; FDR-corrected analyses",
+          "year": "2025",
+          "trust_tier": "tier2_scoped_or_inferred"
+        },
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np010",
+          "statement_type": "own_finding",
+          "relation_type": "decreases",
+          "author_claim": "Object-relative clauses increase go-past time for Mandarin–English bilinguals under laboratory silent reading.",
+          "claim_scope": "laboratory silent reading; Mandarin–English bilinguals",
+          "year": "2025",
+          "trust_tier": "tier3_flagged_review"
+        }
+      ],
+      "summary": "Contrasting claims on clauses, object-relative, reading, time (scope_or_condition_divergence)."
+    },
+    {
+      "cluster_id": "conflict-004",
+      "conflict_type": "internal_claim_evidence_conflict",
+      "members": [
+        {
+          "nanopub_id": "EXAMPLE-nanopub-002:np015",
+          "statement_type": "own_finding",
+          "author_claim": "Audio preview reliably changed the object-relative go-past effect.",
+          "evidence_backed_claim": "The clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27).",
+          "claim_scope": "preview block; go-past penalty; n=48",
+          "trust_tier": "tier3_flagged_review"
+        }
+      ],
+      "summary": "Author claim conflicts with its own cited minimal_evidence (polarity, significance, or dose)."
     }
   ],
   "sources": [
@@ -1396,20 +2387,25 @@
       "nanopub_id": "EXAMPLE-nanopub-002:np016",
       "type": "quality_evidence_not_minimal",
       "detail": "minimal_evidence too long (615 chars / 101 words) for a minimal snippet; minimal_evidence joins another independently verifiable numeric finding not required by author_claim"
+    },
+    {
+      "nanopub_id": "EXAMPLE-nanopub-002:np016",
+      "type": "quality_hedge_or_context_lost",
+      "detail": "evidence carries statistical caution ('did not survive FDR') that was stripped from the assertion"
     }
   ],
   "change_log": [
     {
-      "at": "2026-12-07T13:03:00.706182+00:00",
+      "at": "2026-12-07T13:22:49.937598+00:00",
       "note": "loaded_nanopubs n=16 from nanopubs_quality_checked.json"
     },
     {
-      "at": "2026-12-07T13:03:00.706364+00:00",
+      "at": "2026-12-07T13:22:49.937879+00:00",
       "note": "loaded_dedup_groups n=1 from dedup_groups.json"
     },
     {
-      "at": "2026-12-07T13:03:00.706803+00:00",
-      "note": "assemble status=success reason=completed_conditional_verifiable_assertions"
+      "at": "2026-12-07T13:22:49.939165+00:00",
+      "note": "assemble status=success reason=regenerated_example_outputs_v3"
     }
   ],
   "output_contract_passthrough": {

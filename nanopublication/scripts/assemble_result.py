@@ -9,12 +9,16 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from common import (
+    CHECK_CODES,
     claim_overbroad_value,
     compute_nanopub_hash,
     default_output_dir,
     default_work_dir,
     emptyish,
     ensure_dir,
+    extract_epistemic_profile,
+    infer_assertion_paradigm,
+    infer_discourse_role,
     load_nanopubs_any,
     normalize_str,
     read_json,
@@ -24,16 +28,6 @@ from common import (
 from export_nanopub import export_all
 
 RUN_STATUS = {"success", "partial", "unknowable", "refused"}
-CHECK_CODES = [
-    "overbroad",
-    "insufficient_evidence",
-    "wrong_relation",
-    "subject_mixup",
-    "missing_source",
-    "compound_not_split",
-    "evidence_not_minimal",
-    "claim_evidence_conflict",
-]
 _MANAGED_ANOMALY_TYPES = {"missing_case_id", "provenance_verification_errors"}
 
 
@@ -276,6 +270,7 @@ def main() -> int:
     ap.add_argument("--nanopubs", type=Path, default=None, help="nanopubs JSON file or shard directory")
     ap.add_argument("--dedup", type=Path, default=None, help="dedup_groups.json")
     ap.add_argument("--provenance", type=Path, default=None, help="provenance_verification.json")
+    ap.add_argument("--graph", type=Path, default=None, help="argument_graph.json")
     ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract keys")
     ap.add_argument("--sources", type=Path, default=None)
     ap.add_argument("--uncertainty", type=Path, default=None)
@@ -315,6 +310,14 @@ def main() -> int:
         for np in nanopubs:
             if not np.get("content_hash"):
                 np["content_hash"] = compute_nanopub_hash(np)
+            if not np.get("discourse_role"):
+                np["discourse_role"] = infer_discourse_role(np)
+            if not np.get("assertion_paradigm"):
+                np["assertion_paradigm"] = infer_assertion_paradigm(np)
+            if not isinstance(np.get("epistemic_profile"), dict):
+                np["epistemic_profile"] = extract_epistemic_profile(
+                    str(np.get("author_claim") or ""), str(np.get("minimal_evidence") or "")
+                )
         result["nanopubs"] = nanopubs
         if isinstance(wrapper.get("dedup_groups"), list):
             result["dedup_groups"] = wrapper["dedup_groups"]
@@ -337,6 +340,14 @@ def main() -> int:
             "summary": pv.get("summary") or {},
             "n_issues": len(pv.get("issues") or []),
         }
+        if isinstance(pv.get("trust_tier_summary"), dict):
+            result["trust_tier_summary"] = pv["trust_tier_summary"]
+        by_nid = pv.get("by_nanopub_id") if isinstance(pv.get("by_nanopub_id"), dict) else {}
+        for np in result.get("nanopubs") or []:
+            nid = str(np.get("nanopub_id") or "")
+            if nid in by_nid:
+                np["trust_tier"] = by_nid[nid].get("trust_tier")
+                np["provenance_detail"] = by_nid[nid].get("provenance_detail")
         prov_errors = int((pv.get("summary") or {}).get("n_errors") or 0)
         if prov_errors > 0:
             anomalies.append(
@@ -346,6 +357,15 @@ def main() -> int:
                     "sample_issues": [x for x in (pv.get("issues") or []) if x.get("severity") == "error"][:10],
                 }
             )
+
+    graph_path = args.graph or (args.work_dir / "argument_graph.json")
+    if graph_path and graph_path.exists():
+        gobj = read_json(graph_path)
+        if isinstance(gobj, dict):
+            if isinstance(gobj.get("argument_graph"), dict):
+                result["argument_graph"] = gobj["argument_graph"]
+            if isinstance(gobj.get("conflict_clusters"), list):
+                result["conflict_clusters"] = gobj["conflict_clusters"]
 
     if args.anomalies_json and args.anomalies_json.exists():
         loaded = read_json(args.anomalies_json)

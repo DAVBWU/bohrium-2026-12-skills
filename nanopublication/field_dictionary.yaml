@@ -1,7 +1,7 @@
 # Field dictionary for Conditional Verifiable Assertions + Quality Checks
 # Shared claim-layer fields align with bohrium-shared total method.
 # All examples below are EXAMPLE / synthetic — not official case answers.
-version: "1.0.0"
+version: "2.0.0"
 language: en
 method: conditional-verifiable-assertions-quality-checks
 notes:
@@ -101,7 +101,76 @@ nanopub_fields:
   quality_flags:
     type: array
     required: true
-    rule: "List of {code, hit, reason} for the six checks; produced/verified by scripts/quality_check.py."
+    rule: "List of {code, hit, reason} for the nine checks; produced/verified by scripts/quality_check.py."
+  content_hash:
+    type: string
+    required: false
+    description: "Deterministic SHA-256 hash over canonical assertion and provenance fields."
+    description_zh: "基于断言与出处规范字段生成的确定性 SHA-256 哈希。"
+  epistemic_profile:
+    type: object
+    required: false
+    description: "Preserves modality strength, hedging phrases, and structured statistical anchors (n, p, CI, effect sizes)."
+    description_zh: "保留作者语气强度、限定措辞及结构化统计锚点（样本量、p 值、置信区间、效应量）。"
+    properties:
+      modality_strength: { type: enum, values: [strong, moderate, tentative, negated] }
+      claim_hedges: { type: array }
+      evidence_hedges: { type: array }
+      stats: { type: object }
+  discourse_role:
+    type: enum
+    values: [research_gap, hypothesis, method_design, empirical_finding, inference, limitation, prior_claim]
+    required: false
+    description: "Role of the assertion in the paper's argumentation chain."
+    description_zh: "该断言在论文论证链条中的位置。"
+  assertion_paradigm:
+    type: enum
+    values: [empirical_triple, theoretical_proposition, methodological_claim, interpretive_argument]
+    required: false
+    description: "Epistemic paradigm supporting empirical, theoretical, methodological, and humanities/design scholarship."
+    description_zh: "断言所属范式，兼容实证三元组、理论命题、方法论主张与人文解释性论证。"
+  premise:
+    type: string
+    required: false
+    description: "Optional explicit premise for theoretical or interpretive arguments."
+    description_zh: "理论推演或解释性论证的前提条件（可选）。"
+  interpretive_frame:
+    type: string
+    required: false
+    description: "Optional analytical or theoretical lens (e.g., hermeneutic, institutional, design critique)."
+    description_zh: "分析框架或理论视角（可选）。"
+  links:
+    type: array
+    required: false
+    description: "Optional explicit discourse links [{target_nanopub_id, link_type, reason}] connecting this assertion to other nanopubs."
+    description_zh: "显式论证关系边列表，用于与同篇或跨篇断言建立逻辑关联。"
+  ontology_alignment:
+    type: object
+    required: false
+    description: "Lightweight ontology alignment status; marks novel concepts as unmapped_novel_term instead of fabricating URIs."
+    description_zh: "轻量级本体对齐状态，前沿或新造术语诚实标记为 unmapped_novel_term。"
+    properties:
+      subject_status: { type: enum, values: [mapped, unmapped_novel_term] }
+      subject_uri: { type: string }
+      object_status: { type: enum, values: [mapped, unmapped_novel_term] }
+      object_uri: { type: string }
+  provenance_detail:
+    type: object
+    required: false
+    description: "Fine-grained provenance computed by verify_provenance.py: character span, section, and same-document Methods anchors."
+    description_zh: "由 verify_provenance.py 自动计算的细粒度溯源：字符偏移、所属章节及同文档方法/样本锚点。"
+    properties:
+      id_verified: { type: boolean }
+      evidence_grounded: { type: boolean }
+      char_span: { type: array }
+      section: { type: string }
+      method_anchors: { type: array }
+  trust_tier:
+    type: enum
+    values: [tier1_verified_direct, tier2_scoped_or_inferred, tier3_flagged_review]
+    required: false
+    description: "Verification tier separating direct verified findings from scoped/inferred claims and flagged items needing review."
+    description_zh: "可信度分层：直接验证结论、限定/推断性结论、以及需复核的告警断言。"
 
 result_level_fields:
   case_id:
@@ -125,6 +194,19 @@ result_level_fields:
     required: true
   quality_summary:
     type: object
+  provenance_verification:
+    type: object
+  trust_tier_summary:
+    type: object
+    description: "Counts of assertions across tier1_verified_direct, tier2_scoped_or_inferred, and tier3_flagged_review."
+  dedup_groups:
+    type: array
+  argument_graph:
+    type: object
+    description: "Reconstructed paper argumentation skeleton (nodes, edges, role_counts, orphan_inferences, unlinked_limitations, mermaid_flowchart)."
+  conflict_clusters:
+    type: array
+    description: "Aggregated conflicting or contrasting assertions with scopes, statement types, and trust tiers."
   sources:
     type: array
   uncertainty:

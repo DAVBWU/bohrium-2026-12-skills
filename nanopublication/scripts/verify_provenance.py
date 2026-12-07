@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic provenance, quote-grounding, and numeric-grounding verifier against paragraph_map.json."""
+"""Deterministic provenance verifier: IDs, char_span, Methods anchors, quote/numeric grounding, and trust_tier."""
 from __future__ import annotations
 
 import argparse
@@ -36,46 +36,10 @@ _NORM_TRANS = str.maketrans(
 )
 
 _STOPWORDS = {
-    "the",
-    "a",
-    "an",
-    "of",
-    "in",
-    "on",
-    "at",
-    "to",
-    "for",
-    "and",
-    "or",
-    "by",
-    "with",
-    "from",
-    "as",
-    "is",
-    "are",
-    "was",
-    "were",
-    "be",
-    "been",
-    "that",
-    "this",
-    "these",
-    "those",
-    "it",
-    "its",
+    "the", "a", "an", "of", "in", "on", "at", "to", "for", "and", "or", "by",
+    "with", "from", "as", "is", "are", "was", "were", "be", "been", "that",
+    "this", "these", "those", "it", "its",
 }
-
-
-def _norm_text(s: str) -> str:
-    s = s.translate(_NORM_TRANS).lower()
-    s = re.sub(r"[^a-z0-9\u4e00-\u9fff.%+/-]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def _content_tokens(s: str) -> Set[str]:
-    toks = re.findall(r"[a-z0-9]+(?:\.[0-9]+)?|[\u4e00-\u9fff]", _norm_text(s))
-    return {t for t in toks if t not in _STOPWORDS and (len(t) >= 2 or t.isdigit() or "\u4e00" <= t <= "\u9fff")}
-
 
 _ONES = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
@@ -92,6 +56,35 @@ _COMPOUND_WORD_NUM_RE = re.compile(
     re.I,
 )
 _SINGLE_WORD_NUM_RE = re.compile(r"\b(" + "|".join(_ONES.keys()) + r")\b", re.I)
+
+_METHOD_ANCHOR_RE = re.compile(
+    r"\b(?:methods?|materials?|participants?|(?:human|study|experimental)\s+subjects?|cohort|control\s+group|dark\s+control|"
+    r"protocol|apparatus|randomiz\w*|blinding|eyelink|exclusions?|exclusion\s+criteria|sampling|survey\s+design|"
+    r"interview\s+protocol|archival\s+corpus|inclusion\s+criteria|instrument)\b",
+    re.I,
+)
+
+_HIGH_SEVERITY_FLAGS = {
+    "overbroad",
+    "insufficient_evidence",
+    "wrong_relation",
+    "subject_mixup",
+    "missing_source",
+    "compound_not_split",
+    "claim_evidence_conflict",
+    "hedge_or_context_lost",
+}
+
+
+def _norm_text(s: str) -> str:
+    s = s.translate(_NORM_TRANS).lower()
+    s = re.sub(r"[^a-z0-9\u4e00-\u9fff.%+/-]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _content_tokens(s: str) -> Set[str]:
+    toks = re.findall(r"[a-z0-9]+(?:\.[0-9]+)?|[\u4e00-\u9fff]", _norm_text(s))
+    return {t for t in toks if t not in _STOPWORDS and (len(t) >= 2 or t.isdigit() or "\u4e00" <= t <= "\u9fff")}
 
 
 def _extract_numbers(text: str) -> Set[float]:
@@ -110,7 +103,6 @@ def _extract_numbers(text: str) -> Set[float]:
             nums.add(round(abs(v) / 100.0, 10))
         elif 0.0 < abs(v) <= 1.0:
             nums.add(round(abs(v) * 100.0, 10))
-    # Parse spelled-out English numbers (e.g., APA sentence-initial "Forty-eight participants")
     low = clean.lower()
     for m in _COMPOUND_WORD_NUM_RE.finditer(low):
         val = _TENS[m.group(1)] + (_ONES[m.group(2)] if m.group(2) else 0)
@@ -123,6 +115,27 @@ def _extract_numbers(text: str) -> Set[float]:
 def _num_in_set(target: float, pool: Set[float]) -> bool:
     tol = max(1e-5, abs(target) * 1e-3)
     return any(abs(target - c) <= tol or abs(abs(target) - abs(c)) <= tol for c in pool)
+
+
+def _find_char_span(evidence: str, para_text: str) -> Optional[List[int]]:
+    """Locate exact character offsets [start, end] of minimal_evidence (or first meaningful chunk) in paragraph."""
+    if not evidence or not para_text:
+        return None
+    idx = para_text.find(evidence)
+    if idx != -1:
+        return [idx, idx + len(evidence)]
+    low_p = para_text.lower()
+    low_e = evidence.lower()
+    idx = low_p.find(low_e)
+    if idx != -1:
+        return [idx, idx + len(evidence)]
+    # Check longest chunk split on ellipsis
+    chunks = sorted([c.strip() for c in re.split(r"\.{2,}|…", evidence) if len(c.strip()) >= 12], key=len, reverse=True)
+    for ch in chunks:
+        idx = low_p.find(ch.lower())
+        if idx != -1:
+            return [idx, idx + len(ch)]
+    return None
 
 
 def _build_lookup(para_map: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Dict[str, Any]]], Dict[str, List[str]]]:
@@ -162,6 +175,35 @@ def _build_lookup(para_map: Dict[str, Any]) -> Tuple[Dict[str, Dict[str, Dict[st
     return by_doc, pid_to_docs
 
 
+def _find_doc_method_anchors(doc_paras: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Identify Methods / Sample / Control paragraphs in a document to lower verification overhead."""
+    anchors: List[Tuple[int, str, Dict[str, Any]]] = []
+    for pid, rec in doc_paras.items():
+        txt = str(rec.get("text") or "").strip()
+        if len(txt) < 30:
+            continue
+        sec = str(rec.get("section") or "")
+        if re.search(r"\babstract\b", sec, re.I):
+            continue
+        score = len(_METHOD_ANCHOR_RE.findall(txt))
+        if re.search(r"\b(?:method|material|design|participant|sample|procedure)\b", sec, re.I):
+            score += 3
+        if score >= 2:
+            anchors.append(
+                (
+                    score,
+                    pid,
+                    {
+                        "paragraph_id": pid,
+                        "section": sec or None,
+                        "preview": (txt[:140] + "…") if len(txt) > 140 else txt,
+                    },
+                )
+            )
+    anchors.sort(key=lambda x: (-x[0], x[1]))
+    return [a[2] for a in anchors[:3]]
+
+
 def _check_evidence_grounded(evidence: str, para_text: str) -> Tuple[bool, float, str]:
     norm_p = _norm_text(para_text)
     if not norm_p:
@@ -169,8 +211,7 @@ def _check_evidence_grounded(evidence: str, para_text: str) -> Tuple[bool, float
     chunks = [c.strip() for c in re.split(r"\.{2,}|…", evidence.strip()) if len(c.strip()) >= 4]
     if not chunks:
         chunks = [evidence.strip()]
-    matched = sum(1 for ch in chunks if _norm_text(ch) in norm_p)
-    if matched == len(chunks):
+    if sum(1 for ch in chunks if _norm_text(ch) in norm_p) == len(chunks):
         return True, 1.0, "exact_substring"
     etoks = _content_tokens(evidence)
     if not etoks:
@@ -180,31 +221,57 @@ def _check_evidence_grounded(evidence: str, para_text: str) -> Tuple[bool, float
     return (overlap >= 0.55), round(overlap, 3), "token_overlap"
 
 
-def _has_flag(np: Dict[str, Any], code: str) -> bool:
-    return any(isinstance(f, dict) and f.get("code") == code and f.get("hit") for f in (np.get("quality_flags") or []))
+def _hit_codes(np: Dict[str, Any]) -> Set[str]:
+    return {str(f.get("code")) for f in (np.get("quality_flags") or []) if isinstance(f, dict) and f.get("hit") and f.get("code")}
+
+
+def compute_trust_tier(
+    np: Dict[str, Any],
+    *,
+    id_verified: bool,
+    evidence_grounded: bool,
+    has_prov_error: bool,
+) -> str:
+    hits = _hit_codes(np)
+    conf = normalize_str(np.get("confidence"))
+    ev_type = normalize_str(np.get("evidence_type"))
+    st = normalize_str(np.get("statement_type"))
+    ep = np.get("epistemic_profile") if isinstance(np.get("epistemic_profile"), dict) else {}
+    modality = normalize_str(ep.get("modality_strength"))
+    if has_prov_error or (hits & _HIGH_SEVERITY_FLAGS) or conf in {"insufficient", "unreported"}:
+        return "tier3_flagged_review"
+    if st in {"citation_of_others", "speculation"} or modality == "tentative":
+        return "tier2_scoped_or_inferred"
+    if id_verified and evidence_grounded and ev_type == "direct_evidence" and conf == "reported" and not hits:
+        return "tier1_verified_direct"
+    return "tier2_scoped_or_inferred"
 
 
 def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str, Any]:
     by_doc, pid_to_docs = _build_lookup(para_map)
     known_docs = set(by_doc.keys())
+    doc_method_anchors = {doc_id: _find_doc_method_anchors(pdict) for doc_id, pdict in by_doc.items()}
+
     issues: List[Dict[str, Any]] = []
+    by_nanopub_id: Dict[str, Dict[str, Any]] = {}
+    tier_counts = {"tier1_verified_direct": 0, "tier2_scoped_or_inferred": 0, "tier3_flagged_review": 0}
 
     locator_present = 0
-    id_verified = 0
+    id_verified_total = 0
     evidence_checked = 0
-    evidence_grounded = 0
+    evidence_grounded_total = 0
     numeric_checked = 0
     numeric_verified = 0
 
     for idx, np in enumerate(nanopubs):
-        nid = np.get("nanopub_id") or f"idx_{idx}"
+        nid = str(np.get("nanopub_id") or f"idx_{idx}")
         loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
         doc_id = str(loc.get("source_document_id") or "").strip()
         pid = str(loc.get("paragraph_id") or "").strip()
+        hits = _hit_codes(np)
 
-        # Deliberately incomplete / missing-source records are handled by missing_source flag
         if emptyish(doc_id) or emptyish(pid):
-            if not _has_flag(np, "missing_source"):
+            if "missing_source" not in hits:
                 issues.append(
                     {
                         "index": idx,
@@ -214,10 +281,18 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                         "detail": "locator missing source_document_id or paragraph_id.",
                     }
                 )
+            tier = compute_trust_tier(np, id_verified=False, evidence_grounded=False, has_prov_error=False)
+            tier_counts[tier] += 1
+            by_nanopub_id[nid] = {
+                "trust_tier": tier,
+                "provenance_detail": {"id_verified": False, "evidence_grounded": False, "char_span": None, "method_anchors": []},
+            }
             continue
 
         locator_present += 1
+        item_has_error = False
         if doc_id not in known_docs:
+            item_has_error = True
             issues.append(
                 {
                     "index": idx,
@@ -229,6 +304,12 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                     "detail": f"source_document_id {doc_id!r} not in paragraph_map (known: {sorted(known_docs)}).",
                 }
             )
+            tier = compute_trust_tier(np, id_verified=False, evidence_grounded=False, has_prov_error=True)
+            tier_counts[tier] += 1
+            by_nanopub_id[nid] = {
+                "trust_tier": tier,
+                "provenance_detail": {"id_verified": False, "evidence_grounded": False, "char_span": None, "method_anchors": []},
+            }
             continue
 
         para_rec = by_doc[doc_id].get(pid)
@@ -249,6 +330,7 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                 )
 
         if para_rec is None:
+            item_has_error = True
             owners = pid_to_docs.get(pid, [])
             err_type = "cross_document_paragraph_mismatch" if (owners and doc_id not in owners) else "unknown_paragraph_id"
             issues.append(
@@ -266,45 +348,33 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                     ),
                 }
             )
+            tier = compute_trust_tier(np, id_verified=False, evidence_grounded=False, has_prov_error=True)
+            tier_counts[tier] += 1
+            by_nanopub_id[nid] = {
+                "trust_tier": tier,
+                "provenance_detail": {
+                    "id_verified": False,
+                    "evidence_grounded": False,
+                    "char_span": None,
+                    "method_anchors": doc_method_anchors.get(doc_id, []),
+                },
+            }
             continue
 
-        id_verified += 1
+        id_verified_total += 1
         para_text = str(para_rec.get("text") or "")
-        if para_rec.get("source") == "placeholder" or not para_text.strip():
-            continue
+        ev_grounded = False
+        char_span: Optional[List[int]] = None
 
-        evid = str(np.get("minimal_evidence") or "").strip()
-        if evid and not emptyish(evid):
-            evidence_checked += 1
-            ok_e, score, method = _check_evidence_grounded(evid, para_text)
-            if ok_e:
-                evidence_grounded += 1
-            else:
-                issues.append(
-                    {
-                        "index": idx,
-                        "nanopub_id": nid,
-                        "source_document_id": doc_id,
-                        "paragraph_id": pid,
-                        "type": "evidence_not_grounded_in_paragraph",
-                        "severity": "warning",
-                        "overlap_score": score,
-                        "method": method,
-                        "detail": f"minimal_evidence did not ground in {pid!r} (overlap={score}).",
-                    }
-                )
-
-        # For confidence='reported' without conflict/insufficient flags, check numeric grounding
-        conf = normalize_str(np.get("confidence"))
-        if conf == "reported" and not _has_flag(np, "claim_evidence_conflict") and not _has_flag(np, "insufficient_evidence"):
-            backed = str(np.get("evidence_backed_claim") or "")
-            claim_nums = {x for x in _extract_numbers(backed) if abs(x) >= 2 or (0 < abs(x) < 1)}
-            if claim_nums:
-                numeric_checked += 1
-                source_nums = _extract_numbers(para_text + " " + evid)
-                missing_nums = [x for x in sorted(claim_nums) if not _num_in_set(x, source_nums)]
-                if not missing_nums:
-                    numeric_verified += 1
+        if para_rec.get("source") != "placeholder" and para_text.strip():
+            evid = str(np.get("minimal_evidence") or "").strip()
+            if evid and not emptyish(evid):
+                evidence_checked += 1
+                ok_e, score, method = _check_evidence_grounded(evid, para_text)
+                ev_grounded = ok_e
+                char_span = _find_char_span(evid, para_text)
+                if ok_e:
+                    evidence_grounded_total += 1
                 else:
                     issues.append(
                         {
@@ -312,42 +382,85 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                             "nanopub_id": nid,
                             "source_document_id": doc_id,
                             "paragraph_id": pid,
-                            "type": "reported_numeric_not_in_paragraph",
-                            "severity": "error",
-                            "missing_numbers": missing_nums,
-                            "detail": (
-                                f"evidence_backed_claim (confidence=reported) contains numbers {missing_nums} "
-                                f"not present in minimal_evidence or paragraph {pid!r}."
-                            ),
+                            "type": "evidence_not_grounded_in_paragraph",
+                            "severity": "warning",
+                            "overlap_score": score,
+                            "method": method,
+                            "detail": f"minimal_evidence did not ground in {pid!r} (overlap={score}).",
                         }
                     )
 
+            conf = normalize_str(np.get("confidence"))
+            if conf == "reported" and "claim_evidence_conflict" not in hits and "insufficient_evidence" not in hits:
+                backed = str(np.get("evidence_backed_claim") or "")
+                claim_nums = {x for x in _extract_numbers(backed) if abs(x) >= 2 or (0 < abs(x) < 1)}
+                if claim_nums:
+                    numeric_checked += 1
+                    source_nums = _extract_numbers(para_text + " " + evid)
+                    missing_nums = [x for x in sorted(claim_nums) if not _num_in_set(x, source_nums)]
+                    if not missing_nums:
+                        numeric_verified += 1
+                    else:
+                        item_has_error = True
+                        issues.append(
+                            {
+                                "index": idx,
+                                "nanopub_id": nid,
+                                "source_document_id": doc_id,
+                                "paragraph_id": pid,
+                                "type": "reported_numeric_not_in_paragraph",
+                                "severity": "error",
+                                "missing_numbers": missing_nums,
+                                "detail": (
+                                    f"evidence_backed_claim (confidence=reported) contains numbers {missing_nums} "
+                                    f"not present in minimal_evidence or paragraph {pid!r}."
+                                ),
+                            }
+                        )
+
+        tier = compute_trust_tier(np, id_verified=True, evidence_grounded=ev_grounded, has_prov_error=item_has_error)
+        tier_counts[tier] += 1
+        # Filter out self-anchor if cited paragraph itself is a method paragraph
+        m_anchors = [a for a in doc_method_anchors.get(doc_id, []) if a["paragraph_id"] != pid][:2]
+        by_nanopub_id[nid] = {
+            "trust_tier": tier,
+            "provenance_detail": {
+                "id_verified": True,
+                "evidence_grounded": ev_grounded,
+                "char_span": char_span,
+                "section": para_rec.get("section"),
+                "method_anchors": m_anchors,
+            },
+        }
+
     hard_errors = [i for i in issues if i.get("severity") == "error"]
     warnings = [i for i in issues if i.get("severity") == "warning"]
-    rate = round(id_verified / locator_present, 4) if locator_present else 1.0
+    rate = round(id_verified_total / locator_present, 4) if locator_present else 1.0
 
     return {
         "ok": len(hard_errors) == 0,
         "summary": {
             "total_nanopubs": len(nanopubs),
             "locator_present": locator_present,
-            "id_verified": id_verified,
+            "id_verified": id_verified_total,
             "evidence_checked": evidence_checked,
-            "evidence_grounded": evidence_grounded,
+            "evidence_grounded": evidence_grounded_total,
             "numeric_checked": numeric_checked,
             "numeric_verified": numeric_verified,
             "id_grounding_rate": rate,
             "n_errors": len(hard_errors),
             "n_warnings": len(warnings),
         },
+        "trust_tier_summary": tier_counts,
+        "by_nanopub_id": by_nanopub_id,
         "issues": issues,
     }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Verify nanopub provenance and evidence grounding")
+    ap = argparse.ArgumentParser(description="Verify nanopub provenance, char spans, Methods anchors & trust tiers")
     ap.add_argument("--nanopubs", type=Path, required=True, help="Nanopubs JSON file or shard directory")
-    ap.add_argument("--paragraph-map", type=Path, default=None, help="Defaults to work-dir/paragraph_map.json")
+    ap.add_argument("--paragraph-map", type=Path, default=None)
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
     args = ap.parse_args()
     ensure_dir(args.work_dir)
@@ -357,6 +470,8 @@ def main() -> int:
         out = {
             "ok": False,
             "summary": {"n_errors": 1, "n_warnings": 0},
+            "trust_tier_summary": {},
+            "by_nanopub_id": {},
             "issues": [{"type": "missing_paragraph_map", "severity": "error", "detail": f"Not found: {pmap_path}"}],
         }
         write_json(args.work_dir / "provenance_verification.json", out)
@@ -368,7 +483,17 @@ def main() -> int:
     report = verify(nanopubs, para_map)
     out_path = args.work_dir / "provenance_verification.json"
     write_json(out_path, report)
-    print(json.dumps({"wrote": str(out_path), "ok": report["ok"], **report["summary"]}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "wrote": str(out_path),
+                "ok": report["ok"],
+                **report["summary"],
+                "trust_tier_summary": report["trust_tier_summary"],
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0 if report["ok"] else 1
 
 

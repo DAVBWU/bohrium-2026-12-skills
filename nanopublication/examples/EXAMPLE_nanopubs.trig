@@ -15,6 +15,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -37,13 +40,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p006" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p006" ;
+    local:charSpan "258:477" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_7bc4232cd15d0cba77ff0a68" ;
+    local:trustTier "tier1_verified_direct" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "primary" .
@@ -58,6 +63,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -80,13 +88,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p006" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p006" ;
+    local:charSpan "478:618" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_bb0f4b110c1c4a5f2f248351" ;
+    local:trustTier "tier1_verified_direct" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "singleton" .
@@ -101,6 +111,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "negated" ;
     local:subject "audio preview of clause type" ;
     local:relationType local:associated_with ;
     local:relationDirection "bidirectional" ;
@@ -123,13 +136,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p007" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p007" ;
+    local:charSpan "204:288" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_472a1b77c2f928d6da6f3a2e" ;
+    local:trustTier "tier1_verified_direct" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "singleton" .
@@ -144,6 +159,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "tentative" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -166,13 +184,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p007" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p007" ;
+    local:charSpan "289:423" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_1186ab0b73d644755d3cb4b5" ;
+    local:trustTier "tier2_scoped_or_inferred" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "singleton" .
@@ -187,6 +207,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "dual-language experience" ;
     local:relationType local:decreases ;
     local:relationDirection "subject_to_object" ;
@@ -209,13 +232,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p011" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p011" ;
+    local:charSpan "145:403" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_b772b5da4e47e5cc672a170b" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "overbroad" ;
     local:dedupRole "singleton" .
@@ -230,6 +255,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "prior_claim" ;
+    local:modalityStrength "strong" ;
     local:subject "Park et al. Korean–English bilingual sample" ;
     local:relationType local:cites ;
     local:relationDirection "subject_to_object" ;
@@ -252,13 +280,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p011" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p011" ;
+    local:charSpan "404:567" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_114ceddafce9fffbffb4c034" ;
+    local:trustTier "tier2_scoped_or_inferred" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "singleton" .
@@ -273,6 +303,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "theoretical_proposition" ;
+    local:discourseRole "limitation" ;
+    local:modalityStrength "tentative" ;
     local:subject "continuous natural reading in classrooms" ;
     local:relationType local:decreases ;
     local:relationDirection "subject_to_object" ;
@@ -295,13 +328,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p011" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p011" ;
+    local:charSpan "568:701" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_bb786728ebe74d8485b82d8c" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 2 ;
     local:qualityHitCodes "overbroad,insufficient_evidence" ;
     local:dedupRole "singleton" .
@@ -316,6 +351,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "inference" ;
+    local:modalityStrength "strong" ;
     local:subject "theta-band synchronization failure in left inferior frontal cortex" ;
     local:relationType local:causes ;
     local:relationDirection "subject_to_object" ;
@@ -338,13 +376,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p009" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p009" ;
+    local:charSpan "0:55" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_6a19255f1b4a4acf40028571" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 2 ;
     local:qualityHitCodes "overbroad,insufficient_evidence" ;
     local:dedupRole "singleton" .
@@ -359,6 +399,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -381,13 +424,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p012" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p012" ;
+    local:charSpan "0:171" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_3649dbf59fd8706f25819ec1" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "compound_not_split" ;
     local:dedupRole "singleton" .
@@ -402,6 +447,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:decreases ;
     local:relationDirection "subject_to_object" ;
@@ -424,13 +472,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p011" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p011" ;
+    local:charSpan "0:144" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_e1397c72f99bd3813d50f839" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "wrong_relation" ;
     local:dedupRole "singleton" .
@@ -445,6 +495,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "Spanish monolingual controls" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -467,13 +520,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p006" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p006" ;
+    local:charSpan "258:477" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_fb1f583435bb5e4c18463826" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "subject_mixup" ;
     local:dedupRole "singleton" .
@@ -488,6 +543,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -510,13 +568,15 @@
     dcterms:date "unreported" ;
     dcterms:identifier "unreported" ;
     local:sourceDocumentId "" ;
-    local:paragraphId "" .
+    local:paragraphId "" ;
+    local:charSpan "" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_48be36ead8f242d245113692" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "missing_source" ;
     local:dedupRole "duplicate_merged" .
@@ -531,6 +591,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "theoretical_proposition" ;
+    local:discourseRole "inference" ;
+    local:modalityStrength "strong" ;
     local:subject "dual-language experience / left IFG theta failure" ;
     local:relationType local:causes ;
     local:relationDirection "subject_to_object" ;
@@ -553,13 +616,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p004" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p004" ;
+    local:charSpan "634:921" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_001a2d856907e4766100067d" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 2 ;
     local:qualityHitCodes "overbroad,insufficient_evidence" ;
     local:dedupRole "singleton" .
@@ -574,6 +639,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -596,13 +664,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p004" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p004" ;
+    local:charSpan "148:313" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_4d6d2e13d57afb6ffb5152f2" ;
+    local:trustTier "tier1_verified_direct" ;
     local:qualityHitCount 0 ;
     local:qualityHitCodes "" ;
     local:dedupRole "duplicate_merged" .
@@ -617,6 +687,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "audio preview of clause type" ;
     local:relationType local:associated_with ;
     local:relationDirection "bidirectional" ;
@@ -639,13 +712,15 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p007" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p007" ;
+    local:charSpan "204:288" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_e2cc146d32ed3914d69a95c1" ;
+    local:trustTier "tier3_flagged_review" ;
     local:qualityHitCount 1 ;
     local:qualityHitCodes "claim_evidence_conflict" ;
     local:dedupRole "singleton" .
@@ -660,6 +735,9 @@
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#assertion> {
   <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#claim> a local:ConditionalAssertion ;
+    local:assertionParadigm "empirical_triple" ;
+    local:discourseRole "empirical_finding" ;
+    local:modalityStrength "strong" ;
     local:subject "object-relative clauses" ;
     local:relationType local:increases ;
     local:relationDirection "subject_to_object" ;
@@ -682,14 +760,16 @@
     dcterms:date "2025" ;
     dcterms:identifier "10.0000/EXAMPLE.nanopub.eye.0002" ;
     local:sourceDocumentId "EXAMPLE_paper_synth_01" ;
-    local:paragraphId "EXAMPLE_paper_synth_01:p011" .
+    local:paragraphId "EXAMPLE_paper_synth_01:p011" ;
+    local:charSpan "" .
 }
 
 <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#pubinfo> {
-  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce> prov:generatedAtTime "2026-12-07T13:03:00.713578+00:00"^^xsd:dateTime ;
+  <urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce> prov:generatedAtTime "2026-12-07T13:22:49.951663+00:00"^^xsd:dateTime ;
     pav:createdWith "conditional-verifiable-assertions-quality-checks" ;
     local:contentHash "np_sha256_9297ac8bd73600383abe56ce" ;
-    local:qualityHitCount 1 ;
-    local:qualityHitCodes "evidence_not_minimal" ;
+    local:trustTier "tier3_flagged_review" ;
+    local:qualityHitCount 2 ;
+    local:qualityHitCodes "evidence_not_minimal,hedge_or_context_lost" ;
     local:dedupRole "singleton" .
 }

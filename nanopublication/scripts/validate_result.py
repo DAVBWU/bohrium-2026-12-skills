@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from common import (
+    ASSERTION_PARADIGMS,
+    CHECK_CODES as COMMON_CHECK_CODES,
+    DISCOURSE_ROLES,
     claim_overbroad_value,
     default_output_dir,
     default_work_dir,
@@ -45,16 +48,8 @@ STATEMENT = {"own_finding", "citation_of_others", "speculation"}
 EVIDENCE_TYPE = {"direct_evidence", "inferred"}
 DIRECTION = {"subject_to_object", "object_to_subject", "bidirectional", "undirected", "unknown"}
 RUN_STATUS = {"success", "partial", "unknowable", "refused"}
-CHECK_CODES = {
-    "overbroad",
-    "insufficient_evidence",
-    "wrong_relation",
-    "subject_mixup",
-    "missing_source",
-    "compound_not_split",
-    "evidence_not_minimal",
-    "claim_evidence_conflict",
-}
+TRUST_TIERS = {"tier1_verified_direct", "tier2_scoped_or_inferred", "tier3_flagged_review"}
+CHECK_CODES = set(COMMON_CHECK_CODES)
 
 
 def validate_nanopub(np: Dict[str, Any], idx: int, vocab_ids: set):
@@ -95,6 +90,12 @@ def validate_nanopub(np: Dict[str, Any], idx: int, vocab_ids: set):
                 errs.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_quality_code", "code": f.get("code")})
     if np.get("evidence_type") == "inferred" and np.get("confidence") == "reported":
         errs.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "inferred_as_reported"})
+    if np.get("discourse_role") and np.get("discourse_role") not in DISCOURSE_ROLES:
+        warns.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_discourse_role", "value": np.get("discourse_role")})
+    if np.get("assertion_paradigm") and np.get("assertion_paradigm") not in ASSERTION_PARADIGMS:
+        warns.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_assertion_paradigm", "value": np.get("assertion_paradigm")})
+    if np.get("trust_tier") and np.get("trust_tier") not in TRUST_TIERS:
+        warns.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_trust_tier", "value": np.get("trust_tier")})
     return errs, warns
 
 

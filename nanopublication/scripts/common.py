@@ -8,7 +8,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 
 def skill_root() -> Path:
@@ -51,6 +51,36 @@ def read_text(path: Path) -> str:
 
 def eprint(*args: Any) -> None:
     print(*args, file=sys.stderr)
+
+
+CHECK_CODES = [
+    "overbroad",
+    "insufficient_evidence",
+    "wrong_relation",
+    "subject_mixup",
+    "missing_source",
+    "compound_not_split",
+    "evidence_not_minimal",
+    "claim_evidence_conflict",
+    "hedge_or_context_lost",
+]
+
+DISCOURSE_ROLES = {
+    "research_gap",
+    "hypothesis",
+    "method_design",
+    "empirical_finding",
+    "inference",
+    "limitation",
+    "prior_claim",
+}
+
+ASSERTION_PARADIGMS = {
+    "empirical_triple",
+    "theoretical_proposition",
+    "methodological_claim",
+    "interpretive_argument",
+}
 
 
 def is_probably_case(name: str) -> bool:
@@ -122,26 +152,45 @@ def compute_nanopub_hash(np: Dict[str, Any]) -> str:
         "identifier": normalize_str(src.get("identifier")),
     }
     payload = json.dumps(canonical, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    digest = hashlib.sha256(payload).hexdigest()[:24]
-    return f"np_sha256_{digest}"
+    return f"np_sha256_{hashlib.sha256(payload).hexdigest()[:24]}"
 
 
 _P_VALUE_RE = re.compile(
     r"\bp\s*(?P<op>[=<>≤≥]=?)\s*(?P<val>(?:0?\.\d+|\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?)\b",
     re.I,
 )
+_SAMPLE_N_RE = re.compile(r"\bn\s*=\s*(\d+)\b", re.I)
+_CI_RE = re.compile(
+    r"(?:\d+\s*%\s*)?(?:c\.?i\.?|confidence\s+interval)\s*[,:=]?\s*[\[(]?\s*[+-]?\d+(?:\.\d+)?\s*(?:to|–|-|,|and)\s*[+-]?\d+(?:\.\d+)?\s*[\])]?",
+    re.I,
+)
+_EFFECT_RE = re.compile(
+    r"(?:cohen(?:'|’)?s\s*d\s*=\s*[+-]?\d+(?:\.\d+)?|\b(?:hr|or|rr|r|beta|β|Δ|delta)\s*=\s*[+-]?\d+(?:\.\d+)?|[+-]\d+(?:\.\d+)?\s*(?:ms|%|mmhg|mg/dl))",
+    re.I,
+)
+
+HEDGE_PATTERNS = [
+    (re.compile(r"\b(?:may|might|could|possibly|potentially)\b", re.I), "modal_hedge"),
+    (re.compile(r"\b(?:suggests?|indicates?|appears?\s+to|seems?\s+to|compatible\s+with)\b", re.I), "epistemic_hedge"),
+    (re.compile(r"\b(?:preliminary|exploratory|pilot|tentative|initial|provisional)\b", re.I), "preliminary_qualifier"),
+    (re.compile(r"\b(?:did\s+not\s+survive\s+(?:fdr|bonferroni|multiple[- ]testing|correction)|uncorrected|marginal(?:ly)?|trend\s+toward)\b", re.I), "statistical_caution"),
+    (re.compile(r"\b(?:only\s+(?:in|under|at|for)|limited\s+to|confined\s+to|restricted\s+to|single[- ](?:center|lab|campus|cohort))\b", re.I), "scope_boundary"),
+]
+
+_NEGATION_MODALITY_RE = re.compile(
+    r"\b(?:did\s+not|does\s+not|do\s+not|no\s+significant|not\s+significant|non[- ]significant|no\s+reliable|no\s+evidence|failed\s+to|absent)\b",
+    re.I,
+)
 
 
 def extract_p_values(text: str) -> List[Tuple[str, float]]:
-    """Parse statistical p-values such as 'p = .27', 'p = 0.08', 'p > 0.05', 'p < 1e-4'."""
     out: List[Tuple[str, float]] = []
     if not text:
         return out
     for m in _P_VALUE_RE.finditer(text):
         op = m.group("op")
-        raw = m.group("val")
         try:
-            v = float(raw)
+            v = float(m.group("val"))
         except ValueError:
             continue
         if 0.0 <= v <= 1.0:
@@ -150,13 +199,110 @@ def extract_p_values(text: str) -> List[Tuple[str, float]]:
 
 
 def has_nonsignificant_p_value(text: str, alpha: float = 0.05) -> Optional[str]:
-    """Return matched p-value expression if text contains any p > alpha (or p = x with x > alpha)."""
     for op, v in extract_p_values(text):
         if op in {"=", "=="} and v > alpha:
             return f"p = {v:g}"
         if op in {">", ">=", "≥"} and v >= alpha - 1e-9:
             return f"p {op} {v:g}"
     return None
+
+
+def detect_hedges(text: str) -> List[Dict[str, str]]:
+    found: List[Dict[str, str]] = []
+    seen = set()
+    if not text:
+        return found
+    for rx, cat in HEDGE_PATTERNS:
+        for m in rx.finditer(text):
+            phrase = m.group(0).strip()
+            key = (cat, phrase.lower())
+            if key not in seen:
+                seen.add(key)
+                found.append({"category": cat, "phrase": phrase})
+    return found
+
+
+def extract_epistemic_profile(claim_text: str, evidence_text: str = "") -> Dict[str, Any]:
+    """Extract modality strength, hedges, and structured statistical anchors from claim + evidence."""
+    claim_hedges = detect_hedges(claim_text)
+    evid_hedges = detect_hedges(evidence_text)
+    claim_no_fdr = re.sub(
+        r"\bdid\s+not\s+survive\s+(?:fdr|bonferroni|multiple[- ]testing|correction)\b",
+        "",
+        claim_text or "",
+        flags=re.I,
+    )
+    if _NEGATION_MODALITY_RE.search(claim_no_fdr):
+        modality = "negated"
+    elif any(h["category"] in {"modal_hedge", "preliminary_qualifier", "statistical_caution"} for h in claim_hedges):
+        modality = "tentative"
+    elif claim_hedges:
+        modality = "moderate"
+    else:
+        modality = "strong"
+
+    blob = f"{claim_text or ''} {evidence_text or ''}"
+    p_vals = [f"p {op} {v:g}" for op, v in extract_p_values(blob)]
+    ns = sorted({int(m.group(1)) for m in _SAMPLE_N_RE.finditer(blob)})
+    cis = [m.group(0).strip() for m in _CI_RE.finditer(blob)]
+    effects = list(dict.fromkeys(m.group(0).strip() for m in _EFFECT_RE.finditer(blob)))
+
+    return {
+        "modality_strength": modality,
+        "claim_hedges": [h["phrase"] for h in claim_hedges],
+        "evidence_hedges": [h["phrase"] for h in evid_hedges],
+        "stats": {
+            "sample_sizes": ns,
+            "p_values": list(dict.fromkeys(p_vals)),
+            "confidence_intervals": list(dict.fromkeys(cis)),
+            "effect_sizes": effects[:6],
+        },
+    }
+
+
+def infer_discourse_role(np: Dict[str, Any]) -> str:
+    """Assign a paper-level discourse role when not explicitly provided."""
+    explicit = normalize_str(np.get("discourse_role"))
+    if explicit in DISCOURSE_ROLES:
+        return explicit
+    st = normalize_str(np.get("statement_type"))
+    rel = normalize_str(np.get("relation_type"))
+    author = str(np.get("author_claim") or "")
+    backed = str(np.get("evidence_backed_claim") or "")
+    blob = f"{author} {backed}".lower()
+
+    if st == "citation_of_others" or rel == "cites":
+        return "prior_claim"
+    if rel == "demonstrates_limitation_of" or re.search(
+        r"\b(?:limitation|caveat|not\s+collected|absent\s+from\s+this|did\s+not\s+measure|only\s+tested|single\s+lab|no\s+external\s+validation)\b",
+        blob,
+    ):
+        return "limitation"
+    if st == "speculation" or re.search(r"\b(?:may\s+further|hypothes|future\s+work|could\s+potentially|we\s+propose\s+that)\b", blob):
+        return "inference"
+    if re.search(r"\b(?:research\s+gap|remains\s+unknown|poorly\s+understood|few\s+studies)\b", blob):
+        return "research_gap"
+    if rel in {"measures", "measured_by", "proposes_framework"} and not extract_p_values(blob):
+        return "method_design"
+    if np.get("evidence_type") == "inferred":
+        return "inference"
+    return "empirical_finding"
+
+
+def infer_assertion_paradigm(np: Dict[str, Any]) -> str:
+    explicit = normalize_str(np.get("assertion_paradigm"))
+    if explicit in ASSERTION_PARADIGMS:
+        return explicit
+    rel = normalize_str(np.get("relation_type"))
+    if rel in {"argues_for", "reinterprets"}:
+        return "interpretive_argument"
+    if rel in {"proposes_framework", "demonstrates_limitation_of", "measures", "measured_by"}:
+        return "methodological_claim"
+    if rel in {"critiques"}:
+        return "theoretical_proposition"
+    if normalize_str(np.get("statement_type")) == "speculation" and not extract_p_values(str(np.get("minimal_evidence") or "")):
+        return "theoretical_proposition"
+    return "empirical_triple"
 
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)?", re.I)
@@ -170,7 +316,6 @@ def tokenize(text: Any) -> Set[str]:
 
 
 def claim_overbroad_value(raw: Any) -> str:
-    """Normalize claim_overbroad to yes|no|unknowable."""
     if isinstance(raw, dict):
         v = normalize_str(raw.get("value") or raw.get("status") or raw.get("flag"))
     else:
@@ -317,7 +462,6 @@ def _is_stat_fragment(part: str) -> bool:
 
 
 def looks_compound(text: str) -> bool:
-    """Heuristic: coordinating/contrastive/causal joiner linking two findings."""
     if not text:
         return False
     t = _mask_stat_intervals(text.strip())
@@ -334,8 +478,7 @@ def looks_compound(text: str) -> bool:
     parts = [p for p in parts if not _is_stat_fragment(p)]
     if len(parts) < 2:
         return False
-    numeric_parts = sum(1 for p in parts if NUMERIC.search(p))
-    if numeric_parts >= 2:
+    if sum(1 for p in parts if NUMERIC.search(p)) >= 2:
         return True
     long_parts = [p for p in parts if len(tokenize(p)) >= 4]
     if len(long_parts) >= 2:
