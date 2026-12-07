@@ -1,0 +1,2141 @@
+{
+  "case_id": "EXAMPLE-SYN-SOC-001",
+  "skill_name": "two-level-alignment-conditional-consensus",
+  "method": "two-level-alignment-conditional-consensus",
+  "run_status": {
+    "status": "success",
+    "reason": "completed_two_level_alignment_and_triple_verification",
+    "anomalies": [
+      {
+        "type": "anti_pooling_violations",
+        "count": 1,
+        "items": [
+          {
+            "type": "illegal_pooling",
+            "document_ids": [
+              "EXAMPLE_survey_S1",
+              "EXAMPLE_survey_S2"
+            ],
+            "aggregation": "average",
+            "failing_dimensions": [
+              "metric:not_comparable",
+              "units:not_comparable",
+              "budget:not_comparable",
+              "sample_population:not_comparable",
+              "protocol:not_comparable"
+            ],
+            "entry": {
+              "aggregation": "average",
+              "document_ids": [
+                "EXAMPLE_survey_S1",
+                "EXAMPLE_survey_S2"
+              ],
+              "value": 40.7,
+              "note": "Average of a 0-100 math score and a 0-4 GPA; comparability gates rejected pooling these values."
+            },
+            "detail": "Attempted average across pair ['EXAMPLE_survey_S1', 'EXAMPLE_survey_S2'] that failed comparability gates: ['metric:not_comparable', 'units:not_comparable', 'budget:not_comparable', 'sample_population:not_comparable', 'protocol:not_comparable']."
+          }
+        ]
+      }
+    ],
+    "human_handoff": ""
+  },
+  "comparison_matrix": [
+    {
+      "field_path": "object.object_name",
+      "value": "education_tutoring_outcome",
+      "unit": null,
+      "definition_or_operationalization": "task",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p006",
+      "quote_or_locator": "remote weekly tutoring",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.sample_population",
+      "value": "grade-8 students",
+      "unit": null,
+      "definition_or_operationalization": "pop",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "grade-8 public-school students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "grade-8"
+    },
+    {
+      "field_path": "data.sample_size",
+      "value": "180 tutored / 175 control",
+      "unit": null,
+      "definition_or_operationalization": "N",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "N=180 tutored; N=175 control",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.dataset_version",
+      "value": null,
+      "unit": null,
+      "definition_or_operationalization": "no shared version",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "District D, spring term",
+      "confidence": "unreported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "method.method_name",
+      "value": "remote_weekly_tutoring",
+      "unit": null,
+      "definition_or_operationalization": "method",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "remote weekly tutoring, 45 minutes per week",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "condition.protocol",
+      "value": "remote weekly 45min video; TA per 20 students; one term",
+      "unit": null,
+      "definition_or_operationalization": "protocol",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "45 minutes per week, budget = one teaching assistant per 20 students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term"
+    },
+    {
+      "field_path": "condition.budget",
+      "value": "one TA per 20 students",
+      "unit": null,
+      "definition_or_operationalization": "budget",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "one teaching assistant per 20 students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_name",
+      "value": "standardized_math_score",
+      "unit": null,
+      "definition_or_operationalization": "metric",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "end-of-term standardized math score",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_value",
+      "value": 78,
+      "unit": "points_0_100",
+      "definition_or_operationalization": "tutored mean",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "quote_or_locator": "Tutored mean math score = 78",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.unit",
+      "value": "points_0_100",
+      "unit": "points_0_100",
+      "definition_or_operationalization": "scale",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "quote_or_locator": "0–100 scale",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "conclusion.conclusion_direction",
+      "value": "positive",
+      "unit": null,
+      "definition_or_operationalization": "vs control 71",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "quote_or_locator": "Control mean = 71",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "author_claim",
+      "value": "remote weekly tutoring improves grade-8 math scores in District D",
+      "unit": null,
+      "definition_or_operationalization": "claim",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p012",
+      "quote_or_locator": "improves grade-8 math scores in District D",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "evidence_backed_claim",
+      "value": "tutored 78 vs control 71 on 0-100 math in grade-8 District D",
+      "unit": null,
+      "definition_or_operationalization": "ev",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "quote_or_locator": "78 ... 71",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "claim_overbroad",
+      "value": "no",
+      "unit": null,
+      "definition_or_operationalization": "warns against all secondary grades",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p012",
+      "quote_or_locator": "all secondary grades would exceed the sampled population",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "object.object_name",
+      "value": "education_tutoring_outcome",
+      "unit": null,
+      "definition_or_operationalization": "task",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p006",
+      "quote_or_locator": "weekend bootcamps",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.sample_population",
+      "value": "grade-11 students suburban network",
+      "unit": null,
+      "definition_or_operationalization": "pop",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "grade-11 students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "grade-11_suburban_network"
+    },
+    {
+      "field_path": "data.sample_size",
+      "value": "90 / 90",
+      "unit": null,
+      "definition_or_operationalization": "N",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "N=90 bootcamp; N=90 comparison",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.dataset_version",
+      "value": null,
+      "unit": null,
+      "definition_or_operationalization": "unreported",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p006",
+      "quote_or_locator": "suburban network",
+      "confidence": "unreported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "method.method_name",
+      "value": "in_person_weekend_bootcamp",
+      "unit": null,
+      "definition_or_operationalization": "method",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "in-person weekend bootcamp",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "condition.protocol",
+      "value": "in-person weekend 6h x 4 Saturdays; commercial vendor",
+      "unit": null,
+      "definition_or_operationalization": "protocol",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "6 hours/day for 4 Saturdays",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "inperson_weekend|6h_x_4sat|commercial_vendor"
+    },
+    {
+      "field_path": "condition.budget",
+      "value": "contracted commercial vendor",
+      "unit": null,
+      "definition_or_operationalization": "budget",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "contracted commercial vendor",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_name",
+      "value": "year_end_GPA",
+      "unit": null,
+      "definition_or_operationalization": "metric",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "year-end GPA",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_value",
+      "value": 3.4,
+      "unit": "GPA_0_4",
+      "definition_or_operationalization": "bootcamp mean",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p010",
+      "quote_or_locator": "Bootcamp GPA mean = 3.4",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.unit",
+      "value": "GPA_0_4",
+      "unit": "GPA_0_4",
+      "definition_or_operationalization": "scale",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "quote_or_locator": "0–4.0 scale",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "conclusion.conclusion_direction",
+      "value": "positive",
+      "unit": null,
+      "definition_or_operationalization": "vs 3.1",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p010",
+      "quote_or_locator": "comparison mean = 3.1",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "author_claim",
+      "value": "In-person bootcamps are associated with higher GPA in this grade-11 sample",
+      "unit": null,
+      "definition_or_operationalization": "claim",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p012",
+      "quote_or_locator": "higher GPA in this grade-11 sample",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "evidence_backed_claim",
+      "value": "GPA 3.4 vs 3.1 in grade-11 bootcamp study",
+      "unit": null,
+      "definition_or_operationalization": "ev",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p010",
+      "quote_or_locator": "3.4; comparison mean = 3.1",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "claim_overbroad",
+      "value": "no",
+      "unit": null,
+      "definition_or_operationalization": "warns against cross-metric rank",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p012",
+      "quote_or_locator": "mix metrics, grade bands, and delivery modes",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "object.object_name",
+      "value": "education_tutoring_outcome",
+      "unit": null,
+      "definition_or_operationalization": "task",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p006",
+      "quote_or_locator": "remote weekly tutoring protocol for grade-8 math",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.sample_population",
+      "value": "grade-8 students",
+      "unit": null,
+      "definition_or_operationalization": "pop",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "grade-8 students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "grade-8"
+    },
+    {
+      "field_path": "data.sample_size",
+      "value": "160 / 158",
+      "unit": null,
+      "definition_or_operationalization": "N",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "N=160 tutored; N=158 control",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "data.dataset_version",
+      "value": null,
+      "unit": null,
+      "definition_or_operationalization": "unreported",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "District E",
+      "confidence": "unreported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "method.method_name",
+      "value": "remote_weekly_tutoring",
+      "unit": null,
+      "definition_or_operationalization": "method",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "remote weekly tutoring, 45 minutes, video",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "condition.protocol",
+      "value": "remote weekly tutoring, 45-minute video, one TA per 20 students, one term",
+      "unit": null,
+      "definition_or_operationalization": "protocol narrative (evidence only); comparable_key matches S1",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "Protocol labels match the prior District D remote weekly study",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term"
+    },
+    {
+      "field_path": "condition.budget",
+      "value": "one TA per 20 students",
+      "unit": null,
+      "definition_or_operationalization": "budget",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "one teaching assistant per 20 students",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_name",
+      "value": "standardized_math_score",
+      "unit": null,
+      "definition_or_operationalization": "metric",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "standardized math score, 0–100 points",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.metric_value",
+      "value": 72,
+      "unit": "points_0_100",
+      "definition_or_operationalization": "tutored mean",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p010",
+      "quote_or_locator": "Tutored mean = 72",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "metric.unit",
+      "value": "points_0_100",
+      "unit": "points_0_100",
+      "definition_or_operationalization": "scale",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "quote_or_locator": "0–100 points",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "conclusion.conclusion_direction",
+      "value": "positive",
+      "unit": null,
+      "definition_or_operationalization": "vs 70",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p010",
+      "quote_or_locator": "control mean = 70",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "author_claim",
+      "value": "Remote weekly tutoring again shows a positive grade-8 math direction",
+      "unit": null,
+      "definition_or_operationalization": "claim",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p012",
+      "quote_or_locator": "positive grade-8 math direction",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "evidence_backed_claim",
+      "value": "tutored 72 vs control 70; magnitude conflicts with prior 78 vs 71 under matched keys",
+      "unit": null,
+      "definition_or_operationalization": "ev",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p010",
+      "quote_or_locator": "72 ... 70",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "claim_overbroad",
+      "value": "no",
+      "unit": null,
+      "definition_or_operationalization": "causes not isolated",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p012",
+      "quote_or_locator": "causes were not isolated",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "field_path": "citation.restatement_of_EXAMPLE_survey_S1",
+      "value": "earlier District D study proved tutoring nearly doubles math mastery within two weeks",
+      "unit": null,
+      "definition_or_operationalization": "distortion",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p012",
+      "quote_or_locator": "nearly doubles math mastery within two weeks",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "data.sample_population_key",
+      "value": "grade-8",
+      "comparable_key": "grade-8",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "grade-8 public-school students"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "condition.protocol_key",
+      "value": "remote_weekly|45min_video|TA_per_20|one_term",
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "45 minutes per week, budget = one teaching assistant per 20 students"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "data.sample_population_key",
+      "value": "grade-11_suburban_network",
+      "comparable_key": "grade-11_suburban_network",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "grade-11 students"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "condition.protocol_key",
+      "value": "inperson_weekend|6h_x_4sat|commercial_vendor",
+      "comparable_key": "inperson_weekend|6h_x_4sat|commercial_vendor",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "6 hours/day for 4 Saturdays"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "data.sample_population_key",
+      "value": "grade-8",
+      "comparable_key": "grade-8",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "grade-8 students"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "confidence": "reported",
+      "example_flag": "EXAMPLE_ONLY",
+      "field_path": "condition.protocol_key",
+      "value": "remote_weekly|45min_video|TA_per_20|one_term",
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
+      "unit": null,
+      "definition_or_operationalization": "normalized key for gates",
+      "quote_or_locator": "Protocol labels match the prior District D remote weekly study"
+    }
+  ],
+  "comparability_gates": [
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_survey_S1": "education_tutoring_outcome",
+        "EXAMPLE_survey_S2": "education_tutoring_outcome"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "education_tutoring_outcome",
+        "EXAMPLE_survey_S2": "education_tutoring_outcome"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "remote weekly tutoring",
+        "EXAMPLE_survey_S2": "weekend bootcamps"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "metric"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'metric' failed: 'standardized_math_score' vs 'year_end_GPA'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S1": "standardized_math_score",
+        "EXAMPLE_survey_S2": "year_end_GPA"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "standardized_math_score",
+        "EXAMPLE_survey_S2": "year_end_GPA"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "end-of-term standardized math score",
+        "EXAMPLE_survey_S2": "year-end GPA"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "units"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units not convertible: 'points_0_100' vs 'GPA_0_4'.",
+      "values": {
+        "EXAMPLE_survey_S1": 78.0,
+        "EXAMPLE_survey_S2": 3.4
+      },
+      "units": {
+        "EXAMPLE_survey_S1": "points_0_100",
+        "EXAMPLE_survey_S2": "GPA_0_4"
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'material' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'pollutant' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "budget"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'budget' failed: 'one TA per 20 students' vs 'contracted commercial vendor'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S1": "one TA per 20 students",
+        "EXAMPLE_survey_S2": "contracted commercial vendor"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "one TA per 20 students",
+        "EXAMPLE_survey_S2": "contracted commercial vendor"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "one teaching assistant per 20 students",
+        "EXAMPLE_survey_S2": "contracted commercial vendor"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "sample_population"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'sample_population' failed: 'grade-8' vs 'grade-11_suburban_network'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S1": "grade-8",
+        "EXAMPLE_survey_S2": "grade-11_suburban_network"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "grade-8",
+        "EXAMPLE_survey_S2": "grade-11_suburban_network"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "grade-8 public-school students",
+        "EXAMPLE_survey_S2": "grade-11 students"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "protocol"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'protocol' failed: 'remote_weekly|45min_video|TA_per_20|one_term' vs 'inperson_weekend|6h_x_4sat|commercial_vendor'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S1": "remote_weekly|45min_video|TA_per_20|one_term",
+        "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_survey_S1": "prefilled_protocol_key",
+        "EXAMPLE_survey_S2": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_survey_S1": {},
+        "EXAMPLE_survey_S2": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "remote_weekly|45min_video|TA_per_20|one_term",
+        "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "45 minutes per week, budget = one teaching assistant per 20 students",
+        "EXAMPLE_survey_S2": "6 hours/day for 4 Saturdays"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S2": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p006",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_survey_S1": "education_tutoring_outcome",
+        "EXAMPLE_survey_S3": "education_tutoring_outcome"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "education_tutoring_outcome",
+        "EXAMPLE_survey_S3": "education_tutoring_outcome"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "remote weekly tutoring",
+        "EXAMPLE_survey_S3": "remote weekly tutoring protocol for grade-8 math"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'metric'.",
+      "values": {
+        "EXAMPLE_survey_S1": "standardized_math_score",
+        "EXAMPLE_survey_S3": "standardized_math_score"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "standardized_math_score",
+        "EXAMPLE_survey_S3": "standardized_math_score"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "end-of-term standardized math score",
+        "EXAMPLE_survey_S3": "standardized math score, 0–100 points"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units match canonically ('points_0_100' == 'points_0_100').",
+      "values": {
+        "EXAMPLE_survey_S1": 78.0,
+        "EXAMPLE_survey_S3": 72.0
+      },
+      "units": {
+        "EXAMPLE_survey_S1": "points_0_100",
+        "EXAMPLE_survey_S3": "points_0_100"
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'material' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'pollutant' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'budget'.",
+      "values": {
+        "EXAMPLE_survey_S1": "one TA per 20 students",
+        "EXAMPLE_survey_S3": "one TA per 20 students"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "one TA per 20 students",
+        "EXAMPLE_survey_S3": "one TA per 20 students"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "one teaching assistant per 20 students",
+        "EXAMPLE_survey_S3": "one teaching assistant per 20 students"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "comparable_key match for 'sample_population' despite different narrative wording.",
+      "values": {
+        "EXAMPLE_survey_S1": "grade-8",
+        "EXAMPLE_survey_S3": "grade-8"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "grade-8",
+        "EXAMPLE_survey_S3": "grade-8"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "grade-8 public-school students",
+        "EXAMPLE_survey_S3": "grade-8 students"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "comparable_key match for 'protocol' despite different narrative wording.",
+      "values": {
+        "EXAMPLE_survey_S1": "remote_weekly|45min_video|TA_per_20|one_term",
+        "EXAMPLE_survey_S3": "remote_weekly|45min_video|TA_per_20|one_term"
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_survey_S1": "prefilled_protocol_key",
+        "EXAMPLE_survey_S3": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_survey_S1": {},
+        "EXAMPLE_survey_S3": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S1": "remote_weekly|45min_video|TA_per_20|one_term",
+        "EXAMPLE_survey_S3": "remote_weekly|45min_video|TA_per_20|one_term"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S1": "45 minutes per week, budget = one teaching assistant per 20 students",
+        "EXAMPLE_survey_S3": "Protocol labels match the prior District D remote weekly study"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S1": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S1": {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_survey_S2": "education_tutoring_outcome",
+        "EXAMPLE_survey_S3": "education_tutoring_outcome"
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S2": "education_tutoring_outcome",
+        "EXAMPLE_survey_S3": "education_tutoring_outcome"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S2": "weekend bootcamps",
+        "EXAMPLE_survey_S3": "remote weekly tutoring protocol for grade-8 math"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "metric"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'metric' failed: 'year_end_GPA' vs 'standardized_math_score'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S2": "year_end_GPA",
+        "EXAMPLE_survey_S3": "standardized_math_score"
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S2": "year_end_GPA",
+        "EXAMPLE_survey_S3": "standardized_math_score"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S2": "year-end GPA",
+        "EXAMPLE_survey_S3": "standardized math score, 0–100 points"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "units"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units not convertible: 'GPA_0_4' vs 'points_0_100'.",
+      "values": {
+        "EXAMPLE_survey_S2": 3.4,
+        "EXAMPLE_survey_S3": 72.0
+      },
+      "units": {
+        "EXAMPLE_survey_S2": "GPA_0_4",
+        "EXAMPLE_survey_S3": "points_0_100"
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'material' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'pollutant' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "budget"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'budget' failed: 'contracted commercial vendor' vs 'one TA per 20 students'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S2": "contracted commercial vendor",
+        "EXAMPLE_survey_S3": "one TA per 20 students"
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S2": "contracted commercial vendor",
+        "EXAMPLE_survey_S3": "one TA per 20 students"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S2": "contracted commercial vendor",
+        "EXAMPLE_survey_S3": "one teaching assistant per 20 students"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "sample_population"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'sample_population' failed: 'grade-11_suburban_network' vs 'grade-8'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S2": "grade-11_suburban_network",
+        "EXAMPLE_survey_S3": "grade-8"
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S2": "grade-11_suburban_network",
+        "EXAMPLE_survey_S3": "grade-8"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S2": "grade-11 students",
+        "EXAMPLE_survey_S3": "grade-8 students"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "protocol"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'protocol' failed: 'inperson_weekend|6h_x_4sat|commercial_vendor' vs 'remote_weekly|45min_video|TA_per_20|one_term'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor",
+        "EXAMPLE_survey_S3": "remote_weekly|45min_video|TA_per_20|one_term"
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "confidence": "reported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_survey_S2": "prefilled_protocol_key",
+        "EXAMPLE_survey_S3": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_survey_S2": {},
+        "EXAMPLE_survey_S3": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor",
+        "EXAMPLE_survey_S3": "remote_weekly|45min_video|TA_per_20|one_term"
+      },
+      "narratives": {
+        "EXAMPLE_survey_S2": "6 hours/day for 4 Saturdays",
+        "EXAMPLE_survey_S3": "Protocol labels match the prior District D remote weekly study"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "units": {
+        "EXAMPLE_survey_S2": null,
+        "EXAMPLE_survey_S3": null
+      },
+      "provenance": {
+        "EXAMPLE_survey_S2": {
+          "paragraph_id": "EXAMPLE_survey_S2:p006",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_survey_S3": {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    }
+  ],
+  "conflict_attributions": [
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "overall_status": "not_comparable",
+      "pooling_allowed_full_scan": false,
+      "pooling_forbidden_reason": "incompatible dimensions: metric, units, budget, sample_population, protocol",
+      "attributable_conflict_dimensions": [
+        {
+          "dimension": "metric",
+          "values": {
+            "EXAMPLE_survey_S1": "standardized_math_score",
+            "EXAMPLE_survey_S2": "year_end_GPA"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S1": {
+              "paragraph_id": "EXAMPLE_survey_S1:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "units",
+          "values": {
+            "EXAMPLE_survey_S1": 78.0,
+            "EXAMPLE_survey_S2": 3.4
+          },
+          "provenance": {
+            "EXAMPLE_survey_S1": {
+              "paragraph_id": "EXAMPLE_survey_S1:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "budget",
+          "values": {
+            "EXAMPLE_survey_S1": "one TA per 20 students",
+            "EXAMPLE_survey_S2": "contracted commercial vendor"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S1": {
+              "paragraph_id": "EXAMPLE_survey_S1:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "sample_population",
+          "values": {
+            "EXAMPLE_survey_S1": "grade-8",
+            "EXAMPLE_survey_S2": "grade-11_suburban_network"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S1": {
+              "paragraph_id": "EXAMPLE_survey_S1:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "protocol",
+          "values": {
+            "EXAMPLE_survey_S1": "remote_weekly|45min_video|TA_per_20|one_term",
+            "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S1": {
+              "paragraph_id": "EXAMPLE_survey_S1:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            }
+          }
+        }
+      ],
+      "unreported_gap_dimensions": [],
+      "matched_dimensions": [
+        "task"
+      ],
+      "both_unreported_dimensions": [
+        "material",
+        "pollutant",
+        "dataset_version"
+      ],
+      "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task) may be considered; do not pool raw values."
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "overall_status": "comparable",
+      "pooling_allowed_full_scan": true,
+      "pooling_forbidden_reason": null,
+      "attributable_conflict_dimensions": [],
+      "unreported_gap_dimensions": [],
+      "matched_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "budget",
+        "sample_population",
+        "protocol"
+      ],
+      "both_unreported_dimensions": [
+        "material",
+        "pollutant",
+        "dataset_version"
+      ],
+      "comparable_subset_hint": null
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "overall_status": "not_comparable",
+      "pooling_allowed_full_scan": false,
+      "pooling_forbidden_reason": "incompatible dimensions: metric, units, budget, sample_population, protocol",
+      "attributable_conflict_dimensions": [
+        {
+          "dimension": "metric",
+          "values": {
+            "EXAMPLE_survey_S2": "year_end_GPA",
+            "EXAMPLE_survey_S3": "standardized_math_score"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S3": {
+              "paragraph_id": "EXAMPLE_survey_S3:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "units",
+          "values": {
+            "EXAMPLE_survey_S2": 3.4,
+            "EXAMPLE_survey_S3": 72.0
+          },
+          "provenance": {
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S3": {
+              "paragraph_id": "EXAMPLE_survey_S3:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "budget",
+          "values": {
+            "EXAMPLE_survey_S2": "contracted commercial vendor",
+            "EXAMPLE_survey_S3": "one TA per 20 students"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S3": {
+              "paragraph_id": "EXAMPLE_survey_S3:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "sample_population",
+          "values": {
+            "EXAMPLE_survey_S2": "grade-11_suburban_network",
+            "EXAMPLE_survey_S3": "grade-8"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S3": {
+              "paragraph_id": "EXAMPLE_survey_S3:p008",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "protocol",
+          "values": {
+            "EXAMPLE_survey_S2": "inperson_weekend|6h_x_4sat|commercial_vendor",
+            "EXAMPLE_survey_S3": "remote_weekly|45min_video|TA_per_20|one_term"
+          },
+          "provenance": {
+            "EXAMPLE_survey_S2": {
+              "paragraph_id": "EXAMPLE_survey_S2:p008",
+              "confidence": "reported"
+            },
+            "EXAMPLE_survey_S3": {
+              "paragraph_id": "EXAMPLE_survey_S3:p008",
+              "confidence": "reported"
+            }
+          }
+        }
+      ],
+      "unreported_gap_dimensions": [],
+      "matched_dimensions": [
+        "task"
+      ],
+      "both_unreported_dimensions": [
+        "material",
+        "pollutant",
+        "dataset_version"
+      ],
+      "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task) may be considered; do not pool raw values."
+    }
+  ],
+  "conditional_consensus": [
+    {
+      "question_id": "SQ1_math_score_same_protocol",
+      "classification": "true_contradiction",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "protocol",
+        "budget"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "explanation": "S1 reports a tutored mean of 78 and S3 reports 72 on the same remote grade-8 math comparison. Class: `true_contradiction`.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p010",
+          "quote_or_locator": "72"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "quote_or_locator": "Protocol labels match"
+        }
+      ],
+      "gate_breakdown": {
+        "matched": [
+          "budget",
+          "metric",
+          "protocol",
+          "task",
+          "units"
+        ],
+        "failed": [],
+        "unreported": [],
+        "missing_from_gates": []
+      }
+    },
+    {
+      "question_id": "SQ2_cross_metric_rank",
+      "classification": "false_conflict",
+      "gate_status": "not_comparable",
+      "required_gate_dimensions": [
+        "metric",
+        "units",
+        "sample_population",
+        "protocol"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "explanation": "78 math points and a 3.4 GPA are both numbers, but they are not comparable: `metric`, `units`, `sample_population`, and `protocol` differ. Class: `false_conflict`. Do not rank or average them.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S2",
+          "paragraph_id": "EXAMPLE_survey_S2:p010",
+          "quote_or_locator": "3.4"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S2",
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "quote_or_locator": "0–4.0 scale"
+        }
+      ],
+      "gate_breakdown": {
+        "matched": [],
+        "failed": [
+          "metric",
+          "protocol",
+          "sample_population",
+          "units"
+        ],
+        "unreported": [],
+        "missing_from_gates": []
+      }
+    },
+    {
+      "question_id": "SQ3_citation",
+      "classification": "citation_distortion",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "explanation": "S3 says S1 nearly doubles mastery in two weeks. S1 actually reports end-of-term scores of 78 versus 71. Class: `citation_distortion`.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p012",
+          "quote_or_locator": "nearly doubles math mastery within two weeks"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78 ... 71"
+        }
+      ],
+      "gate_breakdown": {
+        "matched": [
+          "task"
+        ],
+        "failed": [],
+        "unreported": [],
+        "missing_from_gates": []
+      }
+    }
+  ],
+  "provenance_verification": {
+    "ok": true,
+    "summary": {
+      "total_matrix_cells": 49,
+      "id_verified_cells": 49,
+      "quote_checked_cells": 49,
+      "quote_grounded_cells": 49,
+      "numeric_checked_cells": 3,
+      "numeric_verified_cells": 3,
+      "total_consensus_evidence": 8,
+      "evidence_id_verified": 8,
+      "evidence_quote_checked": 8,
+      "evidence_quote_grounded": 8,
+      "id_grounding_rate": 1.0,
+      "n_errors": 0,
+      "n_warnings": 0
+    },
+    "n_issues": 0
+  },
+  "synthesis_notes": "EXAMPLE ONLY: S1 (78) vs S3 (72) is true_contradiction under matched grade-8 remote math gates; S1 (math 0-100) vs S2 (GPA 0-4) is false_conflict with illegal mixed average blocked; S3 overstates S1 (citation_distortion).",
+  "sources": [
+    {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_ids": [
+        "EXAMPLE_survey_S1:p006",
+        "EXAMPLE_survey_S1:p008",
+        "EXAMPLE_survey_S1:p010",
+        "EXAMPLE_survey_S1:p012"
+      ]
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_ids": [
+        "EXAMPLE_survey_S2:p006",
+        "EXAMPLE_survey_S2:p008",
+        "EXAMPLE_survey_S2:p010",
+        "EXAMPLE_survey_S2:p012"
+      ]
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_ids": [
+        "EXAMPLE_survey_S3:p006",
+        "EXAMPLE_survey_S3:p008",
+        "EXAMPLE_survey_S3:p010",
+        "EXAMPLE_survey_S3:p012"
+      ]
+    }
+  ],
+  "uncertainty": [
+    {
+      "type": "unreported_matrix_field",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "field_path": "data.dataset_version",
+      "paragraph_id": "EXAMPLE_survey_S1:p008",
+      "detail": "Field 'data.dataset_version' is unreported in EXAMPLE_survey_S1."
+    },
+    {
+      "type": "unreported_matrix_field",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "field_path": "data.dataset_version",
+      "paragraph_id": "EXAMPLE_survey_S2:p006",
+      "detail": "Field 'data.dataset_version' is unreported in EXAMPLE_survey_S2."
+    },
+    {
+      "type": "unreported_matrix_field",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "field_path": "data.dataset_version",
+      "paragraph_id": "EXAMPLE_survey_S3:p008",
+      "detail": "Field 'data.dataset_version' is unreported in EXAMPLE_survey_S3."
+    },
+    {
+      "type": "unresolved_true_contradiction",
+      "question_id": "SQ1_math_score_same_protocol",
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "detail": "Matched-condition contradiction on SQ1_math_score_same_protocol; root causal factor remains unresolved from declared conditions alone."
+    }
+  ],
+  "change_log": [
+    {
+      "step": "init",
+      "note": "Empty template; Agent fills incrementally and writes early partial results."
+    },
+    {
+      "ts": "2026-12-07T11:05:48.174510+00:00",
+      "step": "assemble_result",
+      "note": "completed_two_level_alignment_and_triple_verification",
+      "n_matrix": 49,
+      "n_gates": 27,
+      "n_consensus": 3
+    }
+  ],
+  "output_contract_passthrough": {
+    "mode": "top_level_contract_coverage_audit",
+    "required_keys": [
+      "case_id",
+      "comparison_matrix",
+      "comparability_gates",
+      "conditional_consensus",
+      "run_status",
+      "uncertainty",
+      "sources",
+      "change_log",
+      "example_flag"
+    ],
+    "populated_keys": [
+      "case_id",
+      "comparison_matrix",
+      "comparability_gates",
+      "conditional_consensus",
+      "run_status",
+      "uncertainty",
+      "sources",
+      "change_log",
+      "example_flag"
+    ],
+    "empty_or_null_keys": [],
+    "all_keys_present": true
+  },
+  "claim_overbroad_audit": [],
+  "example_flag": "EXAMPLE_ONLY_transfer_social"
+}

@@ -1,0 +1,16 @@
+{
+  "example_flag": "EXAMPLE_ONLY_rejected_pool_attempt",
+  "synthesis": [
+    {
+      "type": "pool",
+      "aggregation": "average",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "metric": "removal_efficiency",
+      "value": 78.5,
+      "note": "Average of 95% and 62%; comparability gates rejected pooling these values."
+    }
+  ]
+}

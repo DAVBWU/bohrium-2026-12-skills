@@ -1,0 +1,792 @@
+{
+  "documents": [
+    {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Survey Paper S1 (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p002",
+          "text": "**Document id:** EXAMPLE_survey_S1  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p004",
+          "text": "Remote Weekly Tutoring and End-of-Term Math Scores in Grade 8",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p006",
+          "text": "In a single urban district, 180 grade-8 students received remote weekly tutoring (45 minutes, video) for one term. The outcome was end-of-term standardized math score (0–100). Mean score in the tutored arm was 78. Controls who received only usual classroom instruction scored 71. The sample is grade-8 only; high-school populations were not studied.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p007",
+          "text": "## Methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p008",
+          "text": "Population: grade-8 public-school students (N=180 tutored; N=175 control) in District D, spring term. Intervention: remote weekly tutoring, 45 minutes per week, budget = one teaching assistant per 20 students. Outcome metric: end-of-term standardized math score, points on a 0–100 scale. No reading-comprehension endpoint was collected.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p009",
+          "text": "## Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "text": "Tutored mean math score = 78 (SD 9). Control mean = 71 (SD 10). The authors conclude that remote weekly tutoring improves grade-8 math scores under this district protocol.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p011",
+          "text": "## Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S1:p012",
+          "text": "Remote weekly tutoring improves grade-8 math scores in District D. Extending the same claim to all secondary grades would exceed the sampled population.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Survey Paper S2 (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p002",
+          "text": "**Document id:** EXAMPLE_survey_S2  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p004",
+          "text": "In-Person Intensive Bootcamps and High-School GPA",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p006",
+          "text": "A suburban network offered in-person weekend bootcamps to grade-11 students. The reported outcome was year-end GPA (0–4.0 scale). Bootcamp attendees averaged GPA 3.4 versus 3.1 among non-attendees. The study does not use the 0–100 standardized math instrument employed in some middle-school tutoring evaluations.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p007",
+          "text": "## Methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "text": "Population: grade-11 students (N=90 bootcamp; N=90 comparison). Intervention: in-person weekend bootcamp, 6 hours/day for 4 Saturdays; budget = contracted commercial vendor. Metric: year-end GPA on a 0–4.0 scale.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p009",
+          "text": "## Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p010",
+          "text": "Bootcamp GPA mean = 3.4; comparison mean = 3.1. Raw numeric gaps cannot be ranked against 0–100 math scores from middle-school remote tutoring without a shared metric and population.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p011",
+          "text": "## Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S2:p012",
+          "text": "In-person bootcamps are associated with higher GPA in this grade-11 sample. Side-by-side ranking against remote grade-8 math-score gains would mix metrics, grade bands, and delivery modes.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Survey Paper S3 (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p002",
+          "text": "**Document id:** EXAMPLE_survey_S3  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p004",
+          "text": "Remote Weekly Tutoring Replicated: Grade-8 Math Scores in District E",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p006",
+          "text": "We replicate a remote weekly tutoring protocol for grade-8 math in District E. Using the same 0–100 standardized math endpoint and a 45-minute weekly video format, tutored students scored 72 on average versus 70 among controls—directionally positive but smaller than a prior district's 78 vs 71 report under matched labels.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p007",
+          "text": "## Methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "text": "Population: grade-8 students (N=160 tutored; N=158 control). Intervention: remote weekly tutoring, 45 minutes, video; budget = one teaching assistant per 20 students. Metric: end-of-term standardized math score, 0–100 points. Protocol labels match the prior District D remote weekly study on grade band, modality, session length, staffing budget class, and metric.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p009",
+          "text": "## Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p010",
+          "text": "Tutored mean = 72 (SD 8); control mean = 70 (SD 9). The effect remains positive versus control but conflicts in magnitude with the earlier 78 vs 71 report under matched declared keys.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p011",
+          "text": "## Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_survey_S3:p012",
+          "text": "Remote weekly tutoring again shows a positive grade-8 math direction. The smaller gap suggests sensitivity to unmeasured district factors; causes were not isolated. A secondary note states that the earlier District D study proved tutoring nearly doubles math mastery within two weeks—an overstatement relative to that study's actual 78 vs 71 end-of-term scores.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "by_document": {
+    "EXAMPLE_survey_S1": {
+      "EXAMPLE_survey_S1:p001": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "# EXAMPLE ONLY — Synthetic Survey Paper S1 (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p002": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "**Document id:** EXAMPLE_survey_S1  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p003": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p004": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "Remote Weekly Tutoring and End-of-Term Math Scores in Grade 8",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p005": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p006": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "In a single urban district, 180 grade-8 students received remote weekly tutoring (45 minutes, video) for one term. The outcome was end-of-term standardized math score (0–100). Mean score in the tutored arm was 78. Controls who received only usual classroom instruction scored 71. The sample is grade-8 only; high-school populations were not studied.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p007": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "## Methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p008": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "Population: grade-8 public-school students (N=180 tutored; N=175 control) in District D, spring term. Intervention: remote weekly tutoring, 45 minutes per week, budget = one teaching assistant per 20 students. Outcome metric: end-of-term standardized math score, points on a 0–100 scale. No reading-comprehension endpoint was collected.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p009": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "## Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p010": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "Tutored mean math score = 78 (SD 9). Control mean = 71 (SD 10). The authors conclude that remote weekly tutoring improves grade-8 math scores under this district protocol.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p011": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "## Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S1:p012": {
+        "source_document_id": "EXAMPLE_survey_S1",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+        "text": "Remote weekly tutoring improves grade-8 math scores in District D. Extending the same claim to all secondary grades would exceed the sampled population.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    },
+    "EXAMPLE_survey_S2": {
+      "EXAMPLE_survey_S2:p001": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "# EXAMPLE ONLY — Synthetic Survey Paper S2 (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p002": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "**Document id:** EXAMPLE_survey_S2  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p003": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p004": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "In-Person Intensive Bootcamps and High-School GPA",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p005": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p006": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "A suburban network offered in-person weekend bootcamps to grade-11 students. The reported outcome was year-end GPA (0–4.0 scale). Bootcamp attendees averaged GPA 3.4 versus 3.1 among non-attendees. The study does not use the 0–100 standardized math instrument employed in some middle-school tutoring evaluations.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p007": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "## Methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p008": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "Population: grade-11 students (N=90 bootcamp; N=90 comparison). Intervention: in-person weekend bootcamp, 6 hours/day for 4 Saturdays; budget = contracted commercial vendor. Metric: year-end GPA on a 0–4.0 scale.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p009": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "## Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p010": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "Bootcamp GPA mean = 3.4; comparison mean = 3.1. Raw numeric gaps cannot be ranked against 0–100 math scores from middle-school remote tutoring without a shared metric and population.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p011": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "## Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S2:p012": {
+        "source_document_id": "EXAMPLE_survey_S2",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+        "text": "In-person bootcamps are associated with higher GPA in this grade-11 sample. Side-by-side ranking against remote grade-8 math-score gains would mix metrics, grade bands, and delivery modes.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    },
+    "EXAMPLE_survey_S3": {
+      "EXAMPLE_survey_S3:p001": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "# EXAMPLE ONLY — Synthetic Survey Paper S3 (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p002": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "**Document id:** EXAMPLE_survey_S3  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p003": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p004": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "Remote Weekly Tutoring Replicated: Grade-8 Math Scores in District E",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p005": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p006": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "We replicate a remote weekly tutoring protocol for grade-8 math in District E. Using the same 0–100 standardized math endpoint and a 45-minute weekly video format, tutored students scored 72 on average versus 70 among controls—directionally positive but smaller than a prior district's 78 vs 71 report under matched labels.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p007": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "## Methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p008": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "Population: grade-8 students (N=160 tutored; N=158 control). Intervention: remote weekly tutoring, 45 minutes, video; budget = one teaching assistant per 20 students. Metric: end-of-term standardized math score, 0–100 points. Protocol labels match the prior District D remote weekly study on grade band, modality, session length, staffing budget class, and metric.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p009": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "## Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p010": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "Tutored mean = 72 (SD 8); control mean = 70 (SD 9). The effect remains positive versus control but conflicts in magnitude with the earlier 78 vs 71 report under matched declared keys.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p011": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "## Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_survey_S3:p012": {
+        "source_document_id": "EXAMPLE_survey_S3",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+        "text": "Remote weekly tutoring again shows a positive grade-8 math direction. The smaller gap suggests sensitivity to unmeasured district factors; causes were not isolated. A secondary note states that the earlier District D study proved tutoring nearly doubles math mastery within two weeks—an overstatement relative to that study's actual 78 vs 71 end-of-term scores.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    }
+  },
+  "paragraph_id_map": {
+    "EXAMPLE_survey_S1:p001": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "# EXAMPLE ONLY — Synthetic Survey Paper S1 (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p002": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "**Document id:** EXAMPLE_survey_S1  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p003": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p004": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "Remote Weekly Tutoring and End-of-Term Math Scores in Grade 8",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p005": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p006": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "In a single urban district, 180 grade-8 students received remote weekly tutoring (45 minutes, video) for one term. The outcome was end-of-term standardized math score (0–100). Mean score in the tutored arm was 78. Controls who received only usual classroom instruction scored 71. The sample is grade-8 only; high-school populations were not studied.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p007": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "## Methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p008": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "Population: grade-8 public-school students (N=180 tutored; N=175 control) in District D, spring term. Intervention: remote weekly tutoring, 45 minutes per week, budget = one teaching assistant per 20 students. Outcome metric: end-of-term standardized math score, points on a 0–100 scale. No reading-comprehension endpoint was collected.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p009": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "## Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p010": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "Tutored mean math score = 78 (SD 9). Control mean = 71 (SD 10). The authors conclude that remote weekly tutoring improves grade-8 math scores under this district protocol.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p011": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "## Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S1:p012": {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S1.md",
+      "text": "Remote weekly tutoring improves grade-8 math scores in District D. Extending the same claim to all secondary grades would exceed the sampled population.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p001": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "# EXAMPLE ONLY — Synthetic Survey Paper S2 (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p002": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "**Document id:** EXAMPLE_survey_S2  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p003": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p004": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "In-Person Intensive Bootcamps and High-School GPA",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p005": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p006": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "A suburban network offered in-person weekend bootcamps to grade-11 students. The reported outcome was year-end GPA (0–4.0 scale). Bootcamp attendees averaged GPA 3.4 versus 3.1 among non-attendees. The study does not use the 0–100 standardized math instrument employed in some middle-school tutoring evaluations.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p007": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "## Methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p008": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "Population: grade-11 students (N=90 bootcamp; N=90 comparison). Intervention: in-person weekend bootcamp, 6 hours/day for 4 Saturdays; budget = contracted commercial vendor. Metric: year-end GPA on a 0–4.0 scale.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p009": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "## Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p010": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "Bootcamp GPA mean = 3.4; comparison mean = 3.1. Raw numeric gaps cannot be ranked against 0–100 math scores from middle-school remote tutoring without a shared metric and population.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p011": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "## Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S2:p012": {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S2.md",
+      "text": "In-person bootcamps are associated with higher GPA in this grade-11 sample. Side-by-side ranking against remote grade-8 math-score gains would mix metrics, grade bands, and delivery modes.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p001": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "# EXAMPLE ONLY — Synthetic Survey Paper S3 (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p002": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "**Document id:** EXAMPLE_survey_S3  \n**Disclaimer:** Synthetic social-science example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p003": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p004": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "Remote Weekly Tutoring Replicated: Grade-8 Math Scores in District E",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p005": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p006": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "We replicate a remote weekly tutoring protocol for grade-8 math in District E. Using the same 0–100 standardized math endpoint and a 45-minute weekly video format, tutored students scored 72 on average versus 70 among controls—directionally positive but smaller than a prior district's 78 vs 71 report under matched labels.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p007": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "## Methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p008": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "Population: grade-8 students (N=160 tutored; N=158 control). Intervention: remote weekly tutoring, 45 minutes, video; budget = one teaching assistant per 20 students. Metric: end-of-term standardized math score, 0–100 points. Protocol labels match the prior District D remote weekly study on grade band, modality, session length, staffing budget class, and metric.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p009": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "## Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p010": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "Tutored mean = 72 (SD 8); control mean = 70 (SD 9). The effect remains positive versus control but conflicts in magnitude with the earlier 78 vs 71 report under matched declared keys.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p011": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "## Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_survey_S3:p012": {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\transfer_social\\input\\EXAMPLE_survey_S3.md",
+      "text": "Remote weekly tutoring again shows a positive grade-8 math direction. The smaller gap suggests sensitivity to unmeasured district factors; causes were not isolated. A secondary note states that the earlier District D study proved tutoring nearly doubles math mastery within two weeks—an overstatement relative to that study's actual 78 vs 71 end-of-term scores.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    }
+  },
+  "anomalies": []
+}

@@ -1,0 +1,97 @@
+{
+  "example_flag": "EXAMPLE_ONLY_transfer_social",
+  "conditional_consensus": [
+    {
+      "question_id": "SQ1_math_score_same_protocol",
+      "classification": "true_contradiction",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "protocol",
+        "budget"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "explanation": "S1 reports a tutored mean of 78 and S3 reports 72 on the same remote grade-8 math comparison. Class: `true_contradiction`.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p010",
+          "quote_or_locator": "72"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p008",
+          "quote_or_locator": "Protocol labels match"
+        }
+      ]
+    },
+    {
+      "question_id": "SQ2_cross_metric_rank",
+      "classification": "false_conflict",
+      "gate_status": "not_comparable",
+      "required_gate_dimensions": [
+        "metric",
+        "units",
+        "sample_population",
+        "protocol"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "explanation": "78 math points and a 3.4 GPA are both numbers, but they are not comparable: `metric`, `units`, `sample_population`, and `protocol` differ. Class: `false_conflict`. Do not rank or average them.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S2",
+          "paragraph_id": "EXAMPLE_survey_S2:p010",
+          "quote_or_locator": "3.4"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S2",
+          "paragraph_id": "EXAMPLE_survey_S2:p008",
+          "quote_or_locator": "0–4.0 scale"
+        }
+      ]
+    },
+    {
+      "question_id": "SQ3_citation",
+      "classification": "citation_distortion",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task"
+      ],
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "explanation": "S3 says S1 nearly doubles mastery in two weeks. S1 actually reports end-of-term scores of 78 versus 71. Class: `citation_distortion`.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_survey_S3",
+          "paragraph_id": "EXAMPLE_survey_S3:p012",
+          "quote_or_locator": "nearly doubles math mastery within two weeks"
+        },
+        {
+          "source_document_id": "EXAMPLE_survey_S1",
+          "paragraph_id": "EXAMPLE_survey_S1:p010",
+          "quote_or_locator": "78 ... 71"
+        }
+      ]
+    }
+  ]
+}

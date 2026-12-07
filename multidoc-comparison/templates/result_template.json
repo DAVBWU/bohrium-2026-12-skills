@@ -1,0 +1,27 @@
+{
+  "case_id": "",
+  "skill_name": "two-level-alignment-conditional-consensus",
+  "method": "two-level-alignment-conditional-consensus",
+  "run_status": {
+    "status": "partial",
+    "reason": "template_initialized",
+    "anomalies": [],
+    "human_handoff": ""
+  },
+  "comparison_matrix": [],
+  "comparability_gates": [],
+  "conflict_attributions": [],
+  "conditional_consensus": [],
+  "provenance_verification": {},
+  "synthesis_notes": "",
+  "sources": [],
+  "uncertainty": [],
+  "change_log": [
+    {
+      "step": "init",
+      "note": "Empty template; Agent fills incrementally and writes early partial results."
+    }
+  ],
+  "output_contract_passthrough": {},
+  "claim_overbroad_audit": []
+}

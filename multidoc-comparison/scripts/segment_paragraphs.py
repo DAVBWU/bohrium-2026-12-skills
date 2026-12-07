@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""Segment corpus texts/JSON/JATS-XML/PDF into exact paragraph_id maps without mutating native IDs."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from common import (
+    default_input_dir,
+    default_work_dir,
+    ensure_dir,
+    is_probably_metadata_file,
+    is_probably_workorder,
+    read_json,
+    read_text,
+    write_json,
+)
+
+PARA_SPLIT_RE = re.compile(r"\n\s*\n+")
+
+
+def stable_doc_id(path: Path, input_root: Optional[Path] = None) -> str:
+    """Fallback doc_id from filename when workorder does not supply an explicit source_document_id."""
+    if input_root and path.is_relative_to(input_root):
+        rel = path.relative_to(input_root)
+    else:
+        rel = Path(path.name)
+    if len(rel.parts) == 1:
+        base = rel.stem
+    else:
+        base = (
+            rel.with_suffix("").as_posix()
+            if rel.suffix.lower()
+            in {".md", ".markdown", ".txt", ".json", ".csv", ".tsv", ".html", ".xml", ".tex", ".pdf"}
+            else rel.as_posix()
+        )
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", base)
+
+
+def paragraphs_from_text(text: str) -> List[str]:
+    parts = [p.strip() for p in PARA_SPLIT_RE.split(text) if p.strip()]
+    if parts:
+        return parts
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    return lines if lines else ([text.strip()] if text.strip() else [])
+
+
+def _collect_existing_paragraphs(obj: Any, section_hint: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Recursively collect ALL native paragraph items across nested sections (never stops at section 1)."""
+    out: List[Dict[str, Any]] = []
+    if isinstance(obj, dict):
+        cur_sec = obj.get("section_id") or obj.get("section") or obj.get("heading") or obj.get("title") or section_hint
+        for key in ("paragraphs", "segments", "units", "blocks"):
+            items = obj.get(key)
+            if isinstance(items, list) and items:
+                if all(isinstance(x, dict) and any(k in x for k in ("paragraph_id", "para_id", "id")) for x in items):
+                    for x in items:
+                        pid = x.get("paragraph_id") or x.get("para_id") or x.get("id")
+                        text = x.get("text") or x.get("content") or x.get("body") or ""
+                        rec: Dict[str, Any] = {
+                            "paragraph_id": str(pid),
+                            "text": str(text),
+                            "source": "native_provided",
+                        }
+                        if cur_sec and isinstance(cur_sec, str):
+                            rec["section"] = cur_sec
+                        if x.get("page") is not None:
+                            rec["page"] = x.get("page")
+                        out.append(rec)
+        # Recurse into child dicts/lists (e.g., sections[], body, content)
+        for k, v in obj.items():
+            if k in {"paragraphs", "segments", "units", "blocks"}:
+                continue
+            if isinstance(v, (dict, list)):
+                out.extend(_collect_existing_paragraphs(v, section_hint=cur_sec if isinstance(cur_sec, str) else section_hint))
+    elif isinstance(obj, list):
+        for item in obj:
+            if isinstance(item, (dict, list)):
+                out.extend(_collect_existing_paragraphs(item, section_hint=section_hint))
+    return out
+
+
+def _strip_ns(tag: str) -> str:
+    return tag.split("}", 1)[-1] if "}" in tag else tag
+
+
+def _xml_text(elem: ET.Element) -> str:
+    return re.sub(r"\s+", " ", "".join(elem.itertext())).strip()
+
+
+def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[Dict[str, Any]]], List[Dict[str, Any]]]:
+    """Parse JATS / scholarly XML preserving native <p id=...>, <table-wrap id=...>, <fig id=...> IDs."""
+    anomalies: List[Dict[str, Any]] = []
+    try:
+        tree = ET.parse(path)
+        root = tree.getroot()
+    except Exception as exc:  # noqa: BLE001
+        anomalies.append({"type": "xml_parse_fallback", "detail": f"{path.name}: {exc}"})
+        return None, anomalies
+
+    paragraphs: List[Dict[str, Any]] = []
+    seen_ids = set()
+    auto_idx = 0
+
+    def _next_id(prefix: str, native_id: Optional[str]) -> Tuple[str, str]:
+        nonlocal auto_idx
+        if native_id and native_id.strip():
+            pid = native_id.strip()
+            if pid in seen_ids:
+                auto_idx += 1
+                pid = f"{pid}_{auto_idx}"
+            seen_ids.add(pid)
+            return pid, "native_xml_id"
+        auto_idx += 1
+        pid = f"{doc_id}:{prefix}{auto_idx:03d}"
+        seen_ids.add(pid)
+        return pid, "generated_xml_segment"
+
+    def _walk(node: ET.Element, section: Optional[str] = None) -> None:
+        tag = _strip_ns(node.tag).lower()
+        if tag in {"ref-list", "back"}:
+            # Skip bibliography noise unless references have explicit ids referenced; still capture <fn>
+            for fn in node.iter():
+                if _strip_ns(fn.tag).lower() == "fn":
+                    txt = _xml_text(fn)
+                    if txt:
+                        pid, src = _next_id("fn", fn.attrib.get("id"))
+                        paragraphs.append({"paragraph_id": pid, "text": txt, "source": src, "section": "footnote"})
+            return
+
+        if tag == "sec":
+            sec_title = None
+            for ch in node:
+                if _strip_ns(ch.tag).lower() == "title":
+                    sec_title = _xml_text(ch)
+                    break
+            next_sec = sec_title or node.attrib.get("id") or section
+            for ch in node:
+                if _strip_ns(ch.tag).lower() == "title":
+                    continue
+                _walk(ch, section=next_sec)
+            return
+
+        if tag in {"article-title", "p"}:
+            txt = _xml_text(node)
+            if txt:
+                pid, src = _next_id("p", node.attrib.get("id"))
+                rec: Dict[str, Any] = {"paragraph_id": pid, "text": txt, "source": src}
+                if section:
+                    rec["section"] = section
+                paragraphs.append(rec)
+            return
+
+        if tag in {"table-wrap", "fig"}:
+            txt = _xml_text(node)
+            if txt:
+                pid, src = _next_id(tag, node.attrib.get("id"))
+                rec = {"paragraph_id": pid, "text": txt, "source": src, "element_type": tag}
+                if section:
+                    rec["section"] = section
+                paragraphs.append(rec)
+            return
+
+        if tag == "abstract":
+            for ch in node:
+                _walk(ch, section="abstract")
+            return
+
+        for ch in node:
+            _walk(ch, section=section)
+
+    _walk(root)
+    return (paragraphs if paragraphs else None), anomalies
+
+
+def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]], Optional[str]]:
+    """Try offline PDF text extraction via preinstalled CLI/Python tools. Returns ([(page_num, text)], tool_name)."""
+    # 1) pdftotext (fast, standard Poppler tool)
+    if shutil.which("pdftotext"):
+        try:
+            proc = subprocess.run(
+                ["pdftotext", "-layout", str(path), "-"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=45,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                raw_pages = proc.stdout.split("\x0c")
+                pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw_pages) if pg.strip()]
+                if pages:
+                    return pages, "pdftotext"
+        except Exception:  # noqa: BLE001
+            pass
+
+    # 2) PyMuPDF (fitz)
+    try:
+        import fitz  # type: ignore
+
+        doc = fitz.open(str(path))
+        pages = []
+        for idx, page in enumerate(doc, start=1):
+            t = (page.get_text("text") or "").strip()
+            if t:
+                pages.append((idx, t))
+        doc.close()
+        if pages:
+            return pages, "pymupdf"
+    except Exception:  # noqa: BLE001
+        pass
+
+    # 3) pypdf / PyPDF2
+    for mod_name in ("pypdf", "PyPDF2"):
+        try:
+            mod = __import__(mod_name)
+            reader = mod.PdfReader(str(path))
+            pages = []
+            for idx, page in enumerate(reader.pages, start=1):
+                t = (page.extract_text() or "").strip()
+                if t:
+                    pages.append((idx, t))
+            if pages:
+                return pages, mod_name
+        except Exception:  # noqa: BLE001
+            pass
+
+    return None, None
+
+
+def segment_pdf_text_to_paragraphs(doc_id: str, pages: List[Tuple[int, str]], extractor: str) -> List[Dict[str, Any]]:
+    paragraphs: List[Dict[str, Any]] = []
+    seq = 0
+    for page_num, text in pages:
+        for chunk in paragraphs_from_text(text):
+            seq += 1
+            paragraphs.append(
+                {
+                    "paragraph_id": f"{doc_id}:page{page_num}_p{seq:03d}",
+                    "page": page_num,
+                    "text": chunk,
+                    "source": f"pdf_extracted_{extractor}",
+                }
+            )
+    return paragraphs
+
+
+def segment_file(
+    path: Path,
+    input_root: Path,
+    override_doc_id: Optional[str] = None,
+    auto_pdf: bool = True,
+) -> List[Dict[str, Any]]:
+    """Segment a file into one or more document entries (handles multi-doc JSON bundles too)."""
+    doc_id = override_doc_id or stable_doc_id(path, input_root)
+    suf = path.suffix.lower()
+    anomalies: List[Dict[str, Any]] = []
+
+    if suf == ".pdf":
+        if auto_pdf:
+            pages, tool = _try_extract_pdf_pages(path)
+            if pages and tool:
+                paras = segment_pdf_text_to_paragraphs(doc_id, pages, tool)
+                return [
+                    {
+                        "source_document_id": doc_id,
+                        "path": str(path),
+                        "paragraphs": paras,
+                        "anomalies": anomalies,
+                        "extractor": tool,
+                    }
+                ]
+        anomalies.append(
+            {
+                "type": "pdf_needs_runtime_parse",
+                "detail": (
+                    f"PDF '{path.name}' could not be auto-parsed by local stdlib/CLI tools. "
+                    "Run environment pdf-text / pdf-render / ocr on the actual file, then call "
+                    f"segment_paragraphs.py --ingest-text {doc_id} <extracted.txt>."
+                ),
+            }
+        )
+        return [
+            {
+                "source_document_id": doc_id,
+                "path": str(path),
+                "paragraphs": [
+                    {
+                        "paragraph_id": f"{doc_id}:pdf_unparsed",
+                        "text": "",
+                        "source": "placeholder",
+                        "note": "Replace via --ingest-text after PDF parse; do not invent content.",
+                    }
+                ],
+                "anomalies": anomalies,
+            }
+        ]
+
+    if suf == ".xml":
+        xml_paras, xml_anoms = extract_jats_xml_paragraphs(path, doc_id)
+        anomalies.extend(xml_anoms)
+        if xml_paras:
+            return [
+                {
+                    "source_document_id": doc_id,
+                    "path": str(path),
+                    "paragraphs": xml_paras,
+                    "anomalies": anomalies,
+                }
+            ]
+
+    if suf == ".json":
+        try:
+            obj = read_json(path)
+        except Exception as exc:  # noqa: BLE001
+            anomalies.append({"type": "json_parse_failed", "detail": str(exc)})
+            return [{"source_document_id": doc_id, "path": str(path), "paragraphs": [], "anomalies": anomalies}]
+
+        # Multi-document JSON bundle (e.g., {"documents": [{"source_document_id": ..., "paragraphs": ...}]})
+        if isinstance(obj, dict) and isinstance(obj.get("documents"), list) and len(obj["documents"]) >= 2:
+            if all(isinstance(d, dict) and (d.get("source_document_id") or d.get("id") or d.get("doc_id")) for d in obj["documents"]):
+                bundled: List[Dict[str, Any]] = []
+                for d in obj["documents"]:
+                    sub_id = str(d.get("source_document_id") or d.get("doc_id") or d.get("id"))
+                    existing = _collect_existing_paragraphs(d)
+                    if not existing:
+                        txt = d.get("text") or d.get("body") or json.dumps(d, ensure_ascii=False, indent=2)
+                        existing = [
+                            {"paragraph_id": f"{sub_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
+                            for i, p in enumerate(paragraphs_from_text(str(txt)), start=1)
+                        ]
+                    bundled.append(
+                        {
+                            "source_document_id": sub_id,
+                            "path": str(path),
+                            "paragraphs": existing,
+                            "anomalies": [],
+                        }
+                    )
+                return bundled
+
+        # Single document JSON with native paragraphs (possibly across nested sections)
+        existing = _collect_existing_paragraphs(obj)
+        if existing:
+            native_doc_id = (
+                override_doc_id
+                or (str(obj.get("source_document_id")) if isinstance(obj, dict) and obj.get("source_document_id") else None)
+                or doc_id
+            )
+            # CRITICAL: Preserve exact native paragraph_id without mutating it!
+            return [
+                {
+                    "source_document_id": native_doc_id,
+                    "path": str(path),
+                    "paragraphs": existing,
+                    "anomalies": anomalies,
+                }
+            ]
+
+        text = json.dumps(obj, ensure_ascii=False, indent=2)
+        paras = paragraphs_from_text(text)
+    else:
+        try:
+            text = read_text(path)
+        except Exception as exc:  # noqa: BLE001
+            anomalies.append({"type": "text_read_failed", "detail": str(exc)})
+            return [{"source_document_id": doc_id, "path": str(path), "paragraphs": [], "anomalies": anomalies}]
+        paras = paragraphs_from_text(text)
+
+    paragraphs = [
+        {"paragraph_id": f"{doc_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
+        for i, p in enumerate(paras, start=1)
+    ]
+    return [
+        {
+            "source_document_id": doc_id,
+            "path": str(path),
+            "paragraphs": paragraphs,
+            "anomalies": anomalies,
+        }
+    ]
+
+
+def build_paragraph_map_payload(docs: List[Dict[str, Any]], all_anomalies: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Build both collision-free doc->para index AND backward-compatible flat paragraph_id_map."""
+    by_doc: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    flat_counts: Dict[str, int] = {}
+    for d in docs:
+        sid = d["source_document_id"]
+        for para in d.get("paragraphs") or []:
+            pid = str(para["paragraph_id"])
+            flat_counts[pid] = flat_counts.get(pid, 0) + 1
+            by_doc.setdefault(sid, {})[pid] = {
+                "source_document_id": sid,
+                "path": d["path"],
+                "text": para.get("text", ""),
+                "source": para.get("source"),
+                "page": para.get("page"),
+                "section": para.get("section"),
+            }
+
+    flat_map: Dict[str, Dict[str, Any]] = {}
+    for sid, pdict in by_doc.items():
+        for pid, rec in pdict.items():
+            # Always keep collision-free composite key; also keep bare pid when unique across corpus
+            if flat_counts.get(pid, 0) == 1:
+                flat_map[pid] = rec
+            else:
+                flat_map[f"{sid}::{pid}"] = rec
+
+    return {
+        "documents": docs,
+        "by_document": by_doc,
+        "paragraph_id_map": flat_map,
+        "anomalies": all_anomalies,
+    }
+
+
+def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[str, Any]:
+    """Replace placeholder paragraphs for a PDF doc with real extracted text (supports form-feed pages)."""
+    if map_path.exists():
+        data = read_json(map_path)
+        docs = data.get("documents") or []
+        anoms = [a for a in (data.get("anomalies") or []) if doc_id not in str(a.get("detail", ""))]
+    else:
+        docs = []
+        anoms = []
+
+    raw = read_text(text_path)
+    if "\x0c" in raw:
+        pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw.split("\x0c")) if pg.strip()]
+        paras = segment_pdf_text_to_paragraphs(doc_id, pages, "ingested_text")
+    else:
+        paras = [
+            {"paragraph_id": f"{doc_id}:p{i:03d}", "text": p, "source": "ingested_text"}
+            for i, p in enumerate(paragraphs_from_text(raw), start=1)
+        ]
+
+    replaced = False
+    for d in docs:
+        if d.get("source_document_id") == doc_id:
+            d["paragraphs"] = paras
+            d["anomalies"] = []
+            d["ingested_from"] = str(text_path)
+            replaced = True
+            break
+    if not replaced:
+        docs.append(
+            {
+                "source_document_id": doc_id,
+                "path": str(text_path),
+                "paragraphs": paras,
+                "anomalies": [],
+                "ingested_from": str(text_path),
+            }
+        )
+
+    payload = build_paragraph_map_payload(docs, anoms)
+    write_json(map_path, payload)
+    return payload
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Segment corpus into exact paragraph_id maps")
+    ap.add_argument("--input-dir", type=Path, default=default_input_dir())
+    ap.add_argument("--work-dir", type=Path, default=default_work_dir())
+    ap.add_argument("--manifest", type=Path, default=None, help="Optional input_manifest.json")
+    ap.add_argument("--paths", nargs="*", default=None, help="Explicit corpus file paths")
+    ap.add_argument("--no-auto-pdf", action="store_true", help="Disable automatic offline PDF extraction")
+    ap.add_argument(
+        "--ingest-text",
+        nargs=2,
+        metavar=("DOC_ID", "TEXT_FILE"),
+        default=None,
+        help="Update paragraph_map.json for DOC_ID from an extracted PDF/OCR text file",
+    )
+    args = ap.parse_args()
+    ensure_dir(args.work_dir)
+    out_path = args.work_dir / "paragraph_map.json"
+
+    if args.ingest_text:
+        doc_id, txt_file = args.ingest_text
+        payload = ingest_extracted_text(out_path, doc_id, Path(txt_file))
+        n_paras = sum(len(d.get("paragraphs") or []) for d in payload["documents"])
+        print(
+            json.dumps(
+                {
+                    "wrote": str(out_path),
+                    "mode": "ingest_text",
+                    "source_document_id": doc_id,
+                    "n_documents": len(payload["documents"]),
+                    "n_paragraphs": n_paras,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    manifest_path = args.manifest or (args.work_dir / "input_manifest.json")
+    path_to_auth_id: Dict[str, str] = {}
+    paths: List[Path] = []
+
+    if args.paths:
+        paths = [Path(p) for p in args.paths]
+    elif manifest_path.exists():
+        man = read_json(manifest_path)
+        wo_sum = man.get("workorder_summary") or {}
+        for ad in wo_sum.get("authoritative_documents") or []:
+            rp = ad.get("resolved_path")
+            sid = ad.get("source_document_id")
+            if rp and sid:
+                path_to_auth_id[str(Path(rp).resolve())] = str(sid)
+                paths.append(Path(rp))
+        # Also include any corpus files not explicitly listed in workorder
+        seen_resolved = {str(p.resolve()) for p in paths}
+        for item in man.get("corpus") or []:
+            p = Path(item["path"])
+            if str(p.resolve()) not in seen_resolved:
+                seen_resolved.add(str(p.resolve()))
+                paths.append(p)
+    else:
+        if args.input_dir.exists():
+            for p in sorted(args.input_dir.rglob("*")):
+                if (
+                    p.is_file()
+                    and not is_probably_workorder(p.name)
+                    and not is_probably_metadata_file(p.name)
+                    and p.name.lower() not in {"task.md", "task.txt"}
+                ):
+                    paths.append(p)
+
+    docs: List[Dict[str, Any]] = []
+    all_anomalies: List[Dict[str, Any]] = []
+    for p in paths:
+        if is_probably_workorder(p.name) or is_probably_metadata_file(p.name):
+            continue
+        override_id = path_to_auth_id.get(str(p.resolve()))
+        seg_docs = segment_file(p, args.input_dir, override_doc_id=override_id, auto_pdf=not args.no_auto_pdf)
+        for d in seg_docs:
+            docs.append(d)
+            all_anomalies.extend(d.get("anomalies") or [])
+
+    payload = build_paragraph_map_payload(docs, all_anomalies)
+    write_json(out_path, payload)
+    n_paras = sum(len(d.get("paragraphs") or []) for d in docs)
+    print(
+        json.dumps(
+            {
+                "wrote": str(out_path),
+                "n_documents": len(docs),
+                "document_ids": [d["source_document_id"] for d in docs],
+                "n_paragraphs": n_paras,
+                "anomalies": all_anomalies,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

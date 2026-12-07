@@ -1,0 +1,52 @@
+{
+  "example_flag": "EXAMPLE_ONLY_transfer_social",
+  "disclaimer": "Auxiliary EXAMPLE for domain transfer. NOT an official evaluation case.",
+  "case_id": "EXAMPLE-SYN-SOC-001",
+  "title": "EXAMPLE: Comparability-gated synthesis of tutoring outcome studies",
+  "task": "education_tutoring_outcome_comparison",
+  "comparison_questions": [
+    {
+      "question_id": "SQ1_math_score_same_protocol",
+      "text": "Under matched grade-8 remote weekly tutoring labels, do S1 and S3 agree on math-score magnitude?"
+    },
+    {
+      "question_id": "SQ2_cross_metric_rank",
+      "text": "Can S1 math points (0-100) be ranked against S2 GPA (0-4) as who is better?"
+    }
+  ],
+  "documents": [
+    {
+      "source_document_id": "EXAMPLE_survey_S1",
+      "path": "EXAMPLE_survey_S1.md"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S2",
+      "path": "EXAMPLE_survey_S2.md"
+    },
+    {
+      "source_document_id": "EXAMPLE_survey_S3",
+      "path": "EXAMPLE_survey_S3.md"
+    }
+  ],
+  "comparability_dimensions": [
+    "task",
+    "metric",
+    "units",
+    "sample_population",
+    "protocol",
+    "budget",
+    "dataset_version"
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "comparison_matrix": "array",
+    "comparability_gates": "array",
+    "conditional_consensus": "array",
+    "run_status": "object",
+    "uncertainty": "array",
+    "sources": "array",
+    "change_log": "array",
+    "example_flag": "string"
+  },
+  "notes": "EXAMPLE ONLY. Auxiliary transfer set for non-dye domains."
+}

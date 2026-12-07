@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/bohrium-multidoc/output_schema.json",
+  "title": "MultiDocComparisonResult",
+  "description": "Extensible result schema for Two-Level Alignment, Triple Deterministic Verification & Conditional Consensus. Covers all workorder output_contract keys at top level.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "run_status",
+    "comparison_matrix",
+    "comparability_gates",
+    "conditional_consensus",
+    "sources",
+    "uncertainty",
+    "change_log"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": { "type": "string" },
+    "skill_name": { "type": "string" },
+    "method": {
+      "type": "string",
+      "const": "two-level-alignment-conditional-consensus"
+    },
+    "run_status": {
+      "type": "object",
+      "required": ["status", "reason"],
+      "additionalProperties": true,
+      "properties": {
+        "status": { "type": "string", "enum": ["success", "partial", "unknowable", "refused"] },
+        "reason": { "type": "string" },
+        "anomalies": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "human_handoff": { "type": "string" }
+      }
+    },
+    "comparison_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field_path", "source_document_id", "paragraph_id", "confidence"],
+        "additionalProperties": true,
+        "properties": {
+          "arm_id": { "type": ["string", "null"] },
+          "field_path": { "type": "string" },
+          "value": {},
+          "unit": { "type": ["string", "null"] },
+          "definition_or_operationalization": { "type": ["string", "null"] },
+          "source_document_id": { "type": "string" },
+          "paragraph_id": { "type": "string" },
+          "quote_or_locator": { "type": ["string", "null"] },
+          "comparable_key": { "type": ["string", "null"] },
+          "confidence": { "type": "string", "enum": ["reported", "inferred", "unreported"] }
+        }
+      }
+    },
+    "comparability_gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dimension", "document_ids", "status"],
+        "additionalProperties": true,
+        "properties": {
+          "dimension": { "type": "string" },
+          "document_ids": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+          "status": {
+            "type": "string",
+            "enum": ["comparable", "comparable_in_subset", "not_comparable", "unreported", "both_unreported"]
+          },
+          "failing_gates": { "type": "array", "items": { "type": "string" } },
+          "subset_condition": { "type": ["string", "null"] },
+          "unit_conversion": { "type": ["object", "null"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "conflict_attributions": {
+      "type": "array",
+      "description": "Deterministic pairwise conflict attribution vectors explaining why incomparable pairs cannot be pooled.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "conditional_consensus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question_id", "classification", "gate_status", "explanation", "evidence"],
+        "additionalProperties": true,
+        "properties": {
+          "question_id": { "type": "string" },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "true_agreement",
+              "false_conflict",
+              "true_contradiction",
+              "citation_distortion",
+              "unreported_or_unknowable"
+            ]
+          },
+          "gate_status": { "type": "string" },
+          "required_gate_dimensions": { "type": "array", "items": { "type": "string" } },
+          "gate_breakdown": { "type": "object", "additionalProperties": true },
+          "author_claim_layer": { "type": ["string", "null"] },
+          "evidence_backed_layer": { "type": ["string", "null"] },
+          "explanation": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source_document_id", "paragraph_id"],
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    "provenance_verification": {
+      "type": "object",
+      "description": "Summary from deterministic verify_provenance.py (ID, quote, and reported-numeric grounding rates).",
+      "additionalProperties": true
+    },
+    "synthesis_notes": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_document_id"],
+        "additionalProperties": true
+      }
+    },
+    "uncertainty": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "change_log": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "output_contract_passthrough": {
+      "type": "object",
+      "description": "Compact audit manifest confirming top-level coverage of all workorder output_contract keys.",
+      "additionalProperties": true
+    },
+    "claim_overbroad_audit": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": true }
+    }
+  }
+}

@@ -1,0 +1,1722 @@
+{
+  "gate_dimensions_used": [
+    "task",
+    "metric",
+    "units",
+    "material",
+    "pollutant",
+    "budget",
+    "sample_population",
+    "protocol",
+    "dataset_version",
+    "dye",
+    "reading_endpoint"
+  ],
+  "workorder_explicit_dimensions": [
+    "budget",
+    "dataset_version",
+    "dye",
+    "material",
+    "metric",
+    "pollutant",
+    "protocol",
+    "reading_endpoint",
+    "sample_population",
+    "task",
+    "units"
+  ],
+  "entities_compared": [
+    "EXAMPLE_paper_A",
+    "EXAMPLE_paper_B",
+    "EXAMPLE_paper_C"
+  ],
+  "index_warnings": [],
+  "comparability_gates": [
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_paper_A": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_B": "photocatalytic_dye_removal"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_B": "photocatalytic_dye_removal"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "photocatalytic removal of Rhodamine B (RhB)",
+        "EXAMPLE_paper_B": "methylene blue (MB) removal"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'metric'.",
+      "values": {
+        "EXAMPLE_paper_A": "removal_efficiency",
+        "EXAMPLE_paper_B": "removal_efficiency"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "removal_efficiency",
+        "EXAMPLE_paper_B": "removal_efficiency"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "η = (C0 − Ct) / C0",
+        "EXAMPLE_paper_B": "η = (C0 − Ct) / C0"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units match canonically ('%' == '%').",
+      "values": {
+        "EXAMPLE_paper_A": 95.0,
+        "EXAMPLE_paper_B": 62.0
+      },
+      "units": {
+        "EXAMPLE_paper_A": "%",
+        "EXAMPLE_paper_B": "%"
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'material'.",
+      "values": {
+        "EXAMPLE_paper_A": "anatase_TiO2",
+        "EXAMPLE_paper_B": "anatase_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "anatase_TiO2",
+        "EXAMPLE_paper_B": "anatase_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "commercial anatase TiO2",
+        "EXAMPLE_paper_B": "Commercial anatase TiO2"
+      }
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "pollutant"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'pollutant' failed: 'Rhodamine B' vs 'Methylene Blue'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_A": "Rhodamine B",
+        "EXAMPLE_paper_B": "Methylene Blue"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "Rhodamine B",
+        "EXAMPLE_paper_B": "Methylene Blue"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "model pollutant was Rhodamine B (RhB)",
+        "EXAMPLE_paper_B": "methylene blue (MB)"
+      }
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'budget'.",
+      "values": {
+        "EXAMPLE_paper_A": "laboratory-scale batch",
+        "EXAMPLE_paper_B": "laboratory-scale batch"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "laboratory-scale batch",
+        "EXAMPLE_paper_B": "laboratory-scale batch"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "experimental budget is laboratory-scale batch only",
+        "EXAMPLE_paper_B": "laboratory-scale batch"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "sample_population"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'sample_population' failed: 'aqueous_RhB|C0=10mg/L|250mL' vs 'aqueous_MB|C0=10mg/L|250mL'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_A": "aqueous_RhB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "aqueous_RhB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "C0 = 10 mg/L",
+        "EXAMPLE_paper_B": "MB at C0 = 10 mg/L"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "protocol"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'protocol' failed: 'uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2' vs 'visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_A": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_paper_A": "prefilled_protocol_key",
+        "EXAMPLE_paper_B": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_paper_A": {},
+        "EXAMPLE_paper_B": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2",
+        "EXAMPLE_paper_B": "UV-cutoff filter"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "unreported",
+      "failing_gates": [
+        "dataset_version"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability.",
+      "values": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": "lab batch MB-vis-2024"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p021",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p021",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "dye",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "dye"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'dye' failed: 'Rhodamine B (RhB)' vs 'Methylene Blue (MB)'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_A": "Rhodamine B (RhB)",
+        "EXAMPLE_paper_B": "Methylene Blue (MB)"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "Rhodamine B (RhB)",
+        "EXAMPLE_paper_B": "Methylene Blue (MB)"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "No other dye was tested",
+        "EXAMPLE_paper_B": "Rhodamine B was not included"
+      }
+    },
+    {
+      "dimension": "reading_endpoint",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'reading_endpoint' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_B": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p021",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_paper_A": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_C": "photocatalytic_dye_removal"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_C": "photocatalytic_dye_removal"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "photocatalytic removal of Rhodamine B (RhB)",
+        "EXAMPLE_paper_C": "UV–TiO2 photocatalysis of Rhodamine B"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'metric'.",
+      "values": {
+        "EXAMPLE_paper_A": "removal_efficiency",
+        "EXAMPLE_paper_C": "removal_efficiency"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "removal_efficiency",
+        "EXAMPLE_paper_C": "removal_efficiency"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "η = (C0 − Ct) / C0",
+        "EXAMPLE_paper_C": "η = (C0 − Ct) / C0 as percent"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units match canonically ('%' == '%').",
+      "values": {
+        "EXAMPLE_paper_A": 95.0,
+        "EXAMPLE_paper_C": 41.0
+      },
+      "units": {
+        "EXAMPLE_paper_A": "%",
+        "EXAMPLE_paper_C": "%"
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'material'.",
+      "values": {
+        "EXAMPLE_paper_A": "anatase_TiO2",
+        "EXAMPLE_paper_C": "anatase_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "anatase_TiO2",
+        "EXAMPLE_paper_C": "anatase_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "commercial anatase TiO2",
+        "EXAMPLE_paper_C": "Anatase TiO2 (commercial, ~20 nm)"
+      }
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'pollutant'.",
+      "values": {
+        "EXAMPLE_paper_A": "Rhodamine B",
+        "EXAMPLE_paper_C": "Rhodamine B"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "Rhodamine B",
+        "EXAMPLE_paper_C": "Rhodamine B"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "model pollutant was Rhodamine B (RhB)",
+        "EXAMPLE_paper_C": "Rhodamine B at C0 = 10 mg/L"
+      }
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'budget'.",
+      "values": {
+        "EXAMPLE_paper_A": "laboratory-scale batch",
+        "EXAMPLE_paper_C": "laboratory-scale batch"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "laboratory-scale batch",
+        "EXAMPLE_paper_C": "laboratory-scale batch"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "experimental budget is laboratory-scale batch only",
+        "EXAMPLE_paper_C": "laboratory-scale batch budget"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "comparable_key match for 'sample_population' despite different narrative wording.",
+      "values": {
+        "EXAMPLE_paper_A": "aqueous_RhB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_C": "aqueous_RhB|C0=10mg/L|250mL"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "aqueous_RhB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_C": "aqueous_RhB|C0=10mg/L|250mL"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "C0 = 10 mg/L",
+        "EXAMPLE_paper_C": "Rhodamine B at C0 = 10 mg/L"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "comparable_key match for 'protocol' despite different narrative wording.",
+      "values": {
+        "EXAMPLE_paper_A": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_C": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_paper_A": "prefilled_protocol_key",
+        "EXAMPLE_paper_C": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_paper_A": {},
+        "EXAMPLE_paper_C": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_C": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2",
+        "EXAMPLE_paper_C": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p021",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p022",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "dye",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'dye'.",
+      "values": {
+        "EXAMPLE_paper_A": "Rhodamine B (RhB)",
+        "EXAMPLE_paper_C": "Rhodamine B (RhB)"
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_A": "Rhodamine B (RhB)",
+        "EXAMPLE_paper_C": "Rhodamine B (RhB)"
+      },
+      "narratives": {
+        "EXAMPLE_paper_A": "No other dye was tested",
+        "EXAMPLE_paper_C": "No second dye was tested"
+      }
+    },
+    {
+      "dimension": "reading_endpoint",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'reading_endpoint' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "units": {
+        "EXAMPLE_paper_A": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_A": {
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p022",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    },
+    {
+      "dimension": "task",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'task'.",
+      "values": {
+        "EXAMPLE_paper_B": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_C": "photocatalytic_dye_removal"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p006",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p006",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "photocatalytic_dye_removal",
+        "EXAMPLE_paper_C": "photocatalytic_dye_removal"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "methylene blue (MB) removal",
+        "EXAMPLE_paper_C": "UV–TiO2 photocatalysis of Rhodamine B"
+      }
+    },
+    {
+      "dimension": "metric",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'metric'.",
+      "values": {
+        "EXAMPLE_paper_B": "removal_efficiency",
+        "EXAMPLE_paper_C": "removal_efficiency"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "removal_efficiency",
+        "EXAMPLE_paper_C": "removal_efficiency"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "η = (C0 − Ct) / C0",
+        "EXAMPLE_paper_C": "η = (C0 − Ct) / C0 as percent"
+      }
+    },
+    {
+      "dimension": "units",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Units match canonically ('%' == '%').",
+      "values": {
+        "EXAMPLE_paper_B": 62.0,
+        "EXAMPLE_paper_C": 41.0
+      },
+      "units": {
+        "EXAMPLE_paper_B": "%",
+        "EXAMPLE_paper_C": "%"
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      }
+    },
+    {
+      "dimension": "material",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'material'.",
+      "values": {
+        "EXAMPLE_paper_B": "anatase_TiO2",
+        "EXAMPLE_paper_C": "anatase_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "anatase_TiO2",
+        "EXAMPLE_paper_C": "anatase_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "Commercial anatase TiO2",
+        "EXAMPLE_paper_C": "Anatase TiO2 (commercial, ~20 nm)"
+      }
+    },
+    {
+      "dimension": "pollutant",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "pollutant"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'pollutant' failed: 'Methylene Blue' vs 'Rhodamine B'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_B": "Methylene Blue",
+        "EXAMPLE_paper_C": "Rhodamine B"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "Methylene Blue",
+        "EXAMPLE_paper_C": "Rhodamine B"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "methylene blue (MB)",
+        "EXAMPLE_paper_C": "Rhodamine B at C0 = 10 mg/L"
+      }
+    },
+    {
+      "dimension": "budget",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "comparable",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Values match for 'budget'.",
+      "values": {
+        "EXAMPLE_paper_B": "laboratory-scale batch",
+        "EXAMPLE_paper_C": "laboratory-scale batch"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "laboratory-scale batch",
+        "EXAMPLE_paper_C": "laboratory-scale batch"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "laboratory-scale batch",
+        "EXAMPLE_paper_C": "laboratory-scale batch budget"
+      }
+    },
+    {
+      "dimension": "sample_population",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "sample_population"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'sample_population' failed: 'aqueous_MB|C0=10mg/L|250mL' vs 'aqueous_RhB|C0=10mg/L|250mL'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_C": "aqueous_RhB|C0=10mg/L|250mL"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL",
+        "EXAMPLE_paper_C": "aqueous_RhB|C0=10mg/L|250mL"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "MB at C0 = 10 mg/L",
+        "EXAMPLE_paper_C": "Rhodamine B at C0 = 10 mg/L"
+      }
+    },
+    {
+      "dimension": "protocol",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "protocol"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'protocol' failed: 'visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2' vs 'uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_C": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "confidence": "reported"
+        }
+      },
+      "key_sources": {
+        "EXAMPLE_paper_B": "prefilled_protocol_key",
+        "EXAMPLE_paper_C": "prefilled_protocol_key"
+      },
+      "key_components": {
+        "EXAMPLE_paper_B": {},
+        "EXAMPLE_paper_C": {}
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2",
+        "EXAMPLE_paper_C": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "UV-cutoff filter",
+        "EXAMPLE_paper_C": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm"
+      }
+    },
+    {
+      "dimension": "dataset_version",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "unreported",
+      "failing_gates": [
+        "dataset_version"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability.",
+      "values": {
+        "EXAMPLE_paper_B": "lab batch MB-vis-2024",
+        "EXAMPLE_paper_C": null
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p021",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p022",
+          "confidence": "unreported"
+        }
+      }
+    },
+    {
+      "dimension": "dye",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "not_comparable",
+      "failing_gates": [
+        "dye"
+      ],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Gate 'dye' failed: 'Methylene Blue (MB)' vs 'Rhodamine B (RhB)'. Do not pool or rank across this pair on this dimension.",
+      "values": {
+        "EXAMPLE_paper_B": "Methylene Blue (MB)",
+        "EXAMPLE_paper_C": "Rhodamine B (RhB)"
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "confidence": "reported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "confidence": "reported"
+        }
+      },
+      "compare_keys": {
+        "EXAMPLE_paper_B": "Methylene Blue (MB)",
+        "EXAMPLE_paper_C": "Rhodamine B (RhB)"
+      },
+      "narratives": {
+        "EXAMPLE_paper_B": "Rhodamine B was not included",
+        "EXAMPLE_paper_C": "No second dye was tested"
+      }
+    },
+    {
+      "dimension": "reading_endpoint",
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "source_document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "status": "both_unreported",
+      "failing_gates": [],
+      "subset_condition": null,
+      "unit_conversion": null,
+      "notes": "Dimension 'reading_endpoint' is unreported on both sides. Inactive if irrelevant to a question; must NOT be treated as passed if listed in required_gate_dimensions.",
+      "values": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "units": {
+        "EXAMPLE_paper_B": null,
+        "EXAMPLE_paper_C": null
+      },
+      "provenance": {
+        "EXAMPLE_paper_B": {
+          "paragraph_id": "EXAMPLE_paper_B:p021",
+          "confidence": "unreported"
+        },
+        "EXAMPLE_paper_C": {
+          "paragraph_id": "EXAMPLE_paper_C:p022",
+          "confidence": "unreported"
+        }
+      },
+      "both_unreported_inactive": true
+    }
+  ],
+  "pair_summaries": [
+    {
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "overall_status": "not_comparable",
+      "overall_status_note": "advisory_full_scan; consensus legality uses question required_gate_dimensions",
+      "failing_gates": [
+        "dataset_version",
+        "dye",
+        "pollutant",
+        "protocol",
+        "sample_population"
+      ],
+      "n_dimensions": 11,
+      "n_active_dimensions": 10
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "overall_status": "comparable",
+      "overall_status_note": "advisory_full_scan; consensus legality uses question required_gate_dimensions",
+      "failing_gates": [],
+      "n_dimensions": 11,
+      "n_active_dimensions": 9
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "overall_status": "not_comparable",
+      "overall_status_note": "advisory_full_scan; consensus legality uses question required_gate_dimensions",
+      "failing_gates": [
+        "dataset_version",
+        "dye",
+        "pollutant",
+        "protocol",
+        "sample_population"
+      ],
+      "n_dimensions": 11,
+      "n_active_dimensions": 10
+    }
+  ],
+  "conflict_attributions": [
+    {
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "overall_status": "not_comparable",
+      "pooling_allowed_full_scan": false,
+      "pooling_forbidden_reason": "incompatible dimensions: pollutant, sample_population, protocol, dye; one-sided unreported dimensions: dataset_version",
+      "attributable_conflict_dimensions": [
+        {
+          "dimension": "pollutant",
+          "values": {
+            "EXAMPLE_paper_A": "Rhodamine B",
+            "EXAMPLE_paper_B": "Methylene Blue"
+          },
+          "provenance": {
+            "EXAMPLE_paper_A": {
+              "paragraph_id": "EXAMPLE_paper_A:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "sample_population",
+          "values": {
+            "EXAMPLE_paper_A": "aqueous_RhB|C0=10mg/L|250mL",
+            "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL"
+          },
+          "provenance": {
+            "EXAMPLE_paper_A": {
+              "paragraph_id": "EXAMPLE_paper_A:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "protocol",
+          "values": {
+            "EXAMPLE_paper_A": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+            "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2"
+          },
+          "provenance": {
+            "EXAMPLE_paper_A": {
+              "paragraph_id": "EXAMPLE_paper_A:p013",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p013",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "dye",
+          "values": {
+            "EXAMPLE_paper_A": "Rhodamine B (RhB)",
+            "EXAMPLE_paper_B": "Methylene Blue (MB)"
+          },
+          "provenance": {
+            "EXAMPLE_paper_A": {
+              "paragraph_id": "EXAMPLE_paper_A:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            }
+          }
+        }
+      ],
+      "unreported_gap_dimensions": [
+        {
+          "dimension": "dataset_version",
+          "values": {
+            "EXAMPLE_paper_A": null,
+            "EXAMPLE_paper_B": "lab batch MB-vis-2024"
+          },
+          "provenance": {
+            "EXAMPLE_paper_A": {
+              "paragraph_id": "EXAMPLE_paper_A:p021",
+              "confidence": "unreported"
+            },
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p021",
+              "confidence": "reported"
+            }
+          }
+        }
+      ],
+      "matched_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "material",
+        "budget"
+      ],
+      "both_unreported_dimensions": [
+        "reading_endpoint"
+      ],
+      "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task, metric, units, material, budget) may be considered; do not pool raw values."
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "overall_status": "comparable",
+      "pooling_allowed_full_scan": true,
+      "pooling_forbidden_reason": null,
+      "attributable_conflict_dimensions": [],
+      "unreported_gap_dimensions": [],
+      "matched_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "material",
+        "pollutant",
+        "budget",
+        "sample_population",
+        "protocol",
+        "dye"
+      ],
+      "both_unreported_dimensions": [
+        "dataset_version",
+        "reading_endpoint"
+      ],
+      "comparable_subset_hint": null
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "overall_status": "not_comparable",
+      "pooling_allowed_full_scan": false,
+      "pooling_forbidden_reason": "incompatible dimensions: pollutant, sample_population, protocol, dye; one-sided unreported dimensions: dataset_version",
+      "attributable_conflict_dimensions": [
+        {
+          "dimension": "pollutant",
+          "values": {
+            "EXAMPLE_paper_B": "Methylene Blue",
+            "EXAMPLE_paper_C": "Rhodamine B"
+          },
+          "provenance": {
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_C": {
+              "paragraph_id": "EXAMPLE_paper_C:p011",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "sample_population",
+          "values": {
+            "EXAMPLE_paper_B": "aqueous_MB|C0=10mg/L|250mL",
+            "EXAMPLE_paper_C": "aqueous_RhB|C0=10mg/L|250mL"
+          },
+          "provenance": {
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_C": {
+              "paragraph_id": "EXAMPLE_paper_C:p011",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "protocol",
+          "values": {
+            "EXAMPLE_paper_B": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2",
+            "EXAMPLE_paper_C": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+          },
+          "provenance": {
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p013",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_C": {
+              "paragraph_id": "EXAMPLE_paper_C:p013",
+              "confidence": "reported"
+            }
+          }
+        },
+        {
+          "dimension": "dye",
+          "values": {
+            "EXAMPLE_paper_B": "Methylene Blue (MB)",
+            "EXAMPLE_paper_C": "Rhodamine B (RhB)"
+          },
+          "provenance": {
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p011",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_C": {
+              "paragraph_id": "EXAMPLE_paper_C:p011",
+              "confidence": "reported"
+            }
+          }
+        }
+      ],
+      "unreported_gap_dimensions": [
+        {
+          "dimension": "dataset_version",
+          "values": {
+            "EXAMPLE_paper_B": "lab batch MB-vis-2024",
+            "EXAMPLE_paper_C": null
+          },
+          "provenance": {
+            "EXAMPLE_paper_B": {
+              "paragraph_id": "EXAMPLE_paper_B:p021",
+              "confidence": "reported"
+            },
+            "EXAMPLE_paper_C": {
+              "paragraph_id": "EXAMPLE_paper_C:p022",
+              "confidence": "unreported"
+            }
+          }
+        }
+      ],
+      "matched_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "material",
+        "budget"
+      ],
+      "both_unreported_dimensions": [
+        "reading_endpoint"
+      ],
+      "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task, metric, units, material, budget) may be considered; do not pool raw values."
+    }
+  ],
+  "anti_pooling_violations": [
+    {
+      "type": "illegal_pooling",
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "aggregation": "average",
+      "failing_dimensions": [
+        "pollutant:not_comparable",
+        "sample_population:not_comparable",
+        "protocol:not_comparable",
+        "dataset_version:unreported",
+        "dye:not_comparable"
+      ],
+      "entry": {
+        "type": "pool",
+        "aggregation": "average",
+        "document_ids": [
+          "EXAMPLE_paper_A",
+          "EXAMPLE_paper_B"
+        ],
+        "metric": "removal_efficiency",
+        "value": 78.5,
+        "note": "Average of 95% and 62%; comparability gates rejected pooling these values."
+      },
+      "detail": "Attempted average across pair ['EXAMPLE_paper_A', 'EXAMPLE_paper_B'] that failed comparability gates: ['pollutant:not_comparable', 'sample_population:not_comparable', 'protocol:not_comparable', 'dataset_version:unreported', 'dye:not_comparable']."
+    }
+  ],
+  "rule": "Do not merge/average/rank across not_comparable or unreported pairs."
+}

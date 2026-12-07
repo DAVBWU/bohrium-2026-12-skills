@@ -1,0 +1,122 @@
+# Comparability gates, Triple Verification & Conditional Consensus rules (v2.0)
+# Domain-agnostic: default dimensions apply whenever present in workorder or corpus.
+
+version: "2.0.0"
+
+default_gate_dimensions:
+  - task
+  - metric
+  - units
+  - material
+  - pollutant
+  - budget
+  - sample_population
+  - protocol
+  - dataset_version
+
+workorder_extension:
+  rule: >
+    Union any comparability_dimensions / gate_dimensions / condition_keys /
+    extra_gate_dimensions from comparison-workorder.json (or case.json) with
+    default_gate_dimensions.
+  rule_zh: "工作单若指定额外条件维度，必须并入门禁集合。"
+
+gate_outcomes:
+  comparable:
+    meaning: "Condition values/keys match directly, or units convert deterministically."
+  comparable_in_subset:
+    meaning: "Comparable only under an explicit declared subset condition."
+  not_comparable:
+    meaning: "Condition keys/values or units differ; name failing gate(s) in conflict_attributions; do NOT pool."
+  unreported:
+    meaning: "Condition missing on ONE side only; cannot assume comparability."
+  both_unreported:
+    meaning: >
+      Condition missing on BOTH sides. Inactive in advisory full-pair scans for
+      irrelevant dimensions, but MUST block true_agreement / true_contradiction
+      whenever explicitly listed in a question's required_gate_dimensions.
+
+unit_conversion:
+  rule: >
+    Canonicalize scientific typography (e.g., mg L⁻¹ -> mg/L, mW cm⁻² -> mW/cm2, ℃ -> °C).
+    If units belong to the same exact SI/scientific family (mass concentration, molarity,
+    mass ratio, percentage/fraction, time, volume, mass, length, irradiance, specific capacity,
+    molar energy, compute budget, or affine temperature °C/K/°F), convert deterministically,
+    mark comparable, preserve original values, and tag converted magnitudes confidence=inferred.
+    Unknown or cross-family pairs => not_comparable.
+
+anti_pooling:
+  forbidden:
+    - "Averaging, ranking, or pooled numeric summaries across not_comparable, unreported, or missing gates."
+    - "Embedding numeric pooled_value inside conditional_consensus when question-scoped gates fail."
+  enforcement: >
+    comparability_gate.py enforces question-scoped anti-pooling on proposed synthesis entries,
+    and validate_consensus.py blocks illegal pooled_value inside consensus items.
+
+conditional_consensus_classes:
+  true_agreement:
+    definition: "Required gates pass (comparable / comparable_in_subset) AND >=2 docs align in direction/result."
+    requires_gate: [comparable, comparable_in_subset]
+    requires_min_docs: 2
+  false_conflict:
+    definition: "Surface disagreement in numbers or wording, BUT key required gates fail / unreported."
+    requires_gate_hint: [not_comparable, unreported]
+    requires_min_docs: 2
+  true_contradiction:
+    definition: "Required gates pass AND >=2 docs report incompatible / opposite outcomes."
+    requires_gate: [comparable, comparable_in_subset]
+    requires_min_docs: 2
+    illegality: >
+      true_contradiction on not_comparable, unreported, or both_unreported required gates
+      is INVALID and rejected by validate_consensus.py.
+  citation_distortion:
+    definition: "Later paper overstates or skews an earlier paper's claim beyond its reported evidence."
+    requires_min_docs: 2
+    requires_dual_evidence_docs: true
+  unreported_or_unknowable:
+    definition: "Insufficient evidence to classify; explicitly name what is missing."
+
+triple_deterministic_verification:
+  pillar_1_provenance_grounding: "verify_provenance.py checks exact doc/paragraph IDs, cross-paper ownership, quotes, and reported numerics."
+  pillar_2_gate_and_attribution: "comparability_gate.py computes multi-arm gates, conflict_attributions, unit conversions, and anti-pooling."
+  pillar_3_consensus_legality: "validate_consensus.py enforces question-scoped gates, both_unreported blocking, dual-doc citation_distortion, and workorder question coverage."
+
+illegality_checks:
+  - id: contradiction_or_agreement_on_incomparable
+    check: "true_contradiction or true_agreement with required gate in {not_comparable, unreported, both_unreported, missing_gates}"
+    action: reject_and_log
+  - id: single_document_consensus_forbidden
+    check: "cross-document consensus class with < 2 distinct source_document_ids"
+    action: reject_and_log
+  - id: citation_distortion_missing_dual_locators
+    check: "citation_distortion citing < 2 distinct source_document_ids in evidence"
+    action: reject_and_log
+  - id: pooling_incomparable
+    check: "pooled/ranked numeric across failing gates"
+    action: reject_and_log
+  - id: provenance_or_numeric_ungrounded
+    check: "unknown paragraph_id, cross-paper mismatch, or confidence=reported numeric absent from cited paragraph"
+    action: reject_and_log
+
+question_scoped_gates:
+  rule: >
+    Each conditional_consensus entry MUST list required_gate_dimensions for that
+    comparison question. true_agreement / true_contradiction legality is decided
+    solely on those dimensions. Unrelated unreported dimensions outside
+    required_gate_dimensions do not block classification; dimensions explicitly
+    inside required_gate_dimensions must be comparable or comparable_in_subset.
+
+normalized_key_gates:
+  rule: >
+    protocol and sample_population gates compare normalized comparable_key / *_key
+    fields or synthesized structured subfields (never raw long prose equality).
+  dimensions_using_keys: [protocol, sample_population]
+  explicit_dimensions:
+    modality: [condition.modality, method.modality, modality]
+    dosage: [condition.dosage, method.dosage, dosage]
+    subject_endpoint: [metric.subject_endpoint, condition.subject_endpoint, subject_endpoint]
+
+claim_overbroad_audit_rule:
+  rule: >
+    The five consensus classes answer cross-document comparison only.
+    Single-paper over-broad claims go to claim_overbroad_audit.

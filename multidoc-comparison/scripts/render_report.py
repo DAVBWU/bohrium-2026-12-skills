@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Zero-token deterministic renderer: converts result.json into auditable comparison_report.md + comparison_matrix.csv."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from common import default_output_dir, ensure_dir, read_json
+
+_STATUS_BADGE = {
+    "comparable": "✅ comparable",
+    "comparable_in_subset": "🟡 comparable_in_subset",
+    "not_comparable": "❌ not_comparable",
+    "unreported": "⚠️ unreported",
+    "both_unreported": "⚪ both_unreported",
+}
+
+_CLASS_LABEL = {
+    "true_agreement": "🟢 TRUE AGREEMENT",
+    "false_conflict": "🟠 FALSE CONFLICT (Incomparable Conditions)",
+    "true_contradiction": "🔴 TRUE CONTRADICTION (Matched Conditions)",
+    "citation_distortion": "🟣 CITATION DISTORTION",
+    "unreported_or_unknowable": "⚪ UNREPORTED / UNKNOWABLE",
+}
+
+
+def _md_escape(val: Any, max_len: int = 120) -> str:
+    if val is None:
+        return "—"
+    if isinstance(val, (list, dict)):
+        s = json.dumps(val, ensure_ascii=False)
+    else:
+        s = str(val)
+    s = s.replace("\r", " ").replace("\n", " ").replace("|", "\\|").strip()
+    if len(s) > max_len:
+        s = s[: max_len - 1] + "…"
+    return s or "—"
+
+
+def render_markdown_report(result: Dict[str, Any]) -> str:
+    lines: List[str] = []
+    case_id = result.get("case_id") or "UNKNOWN_CASE_ID"
+    rs = result.get("run_status") or {}
+    status = rs.get("status", "partial")
+    reason = rs.get("reason", "")
+
+    lines.append(f"# Multi-Document Comparison & Conditional Consensus Report — `{case_id}`")
+    lines.append("")
+    lines.append(f"- **Method**: `{result.get('method', 'two-level-alignment-conditional-consensus')}`")
+    lines.append(f"- **Run Status**: `{status}` — {reason or 'n/a'}")
+    if result.get("example_flag"):
+        lines.append(f"- **Example Tag**: `{result['example_flag']}`")
+
+    pv = result.get("provenance_verification")
+    if isinstance(pv, dict) and isinstance(pv.get("summary"), dict):
+        s = pv["summary"]
+        lines.append(
+            f"- **Deterministic Provenance Verification**: "
+            f"ID verified `{s.get('id_verified_cells', 0)}/{s.get('total_matrix_cells', 0)}` cells "
+            f"(`{round(100 * float(s.get('id_grounding_rate', 0)), 1)}%`), "
+            f"Quote grounded `{s.get('quote_grounded_cells', 0)}/{s.get('quote_checked_cells', 0)}`, "
+            f"Reported numerics grounded `{s.get('numeric_verified_cells', 0)}/{s.get('numeric_checked_cells', 0)}`"
+        )
+    lines.append("")
+
+    if result.get("synthesis_notes"):
+        lines.append("## 1. Synthesis Summary (Derived Strictly From Tables & Gates)")
+        lines.append("")
+        lines.append(str(result["synthesis_notes"]))
+        lines.append("")
+
+    # Section 2: Side-by-side comparison matrix
+    matrix = result.get("comparison_matrix") or []
+    lines.append("## 2. Level-1 Common-Field Comparison Matrix")
+    lines.append("")
+    if matrix:
+        entities: List[str] = []
+        fields: List[str] = []
+        grid: Dict[tuple, Dict[str, Any]] = {}
+        for cell in matrix:
+            doc = cell.get("source_document_id") or "?"
+            arm = cell.get("arm_id") or cell.get("record_group")
+            ent = f"{doc}#{arm}" if arm and arm != "default" else doc
+            fp = cell.get("field_path") or "?"
+            if ent not in entities:
+                entities.append(ent)
+            if fp not in fields:
+                fields.append(fp)
+            grid[(fp, ent)] = cell
+
+        header = "| Field | " + " | ".join(f"`{e}`" for e in entities) + " |"
+        sep = "| :--- | " + " | ".join(":---" for _ in entities) + " |"
+        lines.append(header)
+        lines.append(sep)
+        for fp in fields:
+            row_cells = [f"`{fp}`"]
+            for ent in entities:
+                c = grid.get((fp, ent))
+                if not c:
+                    row_cells.append("—")
+                    continue
+                val = _md_escape(c.get("value"), 80)
+                raw_unit = str(c["unit"]).strip() if c.get("unit") else ""
+                unit = f" {raw_unit}" if (raw_unit and raw_unit != str(c.get("value") or "").strip()) else ""
+                conf = c.get("confidence", "")
+                pid = c.get("paragraph_id", "")
+                conf_tag = f" *(inferred)*" if conf == "inferred" else (" *(unreported)*" if conf == "unreported" else "")
+                row_cells.append(f"{val}{unit}{conf_tag} `[§{pid}]`")
+            lines.append("| " + " | ".join(row_cells) + " |")
+        lines.append("")
+    else:
+        lines.append("_No matrix cells recorded._")
+        lines.append("")
+
+    # Section 3: Level-2 Comparability Gates & Conflict Attribution
+    gates = result.get("comparability_gates") or []
+    lines.append("## 3. Level-2 Comparability Gates & Conflict Attribution")
+    lines.append("")
+    attributions = result.get("conflict_attributions") or []
+    if attributions:
+        lines.append("### Pairwise Conflict Attribution Summary")
+        lines.append("")
+        lines.append("| Document Pair | Full-Scan Status | Incompatible Dimensions | One-Sided Unreported | Pooling Forbidden Reason |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- |")
+        for a in attributions:
+            pair = " vs ".join(f"`{d}`" for d in (a.get("document_ids") or []))
+            st = _STATUS_BADGE.get(a.get("overall_status", ""), str(a.get("overall_status", "")))
+            diffs = ", ".join(f"`{d['dimension']}`" for d in (a.get("attributable_conflict_dimensions") or [])) or "—"
+            gaps = ", ".join(f"`{d['dimension']}`" for d in (a.get("unreported_gap_dimensions") or [])) or "—"
+            pfr = _md_escape(a.get("pooling_forbidden_reason") or "Comparable on active dims", 100)
+            lines.append(f"| {pair} | {st} | {diffs} | {gaps} | {pfr} |")
+        lines.append("")
+
+    if gates:
+        lines.append("### Dimension-Level Gate Details (Active Dimensions)")
+        lines.append("")
+        lines.append("| Pair | Dimension | Status | Compare Keys / Values | Unit Conversion / Notes |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- |")
+        for g in gates:
+            if g.get("status") == "both_unreported":
+                continue
+            pair = " vs ".join(g.get("document_ids") or [])
+            st = _STATUS_BADGE.get(g.get("status", ""), str(g.get("status", "")))
+            vals = g.get("compare_keys") or g.get("values") or {}
+            v_str = " vs ".join(f"{k}: `{_md_escape(v, 40)}`" for k, v in vals.items())
+            note = _md_escape(g.get("notes") or "", 110)
+            lines.append(f"| `{pair}` | `{g.get('dimension')}` | {st} | {v_str} | {note} |")
+        lines.append("")
+
+    # Section 4: Conditional Consensus & Evidence Cards
+    consensus = result.get("conditional_consensus") or []
+    lines.append("## 4. Conditional Consensus & Cross-Document Evidence Cards")
+    lines.append("")
+    if consensus:
+        for item in consensus:
+            qid = item.get("question_id") or "Q"
+            cls = item.get("classification") or "unreported_or_unknowable"
+            badge = _CLASS_LABEL.get(cls, cls)
+            lines.append(f"### `{qid}` — {badge}")
+            lines.append("")
+            lines.append(f"- **Documents**: {', '.join(f'`{d}`' for d in (item.get('document_ids') or []))}")
+            lines.append(f"- **Question-Scoped Gate Status**: `{item.get('gate_status', 'n/a')}` (required: `{', '.join(item.get('required_gate_dimensions') or [])}`)")
+            if item.get("author_claim_layer"):
+                lines.append(f"- **Author Claim Layer**: {item['author_claim_layer']}")
+            if item.get("evidence_backed_layer"):
+                lines.append(f"- **Evidence-Backed Layer**: {item['evidence_backed_layer']}")
+            if item.get("subset_condition"):
+                lines.append(f"- **Subset Condition**: {item['subset_condition']}")
+            lines.append(f"- **Explanation**: {item.get('explanation', '')}")
+            ev = item.get("evidence") or []
+            if ev:
+                lines.append("- **Traceable Evidence**:")
+                for e in ev:
+                    lines.append(
+                        f"  - `{e.get('source_document_id')}` `[§{e.get('paragraph_id')}]`: "
+                        f"\"{_md_escape(e.get('quote_or_locator'), 180)}\""
+                    )
+            lines.append("")
+    else:
+        lines.append("_No conditional consensus entries recorded._")
+        lines.append("")
+
+    # Section 5: Claim Overbroad Audit
+    audits = result.get("claim_overbroad_audit") or []
+    if audits:
+        lines.append("## 5. Author Claim Over-Broadness Audit (`claim_overbroad_audit`)")
+        lines.append("")
+        for a in audits:
+            lines.append(f"- **`{a.get('audit_id', 'audit')}`** (`{a.get('source_document_id')}` `[§{a.get('paragraph_id')}]`):")
+            if a.get("author_claim"):
+                lines.append(f"  - *Author claim*: {_md_escape(a['author_claim'], 200)}")
+            if a.get("evidence_backed_claim"):
+                lines.append(f"  - *Evidence-backed claim*: {_md_escape(a['evidence_backed_claim'], 200)}")
+            lines.append(f"  - *Reason*: {_md_escape(a.get('reason'), 200)}")
+        lines.append("")
+
+    # Section 6: Uncertainties, Anomalies & Handoff
+    unc = result.get("uncertainty") or []
+    anoms = rs.get("anomalies") or []
+    lines.append("## 6. Uncertainties, Anomalies & Human Handoff")
+    lines.append("")
+    if unc:
+        for u in unc:
+            lines.append(f"- **Uncertainty**: `{_md_escape(u, 220)}`")
+    else:
+        lines.append("- No unresolved uncertainties logged.")
+    if anoms:
+        for an in anoms:
+            lines.append(f"- **Anomaly**: `{_md_escape(an, 220)}`")
+    if rs.get("human_handoff"):
+        lines.append(f"- **Human Handoff**: {rs['human_handoff']}")
+    lines.append("")
+
+    return "\n".join(lines)
+
+
+def export_matrix_csv(result: Dict[str, Any], csv_path: Path) -> int:
+    ensure_dir(csv_path.parent)
+    matrix = result.get("comparison_matrix") or []
+    cols = [
+        "source_document_id",
+        "arm_id",
+        "field_path",
+        "value",
+        "unit",
+        "confidence",
+        "paragraph_id",
+        "quote_or_locator",
+        "definition_or_operationalization",
+        "comparable_key",
+    ]
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=cols)
+        writer.writeheader()
+        for cell in matrix:
+            row = {}
+            for c in cols:
+                v = cell.get(c)
+                if c == "arm_id" and not v:
+                    v = cell.get("record_group") or "default"
+                if isinstance(v, (list, dict)):
+                    v = json.dumps(v, ensure_ascii=False)
+                row[c] = "" if v is None else str(v)
+            writer.writerow(row)
+    return len(matrix)
+
+
+def render_outputs(result: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
+    ensure_dir(output_dir)
+    md_path = output_dir / "comparison_report.md"
+    csv_path = output_dir / "comparison_matrix.csv"
+    md_text = render_markdown_report(result)
+    md_path.write_text(md_text, encoding="utf-8")
+    n_rows = export_matrix_csv(result, csv_path)
+    return {"report_md": str(md_path), "matrix_csv": str(csv_path), "n_csv_rows": n_rows}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Render comparison_report.md and comparison_matrix.csv from result.json")
+    ap.add_argument("--result", type=Path, default=None, help="Defaults to output-dir/result.json")
+    ap.add_argument("--output-dir", type=Path, default=default_output_dir())
+    args = ap.parse_args()
+    res_path = args.result or (args.output_dir / "result.json")
+    result = read_json(res_path)
+    info = render_outputs(result, args.output_dir)
+    print(json.dumps(info, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

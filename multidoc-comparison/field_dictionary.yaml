@@ -1,0 +1,189 @@
+# Field dictionary for Two-Level Alignment (v2.0)
+# Unified definitions so cell-by-cell comparison is meaningful across scientific domains.
+# All examples below are EXAMPLE / synthetic — not official case answers.
+
+version: "2.0.0"
+language: en
+notes:
+  - Field names are English; bilingual notes allowed in descriptions.
+  - Every extracted cell MUST record: field_path, value, unit, definition_or_operationalization,
+    source_document_id, paragraph_id, quote_or_locator, confidence.
+  - Optional `arm_id` (or `record_group`, default "default") isolates multiple experimental arms,
+    datasets, substrates, or metrics within the same paper so cells never overwrite each other.
+  - confidence: reported | inferred | unreported. Never present inferred/calculated values as reported.
+
+core_field_groups:
+  object:
+    description: "Research object / target phenomenon under study."
+    description_zh: "研究对象 / 目标现象。"
+    subfields:
+      - name: object_name
+        type: string
+        rule: "Canonical short name of the studied task, phenomenon, or target system."
+      - name: object_scope
+        type: string
+        rule: "Boundary of the object (population, domain, scale)."
+
+  data:
+    description: "Data source, dataset version, sample size, population, and split protocol."
+    description_zh: "数据来源、数据集版本、样本量、采样总体、划分方式。"
+    subfields:
+      - name: data_source
+        type: string
+        rule: "Named corpus, survey, clinical cohort, sensor stream, or laboratory source."
+      - name: dataset_version
+        type: string
+        rule: "Exact version / release / year of the dataset if stated."
+      - name: sample_size
+        type: number_or_string
+        rule: "N or replicate count; keep original phrasing if ambiguous."
+      - name: sample_population
+        type: string
+        rule: "Who/what was sampled; inclusion criteria if given (narrative evidence)."
+      - name: sample_population_key
+        type: string
+        rule: "Short normalized key for gate comparison (never raw prose)."
+      - name: split_protocol
+        type: string
+        rule: "Train/val/test split, CV, randomization, or experimental replicate design."
+
+  method:
+    description: "Method setup, key settings, and baseline controls."
+    description_zh: "方法设置、关键超参、基线对照。"
+    subfields:
+      - name: method_name
+        type: string
+        rule: "Primary method, intervention, or model name as used by authors."
+      - name: method_settings
+        type: string
+        rule: "Key hyperparameters or experimental steps affecting outcomes."
+      - name: baseline_models
+        type: list_or_string
+        rule: "Baselines or experimental controls compared against."
+
+  condition:
+    description: >
+      Experimental or observational conditions. Domain-agnostic: include material,
+      pollutant, budget, protocol, modality, dosage, and ANY extra dimensions named
+      by comparison-workorder.json.
+    description_zh: "实验/观测条件；领域无关，支持 workorder 指定的任意额外维度。"
+    subfields:
+      - name: material
+        type: string
+        rule: "Material, catalyst, substrate, drug, or medium when applicable."
+      - name: pollutant
+        type: string
+        rule: "Named pollutant/contaminant when applicable."
+      - name: dye
+        type: string
+        rule: "Named dye when used as a condition dimension (example chemistry domain)."
+      - name: budget
+        type: string_or_number
+        rule: "Compute, financial, time, or sample budget when stated."
+      - name: protocol_key
+        type: string
+        rule: "Short stable key for protocol gate equality (e.g., rct|double_blind|12wk or uv_batch|365nm|60min)."
+      - name: protocol
+        type: string
+        rule: "Narrative evidence only. Gates compare protocol_key / comparable_key or synthesized structured fields."
+      - name: modality
+        type: string
+        aliases: [method.modality, modality]
+        rule: "Delivery / illumination / intervention modality code."
+      - name: dosage
+        type: string
+        aliases: [method.dosage, dosage]
+        rule: "Dose, loading, intensity, or frequency key."
+      - name: other_conditions
+        type: object
+        rule: "Extra key-value condition pairs specified by the workorder or domain."
+
+  metric:
+    description: "Evaluation metrics, numeric values, units, and operational definitions."
+    description_zh: "评价指标、数值、单位与口径定义。"
+    subfields:
+      - name: metric_name
+        type: string
+        rule: "Canonical metric identifier (e.g., accuracy, F1, removal_rate, effect_size)."
+      - name: metric_value
+        type: number_or_string
+        rule: "Reported numeric or qualitative measurement."
+      - name: unit
+        type: string
+        rule: "Exact reported unit string (e.g., %, mg/L, mg/g, s, °C); empty only if explicitly dimensionless."
+      - name: operationalization
+        type: string
+        rule: "How the metric was computed or measured."
+      - name: subject_endpoint
+        type: string
+        aliases: [condition.subject_endpoint, subject_endpoint]
+        rule: "Endpoint label when studies evaluate different domain endpoints."
+
+  conclusion:
+    description: "Main conclusions stated by the paper."
+    description_zh: "主要结论与方向。"
+    subfields:
+      - name: main_conclusion
+        type: string
+        rule: "Primary takeaway in restrained wording with clear polarity."
+      - name: conclusion_direction
+        type: enum
+        values: [positive, negative, mixed, null_or_none, unreported]
+        rule: "Coarse direction for conditional consensus."
+
+  limitation:
+    description: "Author-stated limitations."
+    description_zh: "作者声明的局限性。"
+    subfields:
+      - name: limitations
+        type: list_or_string
+        rule: "Stated limits only; do not fabricate unstated limitations as facts."
+
+innovation_claim_fields:
+  author_claim:
+    description: "Claim as written by authors (preserving boosters/hedges)."
+    description_zh: "作者原始主张（保留强度词）。"
+    rule: "Quote or tightly paraphrase the stated claim."
+  evidence_backed_claim:
+    description: "Narrower claim strictly supported by reported data and scope."
+    description_zh: "现有证据实际撑得住的主张。"
+    rule: "Scope down to actual tested materials, samples, metrics, and controls."
+  claim_scope:
+    description: "Boundary conditions under which the claim holds."
+    description_zh: "主张成立的条件边界。"
+  claim_overbroad:
+    description: "Whether author_claim exceeds evidence_backed_claim."
+    description_zh: "作者主张是否过宽及理由。"
+    type: enum
+    values: [yes, no, unknowable]
+    rule: "Record concise reason; assemble_result.py merges yes-marks into claim_overbroad_audit."
+
+cell_record_schema:
+  required:
+    - field_path
+    - value
+    - unit
+    - definition_or_operationalization
+    - source_document_id
+    - paragraph_id
+    - quote_or_locator
+    - confidence
+  optional:
+    - arm_id
+    - comparable_key
+    - reason
+  confidence_values: [reported, inferred, unreported]
+  notes:
+    - "verify_provenance.py checks that reported numeric values actually appear in the cited paragraph."
+    - "unreported: set value to null and confidence to unreported."
+
+claim_overbroad_audit:
+  description: >
+    Skill-owned audit channel separating single-paper over-broad claims from the
+    five cross-document conditional consensus classes.
+  fields:
+    - claim_overbroad
+    - author_claim
+    - evidence_backed_claim
+    - claim_scope
+    - reason

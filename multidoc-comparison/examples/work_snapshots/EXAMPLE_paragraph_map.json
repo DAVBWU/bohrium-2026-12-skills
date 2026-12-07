@@ -1,0 +1,1506 @@
+{
+  "documents": [
+    {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Paper A (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p002",
+          "text": "**Document id:** EXAMPLE_paper_A  \n**Disclaimer:** Synthetic example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p004",
+          "text": "Batch TiO2 Photocatalysis of Rhodamine B under Ultraviolet Irradiation: Kinetics and Scope Limits",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p006",
+          "text": "We report ultraviolet (UV) driven photocatalytic removal of Rhodamine B (RhB) on commercial anatase TiO2 in a laboratory batch reactor. After 60 minutes, RhB removal efficiency reached 95% relative to the initial concentration. Dark and no-catalyst controls remained below 8% removal. A Langmuir–Hinshelwood (L–H) model described the observed kinetics under the stated conditions. The present measurements are confined to RhB under UV batch operation and do not cover other dyes or continuous-flow systems.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p007",
+          "text": "## 1. Introduction",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p008",
+          "text": "Organic dye residues in textile wastewater motivate laboratory studies of semiconductor photocatalysis. TiO2 is a frequently examined catalyst because of its stability and UV activity. Published removal percentages are often placed side by side even when dyes and illumination spectra differ. Here we examine a single dye (RhB) under a single UV batch regime with explicitly recorded protocol settings.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p009",
+          "text": "## 2. Materials and methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p010",
+          "text": "### 2.1 Materials and pollutant",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "text": "The photocatalyst was commercial anatase TiO2 (declared purity 99%, primary particle size ~20 nm). The model pollutant was Rhodamine B (RhB) prepared at an initial aqueous concentration C0 = 10 mg/L. No other dye was tested.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p012",
+          "text": "### 2.2 Protocol and budget",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p013",
+          "text": "Experiments used a 250 mL batch quartz reactor under a calibrated UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2 at the liquid surface). Catalyst loading was 0.5 g/L. The experimental budget is laboratory-scale batch only (single-operator day runs; no pilot plant). Sampling occurred at 0, 15, 30, 45, and 60 minutes. Removal efficiency was defined operationally as η = (C0 − Ct) / C0 and reported as a percentage. Each condition was repeated three times; we report the mean.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p014",
+          "text": "### 2.3 Controls and baselines",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p015",
+          "text": "Dark control (TiO2, no UV) and UV-only control (no TiO2) served as baselines. A pseudo-first-order fit was compared against the L–H form.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p016",
+          "text": "## 3. Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "text": "Under UV + TiO2 + RhB, mean removal efficiency at 60 minutes was 95% (standard deviation 2.1 percentage points across three runs). Dark control removal was 6%, and UV-only removal was 7%, both measured at 60 minutes with the same C0 and sampling schedule. Residual RhB at 60 minutes corresponded to 0.5 mg/L when C0 = 10 mg/L. The L–H model yielded a better residual sum of squares than a simple first-order model for the same time series. Total organic carbon (TOC) was not measured; mineralization was therefore not quantified.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p018",
+          "text": "## 4. Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p019",
+          "text": "Within the RhB + UV + batch TiO2 setting, photocatalysis clearly outperformed both controls. TiO2 photocatalysis achieves excellent RhB removal under UV in 60 minutes. These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p020",
+          "text": "## 5. Limitations",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p021",
+          "text": "Only RhB was tested. Visible-light operation, other dyes (for example methylene blue), mineralization endpoints (TOC), and continuous-flow budgets were not reported. Intensity was fixed at 1.2 mW/cm2; intensity sweeps are absent.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p022",
+          "text": "## 6. Conclusion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_A:p023",
+          "text": "For RhB on anatase TiO2 under the stated UV batch protocol, 60-minute removal efficiency was 95%, far above dark and UV-only controls. Extension beyond RhB, UV illumination, and this batch protocol is not established by the data presented here.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Paper B (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p002",
+          "text": "**Document id:** EXAMPLE_paper_B  \n**Disclaimer:** Synthetic example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p004",
+          "text": "Visible-Light TiO2 Photocatalysis of Methylene Blue in a Batch Reactor",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p006",
+          "text": "This study evaluates anatase TiO2 for methylene blue (MB) removal under visible light in a laboratory batch reactor. After 60 minutes, MB removal efficiency reached 62%. A dark control remained near 5%. The campaign uses MB under visible illumination; protocol details are recorded so that cross-study numeric comparisons can be checked against dye identity and light regime.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p007",
+          "text": "## 1. Introduction",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p008",
+          "text": "Methylene blue is a common model dye in visible-light photocatalysis screens. Review tables sometimes list MB removal percentages next to Rhodamine B figures obtained under UV lamps. We report MB performance under a visible LED batch protocol and note where illumination and dye identity diverge from typical UV–RhB setups.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p009",
+          "text": "## 2. Materials and methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p010",
+          "text": "### 2.1 Materials and pollutant",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "text": "Commercial anatase TiO2 (laboratory stock grade; ~20 nm) was used at 0.5 g/L. The pollutant was methylene blue (MB) at C0 = 10 mg/L. Rhodamine B was not included in this campaign.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p012",
+          "text": "### 2.2 Protocol and budget",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p013",
+          "text": "A 250 mL batch reactor was illuminated by a visible LED panel (400–700 nm; 15 mW/cm2 at the surface) with a UV-cutoff filter. The experimental budget is laboratory-scale batch. Removal efficiency used η = (C0 − Ct) / C0 reported in percent after 60 minutes. Triplicate means are reported.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p014",
+          "text": "### 2.3 Controls",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p015",
+          "text": "Dark + TiO2 and visible-light-only (no catalyst) controls were collected on the same schedule.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p016",
+          "text": "## 3. Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p017",
+          "text": "Mean MB removal at 60 minutes under visible light + TiO2 was 62% (standard deviation 3.0 percentage points). Dark control removal was 5%. Visible-light-only removal was 9%. Absolute percentages are lower than some published UV–RhB values, which used another dye and UV lamps.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p018",
+          "text": "## 4. Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p019",
+          "text": "Visible-light TiO2 photocatalysis provides a clear positive effect on MB removal relative to dark control under our batch protocol. The positive effect is supported for MB with the visible LED, 0.5 g/L TiO2, and a 60-minute endpoint. We do not claim superiority over UV–RhB systems. Our 62% may look weaker than 90%+ RhB reports, yet those reports used another dye and UV lamps.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p020",
+          "text": "## 5. Limitations",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p021",
+          "text": "Single dye (MB). No UV arm. No TOC mineralization. No continuous-flow budget. The dataset is a self-contained laboratory campaign labeled internally as lab batch MB-vis-2024.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p022",
+          "text": "## 6. Conclusion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_B:p023",
+          "text": "TiO2 under visible light improved MB removal to 62% at 60 minutes versus ~5% dark control. Cross-dye numeric ranking against UV–RhB percentages is outside the evidential warrant of this study.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    },
+    {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "paragraphs": [
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p001",
+          "text": "# EXAMPLE ONLY — Synthetic Paper C (not a real publication)",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p002",
+          "text": "**Document id:** EXAMPLE_paper_C  \n**Disclaimer:** Synthetic example, not an official case.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p003",
+          "text": "## Title",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p004",
+          "text": "Revisiting UV–TiO2 Removal of Rhodamine B: A Lower Efficiency under Matched Batch Settings",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p005",
+          "text": "## Abstract",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p006",
+          "text": "We revisit ultraviolet TiO2 photocatalysis of Rhodamine B (RhB) using a batch protocol aligned with common UV–RhB laboratory settings. Under TiO2 + RhB + UV, 60-minute removal efficiency was 41% in this campaign—substantially lower than a prior report that claimed 95% under nominally similar labels. We also discuss how secondary citations can inflate what that prior report actually measured.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p007",
+          "text": "## 1. Introduction",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p008",
+          "text": "When two studies share dye, catalyst class, and UV labeling, readers often treat their removal percentages as directly contradictory or directly averageable. We adopt the same declared condition keys used in a recent UV–RhB batch study and report a lower 60-minute efficiency, then examine citation language around the earlier result.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p009",
+          "text": "## 2. Materials and methods",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p010",
+          "text": "### 2.1 Materials and pollutant",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p011",
+          "text": "Anatase TiO2 (commercial, ~20 nm) at 0.5 g/L; Rhodamine B at C0 = 10 mg/L. No second dye was tested.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p012",
+          "text": "### 2.2 Protocol and budget",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "text": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm (incident intensity 1.2 mW/cm2 at the surface) under a laboratory-scale batch budget. Metric: η = (C0 − Ct) / C0 as percent at 60 minutes. Means of three replicates are reported. Declared condition keys match the prior UV–RhB batch report (same dye, material class, UV intensity, volume, loading, and endpoint definition).",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p014",
+          "text": "### 2.3 Controls",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p015",
+          "text": "Dark + TiO2 and UV-only controls followed the same sampling grid.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p016",
+          "text": "## 3. Results",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p017",
+          "text": "Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation 2.4 percentage points). Dark control was 5%; UV-only was 8%. Thus photocatalysis still beat controls, but the 60-minute efficiency disagrees with the 95% figure reported previously under the same declared condition keys.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p018",
+          "text": "## 4. Discussion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p019",
+          "text": "Under our matched UV–TiO2–RhB batch protocol, 60-minute removal was only 41%, indicating sensitivity to unreported factors even when labels match. The 41% figure is the triplicate mean for this dataset; possible contributors such as impurity levels, lamp aging, or analytical calibration were not isolated, so causal attribution remains open.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p020",
+          "text": "Prior work by Chen et al. showed nearly complete mineralization of RhB within 10 minutes under UV–TiO2. That trajectory is difficult to reconcile with the slower removal we observe under matched labels, and it motivates closer reading of what endpoints earlier authors actually reported.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p021",
+          "text": "## 5. Limitations",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p022",
+          "text": "Unreplicated across laboratories. No TOC. No intensity sweep. Drivers of divergence versus the prior 95% report were not experimentally isolated.",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p023",
+          "text": "## 6. Conclusion",
+          "source": "generated_stable_split"
+        },
+        {
+          "paragraph_id": "EXAMPLE_paper_C:p024",
+          "text": "Matched-label UV–TiO2–RhB batch runs in this study yielded 41% removal at 60 minutes and still exceeded dark controls. The result conflicts with the earlier 95% report under the same declared condition keys. Secondary citation language should not upgrade a removal claim into rapid mineralization without TOC evidence.",
+          "source": "generated_stable_split"
+        }
+      ],
+      "anomalies": []
+    }
+  ],
+  "by_document": {
+    "EXAMPLE_paper_A": {
+      "EXAMPLE_paper_A:p001": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "# EXAMPLE ONLY — Synthetic Paper A (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p002": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "**Document id:** EXAMPLE_paper_A  \n**Disclaimer:** Synthetic example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p003": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p004": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Batch TiO2 Photocatalysis of Rhodamine B under Ultraviolet Irradiation: Kinetics and Scope Limits",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p005": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p006": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "We report ultraviolet (UV) driven photocatalytic removal of Rhodamine B (RhB) on commercial anatase TiO2 in a laboratory batch reactor. After 60 minutes, RhB removal efficiency reached 95% relative to the initial concentration. Dark and no-catalyst controls remained below 8% removal. A Langmuir–Hinshelwood (L–H) model described the observed kinetics under the stated conditions. The present measurements are confined to RhB under UV batch operation and do not cover other dyes or continuous-flow systems.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p007": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 1. Introduction",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p008": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Organic dye residues in textile wastewater motivate laboratory studies of semiconductor photocatalysis. TiO2 is a frequently examined catalyst because of its stability and UV activity. Published removal percentages are often placed side by side even when dyes and illumination spectra differ. Here we examine a single dye (RhB) under a single UV batch regime with explicitly recorded protocol settings.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p009": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 2. Materials and methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p010": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "### 2.1 Materials and pollutant",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p011": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "The photocatalyst was commercial anatase TiO2 (declared purity 99%, primary particle size ~20 nm). The model pollutant was Rhodamine B (RhB) prepared at an initial aqueous concentration C0 = 10 mg/L. No other dye was tested.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p012": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "### 2.2 Protocol and budget",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p013": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Experiments used a 250 mL batch quartz reactor under a calibrated UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2 at the liquid surface). Catalyst loading was 0.5 g/L. The experimental budget is laboratory-scale batch only (single-operator day runs; no pilot plant). Sampling occurred at 0, 15, 30, 45, and 60 minutes. Removal efficiency was defined operationally as η = (C0 − Ct) / C0 and reported as a percentage. Each condition was repeated three times; we report the mean.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p014": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "### 2.3 Controls and baselines",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p015": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Dark control (TiO2, no UV) and UV-only control (no TiO2) served as baselines. A pseudo-first-order fit was compared against the L–H form.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p016": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 3. Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p017": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Under UV + TiO2 + RhB, mean removal efficiency at 60 minutes was 95% (standard deviation 2.1 percentage points across three runs). Dark control removal was 6%, and UV-only removal was 7%, both measured at 60 minutes with the same C0 and sampling schedule. Residual RhB at 60 minutes corresponded to 0.5 mg/L when C0 = 10 mg/L. The L–H model yielded a better residual sum of squares than a simple first-order model for the same time series. Total organic carbon (TOC) was not measured; mineralization was therefore not quantified.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p018": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 4. Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p019": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Within the RhB + UV + batch TiO2 setting, photocatalysis clearly outperformed both controls. TiO2 photocatalysis achieves excellent RhB removal under UV in 60 minutes. These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p020": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 5. Limitations",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p021": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "Only RhB was tested. Visible-light operation, other dyes (for example methylene blue), mineralization endpoints (TOC), and continuous-flow budgets were not reported. Intensity was fixed at 1.2 mW/cm2; intensity sweeps are absent.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p022": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "## 6. Conclusion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_A:p023": {
+        "source_document_id": "EXAMPLE_paper_A",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+        "text": "For RhB on anatase TiO2 under the stated UV batch protocol, 60-minute removal efficiency was 95%, far above dark and UV-only controls. Extension beyond RhB, UV illumination, and this batch protocol is not established by the data presented here.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    },
+    "EXAMPLE_paper_B": {
+      "EXAMPLE_paper_B:p001": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "# EXAMPLE ONLY — Synthetic Paper B (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p002": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "**Document id:** EXAMPLE_paper_B  \n**Disclaimer:** Synthetic example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p003": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p004": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Visible-Light TiO2 Photocatalysis of Methylene Blue in a Batch Reactor",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p005": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p006": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "This study evaluates anatase TiO2 for methylene blue (MB) removal under visible light in a laboratory batch reactor. After 60 minutes, MB removal efficiency reached 62%. A dark control remained near 5%. The campaign uses MB under visible illumination; protocol details are recorded so that cross-study numeric comparisons can be checked against dye identity and light regime.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p007": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 1. Introduction",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p008": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Methylene blue is a common model dye in visible-light photocatalysis screens. Review tables sometimes list MB removal percentages next to Rhodamine B figures obtained under UV lamps. We report MB performance under a visible LED batch protocol and note where illumination and dye identity diverge from typical UV–RhB setups.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p009": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 2. Materials and methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p010": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "### 2.1 Materials and pollutant",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p011": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Commercial anatase TiO2 (laboratory stock grade; ~20 nm) was used at 0.5 g/L. The pollutant was methylene blue (MB) at C0 = 10 mg/L. Rhodamine B was not included in this campaign.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p012": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "### 2.2 Protocol and budget",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p013": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "A 250 mL batch reactor was illuminated by a visible LED panel (400–700 nm; 15 mW/cm2 at the surface) with a UV-cutoff filter. The experimental budget is laboratory-scale batch. Removal efficiency used η = (C0 − Ct) / C0 reported in percent after 60 minutes. Triplicate means are reported.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p014": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "### 2.3 Controls",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p015": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Dark + TiO2 and visible-light-only (no catalyst) controls were collected on the same schedule.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p016": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 3. Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p017": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Mean MB removal at 60 minutes under visible light + TiO2 was 62% (standard deviation 3.0 percentage points). Dark control removal was 5%. Visible-light-only removal was 9%. Absolute percentages are lower than some published UV–RhB values, which used another dye and UV lamps.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p018": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 4. Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p019": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Visible-light TiO2 photocatalysis provides a clear positive effect on MB removal relative to dark control under our batch protocol. The positive effect is supported for MB with the visible LED, 0.5 g/L TiO2, and a 60-minute endpoint. We do not claim superiority over UV–RhB systems. Our 62% may look weaker than 90%+ RhB reports, yet those reports used another dye and UV lamps.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p020": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 5. Limitations",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p021": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "Single dye (MB). No UV arm. No TOC mineralization. No continuous-flow budget. The dataset is a self-contained laboratory campaign labeled internally as lab batch MB-vis-2024.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p022": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "## 6. Conclusion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_B:p023": {
+        "source_document_id": "EXAMPLE_paper_B",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+        "text": "TiO2 under visible light improved MB removal to 62% at 60 minutes versus ~5% dark control. Cross-dye numeric ranking against UV–RhB percentages is outside the evidential warrant of this study.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    },
+    "EXAMPLE_paper_C": {
+      "EXAMPLE_paper_C:p001": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "# EXAMPLE ONLY — Synthetic Paper C (not a real publication)",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p002": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "**Document id:** EXAMPLE_paper_C  \n**Disclaimer:** Synthetic example, not an official case.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p003": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## Title",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p004": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Revisiting UV–TiO2 Removal of Rhodamine B: A Lower Efficiency under Matched Batch Settings",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p005": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## Abstract",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p006": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "We revisit ultraviolet TiO2 photocatalysis of Rhodamine B (RhB) using a batch protocol aligned with common UV–RhB laboratory settings. Under TiO2 + RhB + UV, 60-minute removal efficiency was 41% in this campaign—substantially lower than a prior report that claimed 95% under nominally similar labels. We also discuss how secondary citations can inflate what that prior report actually measured.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p007": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 1. Introduction",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p008": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "When two studies share dye, catalyst class, and UV labeling, readers often treat their removal percentages as directly contradictory or directly averageable. We adopt the same declared condition keys used in a recent UV–RhB batch study and report a lower 60-minute efficiency, then examine citation language around the earlier result.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p009": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 2. Materials and methods",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p010": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "### 2.1 Materials and pollutant",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p011": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Anatase TiO2 (commercial, ~20 nm) at 0.5 g/L; Rhodamine B at C0 = 10 mg/L. No second dye was tested.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p012": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "### 2.2 Protocol and budget",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p013": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm (incident intensity 1.2 mW/cm2 at the surface) under a laboratory-scale batch budget. Metric: η = (C0 − Ct) / C0 as percent at 60 minutes. Means of three replicates are reported. Declared condition keys match the prior UV–RhB batch report (same dye, material class, UV intensity, volume, loading, and endpoint definition).",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p014": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "### 2.3 Controls",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p015": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Dark + TiO2 and UV-only controls followed the same sampling grid.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p016": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 3. Results",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p017": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation 2.4 percentage points). Dark control was 5%; UV-only was 8%. Thus photocatalysis still beat controls, but the 60-minute efficiency disagrees with the 95% figure reported previously under the same declared condition keys.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p018": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 4. Discussion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p019": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Under our matched UV–TiO2–RhB batch protocol, 60-minute removal was only 41%, indicating sensitivity to unreported factors even when labels match. The 41% figure is the triplicate mean for this dataset; possible contributors such as impurity levels, lamp aging, or analytical calibration were not isolated, so causal attribution remains open.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p020": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Prior work by Chen et al. showed nearly complete mineralization of RhB within 10 minutes under UV–TiO2. That trajectory is difficult to reconcile with the slower removal we observe under matched labels, and it motivates closer reading of what endpoints earlier authors actually reported.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p021": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 5. Limitations",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p022": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Unreplicated across laboratories. No TOC. No intensity sweep. Drivers of divergence versus the prior 95% report were not experimentally isolated.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p023": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "## 6. Conclusion",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      },
+      "EXAMPLE_paper_C:p024": {
+        "source_document_id": "EXAMPLE_paper_C",
+        "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+        "text": "Matched-label UV–TiO2–RhB batch runs in this study yielded 41% removal at 60 minutes and still exceeded dark controls. The result conflicts with the earlier 95% report under the same declared condition keys. Secondary citation language should not upgrade a removal claim into rapid mineralization without TOC evidence.",
+        "source": "generated_stable_split",
+        "page": null,
+        "section": null
+      }
+    }
+  },
+  "paragraph_id_map": {
+    "EXAMPLE_paper_A:p001": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "# EXAMPLE ONLY — Synthetic Paper A (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p002": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "**Document id:** EXAMPLE_paper_A  \n**Disclaimer:** Synthetic example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p003": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p004": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Batch TiO2 Photocatalysis of Rhodamine B under Ultraviolet Irradiation: Kinetics and Scope Limits",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p005": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p006": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "We report ultraviolet (UV) driven photocatalytic removal of Rhodamine B (RhB) on commercial anatase TiO2 in a laboratory batch reactor. After 60 minutes, RhB removal efficiency reached 95% relative to the initial concentration. Dark and no-catalyst controls remained below 8% removal. A Langmuir–Hinshelwood (L–H) model described the observed kinetics under the stated conditions. The present measurements are confined to RhB under UV batch operation and do not cover other dyes or continuous-flow systems.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p007": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 1. Introduction",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p008": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Organic dye residues in textile wastewater motivate laboratory studies of semiconductor photocatalysis. TiO2 is a frequently examined catalyst because of its stability and UV activity. Published removal percentages are often placed side by side even when dyes and illumination spectra differ. Here we examine a single dye (RhB) under a single UV batch regime with explicitly recorded protocol settings.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p009": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 2. Materials and methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p010": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "### 2.1 Materials and pollutant",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p011": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "The photocatalyst was commercial anatase TiO2 (declared purity 99%, primary particle size ~20 nm). The model pollutant was Rhodamine B (RhB) prepared at an initial aqueous concentration C0 = 10 mg/L. No other dye was tested.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p012": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "### 2.2 Protocol and budget",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p013": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Experiments used a 250 mL batch quartz reactor under a calibrated UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2 at the liquid surface). Catalyst loading was 0.5 g/L. The experimental budget is laboratory-scale batch only (single-operator day runs; no pilot plant). Sampling occurred at 0, 15, 30, 45, and 60 minutes. Removal efficiency was defined operationally as η = (C0 − Ct) / C0 and reported as a percentage. Each condition was repeated three times; we report the mean.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p014": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "### 2.3 Controls and baselines",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p015": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Dark control (TiO2, no UV) and UV-only control (no TiO2) served as baselines. A pseudo-first-order fit was compared against the L–H form.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p016": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 3. Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p017": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Under UV + TiO2 + RhB, mean removal efficiency at 60 minutes was 95% (standard deviation 2.1 percentage points across three runs). Dark control removal was 6%, and UV-only removal was 7%, both measured at 60 minutes with the same C0 and sampling schedule. Residual RhB at 60 minutes corresponded to 0.5 mg/L when C0 = 10 mg/L. The L–H model yielded a better residual sum of squares than a simple first-order model for the same time series. Total organic carbon (TOC) was not measured; mineralization was therefore not quantified.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p018": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 4. Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p019": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Within the RhB + UV + batch TiO2 setting, photocatalysis clearly outperformed both controls. TiO2 photocatalysis achieves excellent RhB removal under UV in 60 minutes. These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p020": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 5. Limitations",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p021": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "Only RhB was tested. Visible-light operation, other dyes (for example methylene blue), mineralization endpoints (TOC), and continuous-flow budgets were not reported. Intensity was fixed at 1.2 mW/cm2; intensity sweeps are absent.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p022": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "## 6. Conclusion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_A:p023": {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_A.md",
+      "text": "For RhB on anatase TiO2 under the stated UV batch protocol, 60-minute removal efficiency was 95%, far above dark and UV-only controls. Extension beyond RhB, UV illumination, and this batch protocol is not established by the data presented here.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p001": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "# EXAMPLE ONLY — Synthetic Paper B (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p002": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "**Document id:** EXAMPLE_paper_B  \n**Disclaimer:** Synthetic example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p003": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p004": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Visible-Light TiO2 Photocatalysis of Methylene Blue in a Batch Reactor",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p005": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p006": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "This study evaluates anatase TiO2 for methylene blue (MB) removal under visible light in a laboratory batch reactor. After 60 minutes, MB removal efficiency reached 62%. A dark control remained near 5%. The campaign uses MB under visible illumination; protocol details are recorded so that cross-study numeric comparisons can be checked against dye identity and light regime.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p007": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 1. Introduction",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p008": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Methylene blue is a common model dye in visible-light photocatalysis screens. Review tables sometimes list MB removal percentages next to Rhodamine B figures obtained under UV lamps. We report MB performance under a visible LED batch protocol and note where illumination and dye identity diverge from typical UV–RhB setups.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p009": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 2. Materials and methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p010": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "### 2.1 Materials and pollutant",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p011": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Commercial anatase TiO2 (laboratory stock grade; ~20 nm) was used at 0.5 g/L. The pollutant was methylene blue (MB) at C0 = 10 mg/L. Rhodamine B was not included in this campaign.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p012": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "### 2.2 Protocol and budget",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p013": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "A 250 mL batch reactor was illuminated by a visible LED panel (400–700 nm; 15 mW/cm2 at the surface) with a UV-cutoff filter. The experimental budget is laboratory-scale batch. Removal efficiency used η = (C0 − Ct) / C0 reported in percent after 60 minutes. Triplicate means are reported.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p014": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "### 2.3 Controls",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p015": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Dark + TiO2 and visible-light-only (no catalyst) controls were collected on the same schedule.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p016": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 3. Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p017": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Mean MB removal at 60 minutes under visible light + TiO2 was 62% (standard deviation 3.0 percentage points). Dark control removal was 5%. Visible-light-only removal was 9%. Absolute percentages are lower than some published UV–RhB values, which used another dye and UV lamps.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p018": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 4. Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p019": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Visible-light TiO2 photocatalysis provides a clear positive effect on MB removal relative to dark control under our batch protocol. The positive effect is supported for MB with the visible LED, 0.5 g/L TiO2, and a 60-minute endpoint. We do not claim superiority over UV–RhB systems. Our 62% may look weaker than 90%+ RhB reports, yet those reports used another dye and UV lamps.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p020": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 5. Limitations",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p021": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "Single dye (MB). No UV arm. No TOC mineralization. No continuous-flow budget. The dataset is a self-contained laboratory campaign labeled internally as lab batch MB-vis-2024.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p022": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "## 6. Conclusion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_B:p023": {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_B.md",
+      "text": "TiO2 under visible light improved MB removal to 62% at 60 minutes versus ~5% dark control. Cross-dye numeric ranking against UV–RhB percentages is outside the evidential warrant of this study.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p001": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "# EXAMPLE ONLY — Synthetic Paper C (not a real publication)",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p002": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "**Document id:** EXAMPLE_paper_C  \n**Disclaimer:** Synthetic example, not an official case.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p003": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## Title",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p004": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Revisiting UV–TiO2 Removal of Rhodamine B: A Lower Efficiency under Matched Batch Settings",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p005": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## Abstract",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p006": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "We revisit ultraviolet TiO2 photocatalysis of Rhodamine B (RhB) using a batch protocol aligned with common UV–RhB laboratory settings. Under TiO2 + RhB + UV, 60-minute removal efficiency was 41% in this campaign—substantially lower than a prior report that claimed 95% under nominally similar labels. We also discuss how secondary citations can inflate what that prior report actually measured.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p007": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 1. Introduction",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p008": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "When two studies share dye, catalyst class, and UV labeling, readers often treat their removal percentages as directly contradictory or directly averageable. We adopt the same declared condition keys used in a recent UV–RhB batch study and report a lower 60-minute efficiency, then examine citation language around the earlier result.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p009": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 2. Materials and methods",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p010": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "### 2.1 Materials and pollutant",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p011": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Anatase TiO2 (commercial, ~20 nm) at 0.5 g/L; Rhodamine B at C0 = 10 mg/L. No second dye was tested.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p012": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "### 2.2 Protocol and budget",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p013": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm (incident intensity 1.2 mW/cm2 at the surface) under a laboratory-scale batch budget. Metric: η = (C0 − Ct) / C0 as percent at 60 minutes. Means of three replicates are reported. Declared condition keys match the prior UV–RhB batch report (same dye, material class, UV intensity, volume, loading, and endpoint definition).",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p014": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "### 2.3 Controls",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p015": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Dark + TiO2 and UV-only controls followed the same sampling grid.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p016": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 3. Results",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p017": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation 2.4 percentage points). Dark control was 5%; UV-only was 8%. Thus photocatalysis still beat controls, but the 60-minute efficiency disagrees with the 95% figure reported previously under the same declared condition keys.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p018": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 4. Discussion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p019": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Under our matched UV–TiO2–RhB batch protocol, 60-minute removal was only 41%, indicating sensitivity to unreported factors even when labels match. The 41% figure is the triplicate mean for this dataset; possible contributors such as impurity levels, lamp aging, or analytical calibration were not isolated, so causal attribution remains open.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p020": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Prior work by Chen et al. showed nearly complete mineralization of RhB within 10 minutes under UV–TiO2. That trajectory is difficult to reconcile with the slower removal we observe under matched labels, and it motivates closer reading of what endpoints earlier authors actually reported.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p021": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 5. Limitations",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p022": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Unreplicated across laboratories. No TOC. No intensity sweep. Drivers of divergence versus the prior 95% report were not experimentally isolated.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p023": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "## 6. Conclusion",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    },
+    "EXAMPLE_paper_C:p024": {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "C:\\Users\\DAVB\\.gemini\\antigravity\\scratch\\multidoc-comparison-skill\\examples\\input\\EXAMPLE_paper_C.md",
+      "text": "Matched-label UV–TiO2–RhB batch runs in this study yielded 41% removal at 60 minutes and still exceeded dark controls. The result conflicts with the earlier 95% report under the same declared condition keys. Secondary citation language should not upgrade a removal claim into rapid mineralization without TOC evidence.",
+      "source": "generated_stable_split",
+      "page": null,
+      "section": null
+    }
+  },
+  "anomalies": []
+}

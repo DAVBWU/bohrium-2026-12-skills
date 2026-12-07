@@ -1,0 +1,76 @@
+{
+  "example_flag": "EXAMPLE_ONLY_synthetic_development",
+  "disclaimer": "Synthetic example, not an official case. NOT an official Bohrium evaluation case. NOT a scored result. Do not treat values as real experimental claims.",
+  "case_id": "EXAMPLE-SYN-DYE-001",
+  "title": "EXAMPLE: Comparability-gated synthesis of TiO2 photocatalysis dye-removal papers",
+  "task": "photocatalytic_dye_removal",
+  "comparison_questions": [
+    {
+      "question_id": "Q1_removal_efficiency_same_condition",
+      "text": "Under comparable TiO2 + Rhodamine B + UV conditions, do the papers agree on removal efficiency after ~60 min?"
+    },
+    {
+      "question_id": "Q2_cross_dye_raw_percent",
+      "text": "Can Paper A 95% (RhB) and Paper B 62% (MB) be ranked as who is better on removal %?"
+    },
+    {
+      "question_id": "Q3_catalyst_positive_effect",
+      "text": "Do the papers agree that TiO2 photocatalysis improves dye removal versus dark/no-catalyst controls?"
+    },
+    {
+      "question_id": "Q4_citation_of_A_by_C",
+      "text": "Does Paper C accurately restate Paper A's main quantitative claim?"
+    }
+  ],
+  "documents": [
+    {
+      "source_document_id": "EXAMPLE_paper_A",
+      "path": "EXAMPLE_paper_A.md",
+      "role": "primary"
+    },
+    {
+      "source_document_id": "EXAMPLE_paper_B",
+      "path": "EXAMPLE_paper_B.md",
+      "role": "primary"
+    },
+    {
+      "source_document_id": "EXAMPLE_paper_C",
+      "path": "EXAMPLE_paper_C.md",
+      "role": "primary"
+    }
+  ],
+  "comparability_dimensions": [
+    "task",
+    "metric",
+    "units",
+    "material",
+    "pollutant",
+    "dye",
+    "budget",
+    "protocol",
+    "dataset_version",
+    "sample_population",
+    "reading_endpoint"
+  ],
+  "required_field_groups": [
+    "object",
+    "data",
+    "method",
+    "condition",
+    "metric",
+    "conclusion",
+    "limitation"
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "comparison_matrix": "array",
+    "comparability_gates": "array",
+    "conditional_consensus": "array",
+    "run_status": "object",
+    "uncertainty": "array",
+    "sources": "array",
+    "change_log": "array",
+    "example_flag": "string"
+  },
+  "notes": "EXAMPLE ONLY."
+}

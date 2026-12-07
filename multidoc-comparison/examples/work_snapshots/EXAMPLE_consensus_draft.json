@@ -1,0 +1,160 @@
+{
+  "example_flag": "EXAMPLE_ONLY_synthetic_development",
+  "disclaimer": "EXAMPLE consensus draft — not an official score.",
+  "conditional_consensus": [
+    {
+      "question_id": "Q1_removal_efficiency_same_condition",
+      "classification": "true_contradiction",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "material",
+        "pollutant",
+        "dye",
+        "budget",
+        "protocol",
+        "sample_population"
+      ],
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "author_claim_layer": "disagree_on_magnitude (excellent 95% vs only 41%)",
+      "evidence_backed_layer": "disagree: reported means 95% vs 41% under matched required gates",
+      "explanation": "A reports 95% and C reports 41% for the same 60-minute removal metric under matched conditions. Class: `true_contradiction`. Do not average these two means. A did not report TOC; that does not change this comparison.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "quote_or_locator": "mean removal efficiency at 60 minutes was 95%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_C",
+          "paragraph_id": "EXAMPLE_paper_C:p017",
+          "quote_or_locator": "Mean RhB removal at 60 minutes under UV + TiO2 was 41%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_C",
+          "paragraph_id": "EXAMPLE_paper_C:p013",
+          "quote_or_locator": "Declared protocol keys match the UV–RhB batch settings of the prior 95% report"
+        }
+      ]
+    },
+    {
+      "question_id": "Q2_cross_dye_raw_percent",
+      "classification": "false_conflict",
+      "gate_status": "not_comparable",
+      "required_gate_dimensions": [
+        "task",
+        "metric",
+        "units",
+        "dye",
+        "protocol",
+        "pollutant"
+      ],
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B"
+      ],
+      "author_claim_layer": "surface_numeric_gap_95_vs_62",
+      "evidence_backed_layer": "not_rankable_across_failed_dye_and_protocol_gates",
+      "explanation": "95% (RhB, UV) and 62% (MB, visible light) are both percentages, but they are not comparable: `dye` and `protocol` differ. Class: `false_conflict`. Do not rank or average them.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "quote_or_locator": "removal efficiency at 60 minutes was 95%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p011",
+          "quote_or_locator": "model pollutant was Rhodamine B (RhB)"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_B",
+          "paragraph_id": "EXAMPLE_paper_B:p017",
+          "quote_or_locator": "MB removal at 60 minutes ... was 62%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_B",
+          "paragraph_id": "EXAMPLE_paper_B:p011",
+          "quote_or_locator": "pollutant was methylene blue (MB)"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_B",
+          "paragraph_id": "EXAMPLE_paper_B:p019",
+          "quote_or_locator": "those reports used another dye and UV lamps"
+        }
+      ]
+    },
+    {
+      "question_id": "Q3_catalyst_positive_effect",
+      "classification": "true_agreement",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task",
+        "metric"
+      ],
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_B",
+        "EXAMPLE_paper_C"
+      ],
+      "subset_condition": "Compare only the sign of (catalyst + light) versus each paper's own dark control, not the raw percentages across papers.",
+      "author_claim_layer": "agree_positive_effect_vs_dark",
+      "evidence_backed_layer": "agree: A 95%>6%, B 62%>5%, C 41%>5%",
+      "explanation": "All three papers beat their own dark controls. Class: `true_agreement`, but only for the direction of the effect. Do not average the raw percentages; those still fail `dye`/`protocol` gates (see Q2).",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "quote_or_locator": "95% ... Dark control removal was 6%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_B",
+          "paragraph_id": "EXAMPLE_paper_B:p017",
+          "quote_or_locator": "62% ... Dark control removal was 5%"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_C",
+          "paragraph_id": "EXAMPLE_paper_C:p017",
+          "quote_or_locator": "41% ... Dark control was 5%"
+        }
+      ]
+    },
+    {
+      "question_id": "Q4_citation_of_A_by_C",
+      "classification": "citation_distortion",
+      "gate_status": "comparable",
+      "required_gate_dimensions": [
+        "task"
+      ],
+      "document_ids": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "author_claim_layer": "C_overstates_A",
+      "evidence_backed_layer": "A_supports_95pct_removal_at_60min_not_mineralization_in_10min",
+      "explanation": "Paper C says earlier work showed nearly complete mineralization of RhB within 10 minutes. Paper A actually reports 95% removal at 60 minutes and did not measure TOC. Class: `citation_distortion`.",
+      "evidence": [
+        {
+          "source_document_id": "EXAMPLE_paper_C",
+          "paragraph_id": "EXAMPLE_paper_C:p020",
+          "quote_or_locator": "nearly complete mineralization of RhB within 10 minutes under UV–TiO2"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p017",
+          "quote_or_locator": "mean removal efficiency at 60 minutes was 95% ... TOC was not measured"
+        },
+        {
+          "source_document_id": "EXAMPLE_paper_A",
+          "paragraph_id": "EXAMPLE_paper_A:p021",
+          "quote_or_locator": "mineralization endpoints (TOC) ... were not reported"
+        }
+      ]
+    }
+  ]
+}
