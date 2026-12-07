@@ -9,7 +9,7 @@ Synthetic eye-tracking paper case illustrating atomic assertion decomposition, n
 - `EXAMPLE_assertions_sample20.json` — 20-assertion reference sample
 - `EXAMPLE_nanopubs_quality_checked.json` — script-checked assertions with `epistemic_profile`, `discourse_role`, `assertion_paradigm`, and 9 quality flags
 - `EXAMPLE_result.json` — assembled result with `argument_graph`, `conflict_clusters`, `trust_tier_summary`, and `provenance_detail`
-- `EXAMPLE_nanopubs.jsonld`, `EXAMPLE_nanopubs.trig`, `EXAMPLE_nanopub_report.md`, `EXAMPLE_nanopub_obsidian.md` — regenerated sample exports
+- `EXAMPLE_nanopubs_jsonld.json`, `EXAMPLE_nanopubs_trig.txt`, `EXAMPLE_nanopub_report.md`, `EXAMPLE_nanopub_obsidian.md` — regenerated sample exports (stored with Harbor-compatible `.json`/`.txt` extensions; runtime exports write `.jsonld`/`.trig` under `/app/output/`)
 
 ## Reproduce locally
 

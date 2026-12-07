@@ -4,9 +4,9 @@ Two independent CC-BY operando SEI imaging papers (`EXAMPLE-paper-primary` and `
 
 ## Included files
 
-- `input/` — `case.json`, `corpus-manifest.json`, `material.json`, `primary-material.json`, `secondary-material.json`, `secondary-publisher.xml`, `queries.json`, `task.md`
+- `input/` — `case.json`, `corpus-manifest.json`, `material.json`, `primary-material.json`, `secondary-material.json`, `queries.json`, `task.md` (JATS XML `<p>`/`<table-wrap>`/`<fig>`/`<disp-formula>` ingestion is tested in `scripts/self_test.py`)
 - `draft/` — `EXAMPLE_nodes_draft.json`, `EXAMPLE_edges_draft.json`, `EXAMPLE_alignment_log.json`, `EXAMPLE_illegal_cooccurrence_edge.json`
-- `output/` — regenerated `EXAMPLE_result.json`, `EXAMPLE_graph_export.graphml`, `EXAMPLE_graph_export.jsonld`, `EXAMPLE_kg_report.md`, `EXAMPLE_kg_obsidian.md`
+- `output/` — regenerated `EXAMPLE_result.json`, `EXAMPLE_graph_export_graphml.txt`, `EXAMPLE_graph_export_jsonld.json`, `EXAMPLE_kg_report.md`, `EXAMPLE_kg_obsidian.md` (runtime exports write `.graphml` and `.jsonld` directly under `/app/output/`)
 
 ## Reproduce locally
 

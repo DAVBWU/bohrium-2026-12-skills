@@ -92,7 +92,7 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
 python3 -B scripts/self_test.py
 ```
 
-`examples/` 提供了一组合成论文示例、20 条断言样例（`EXAMPLE_assertions_sample20.json`）以及对应的导出样本（`EXAMPLE_result.json`、`EXAMPLE_nanopubs.jsonld`、`EXAMPLE_nanopubs.trig`、`EXAMPLE_nanopub_report.md`、`EXAMPLE_nanopub_obsidian.md`）。
+`examples/` 提供了一组合成论文示例、20 条断言样例（`EXAMPLE_assertions_sample20.json`）以及对应的导出样本（`EXAMPLE_result.json`、`EXAMPLE_nanopubs_jsonld.json`、`EXAMPLE_nanopubs_trig.txt`、`EXAMPLE_nanopub_report.md`、`EXAMPLE_nanopub_obsidian.md`）。
 
 ---
 
@@ -156,4 +156,4 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
 python3 -B scripts/self_test.py
 ```
 
-`examples/` contains a synthetic paper case, a 20-assertion reference sample (`EXAMPLE_assertions_sample20.json`), and regenerated exports (`EXAMPLE_result.json`, `EXAMPLE_nanopubs.jsonld`, `EXAMPLE_nanopubs.trig`, `EXAMPLE_nanopub_report.md`, `EXAMPLE_nanopub_obsidian.md`).
+`examples/` contains a synthetic paper case, a 20-assertion reference sample (`EXAMPLE_assertions_sample20.json`), and regenerated exports (`EXAMPLE_result.json`, `EXAMPLE_nanopubs_jsonld.json`, `EXAMPLE_nanopubs_trig.txt`, `EXAMPLE_nanopub_report.md`, `EXAMPLE_nanopub_obsidian.md`).
