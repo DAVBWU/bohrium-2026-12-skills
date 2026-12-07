@@ -129,7 +129,7 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --status partial --reason "level1_extractions_and_gates_done"
 ```
 
-Read `/app/work/provenance_verification.json` and `/app/work/comparability_gates.json`. Fix any ID, cross-paper, or reported-numeric errors right away, and review `conflict_attributions` and `unit_conversion`.
+Read `/app/work/provenance_verification.json` and `/app/work/comparability_gates.json`. `verify_provenance.py` emits non-blocking diagnostics: fix any `cross_document_paragraph_mismatch` or `reported_numeric_not_in_paragraph` once, and review `conflict_attributions` and `unit_conversion`. Do not waste turns looping on non-blocking warnings for unindexed PDFs or figure/table locators.
 
 ### Step 3 — Draft conditional consensus & custom contract fields
 
@@ -160,9 +160,9 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --synthesis-notes "Concise summary derived only from matrix, gates, and consensus"
 ```
 
-*(Add `--extra-fields /app/work/contract_fields.json` if needed, and `--synthesis /app/work/proposed_pools.json` if checking candidate aggregations.)*
+*(Add `--extra-fields /app/work/contract_fields.json` if needed, `--case-id <id>` if only `task.md` exists without a JSON workorder, and `--synthesis /app/work/proposed_pools.json` if checking candidate aggregations.)*
 
-If `run_checks.py` returns non-zero, fix only the flagged entries and re-run once.
+If `run_checks.py` returns non-zero (consensus legality or matrix schema error), fix only the flagged entries and re-run once.
 
 ### Step 5 — Final check before finish
 

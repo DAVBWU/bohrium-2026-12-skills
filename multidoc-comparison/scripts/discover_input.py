@@ -176,13 +176,19 @@ def parse_workorder_metadata(
                 summary["comparison_questions"].append({"question_id": f"Q{i}", "text": q})
 
     # Authoritative document list from workorder (and fallback manifest files)
-    raw_docs = wo.get("documents") or wo.get("corpus") or wo.get("papers") or []
+    raw_docs = wo.get("documents") or wo.get("corpus") or wo.get("papers") or wo.get("sources") or wo.get("articles") or []
     seen_ids = set()
     if isinstance(raw_docs, list):
         for d in raw_docs:
             if not isinstance(d, dict):
                 continue
-            sid = d.get("source_document_id") or d.get("document_id") or d.get("doc_id") or d.get("id")
+            sid = (
+                d.get("source_document_id")
+                or d.get("source_id")
+                or d.get("document_id")
+                or d.get("doc_id")
+                or d.get("id")
+            )
             raw_p = d.get("path") or d.get("file") or d.get("filename") or d.get("relative_path")
             resolved = _resolve_doc_path(input_dir, raw_p)
             if sid and sid not in seen_ids:

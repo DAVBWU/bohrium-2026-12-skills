@@ -45,6 +45,7 @@ def main() -> int:
     ap.add_argument("--paragraph-map", type=Path, default=None)
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
     ap.add_argument("--output-dir", type=Path, default=default_output_dir())
+    ap.add_argument("--case-id", default=None, help="Optional case_id override when no workorder exists")
     ap.add_argument("--status", default=None, choices=["success", "partial", "unknowable", "refused"])
     ap.add_argument("--reason", default="")
     ap.add_argument("--synthesis-notes", default="")
@@ -121,6 +122,8 @@ def main() -> int:
         asm_args.extend(["--extra-fields", str(args.extra_fields)])
     if args.uncertainties and args.uncertainties.exists():
         asm_args.extend(["--uncertainties", str(args.uncertainties)])
+    if args.case_id:
+        asm_args.extend(["--case-id", args.case_id])
     if args.status:
         asm_args.extend(["--status", args.status])
     if args.reason:

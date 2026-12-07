@@ -426,6 +426,104 @@ class TestMultiDocSkill(unittest.TestCase):
                 self.assertTrue((out_dir / "comparison_report.md").exists())
                 self.assertTrue((out_dir / "comparison_matrix.csv").exists())
 
+    def test_10_nonblocking_unindexed_pdf_and_multidoc_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+
+            # Multi-doc JSON bundle using papers + source_id
+            bundle = {
+                "papers": [
+                    {"source_id": "SRC_A", "text": "Removal reached 91.48% under UV in 60 min."},
+                    {"source_id": "SRC_B", "text": "Removal reached 41.0% under UV in 60 min."},
+                ]
+            }
+            (in_dir / "material.json").write_text(json.dumps(bundle), encoding="utf-8")
+            p_seg = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p_seg.returncode, 0, p_seg.stderr)
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            self.assertIn("SRC_A", pmap["by_document"])
+            self.assertIn("SRC_B", pmap["by_document"])
+
+            # Add a placeholder PDF document to paragraph_map
+            pmap["by_document"]["PDF_C"] = {
+                "PDF_C:pdf_unparsed": {"source_document_id": "PDF_C", "text": "", "source": "placeholder"}
+            }
+            common.write_json(work_dir / "paragraph_map.json", pmap)
+
+            # Extractions with: rounded numeric (91.5 vs 91.48), unindexed doc, placeholder PDF, figure locator
+            ext_path = work_dir / "ext.json"
+            ext_records = [
+                {
+                    "field_path": "metric.metric_value",
+                    "value": 91.5,
+                    "unit": "%",
+                    "source_document_id": "SRC_A",
+                    "paragraph_id": "SRC_A:p001",
+                    "confidence": "reported",
+                },
+                {
+                    "field_path": "metric.metric_value",
+                    "value": 50.5,
+                    "unit": "%",
+                    "source_document_id": "PDF_C",
+                    "paragraph_id": "page2_p1",
+                    "confidence": "reported",
+                },
+                {
+                    "field_path": "condition.light",
+                    "value": "UV",
+                    "source_document_id": "UNINDEXED_D",
+                    "paragraph_id": "Table 1",
+                    "confidence": "reported",
+                },
+                {
+                    "field_path": "condition.notes",
+                    "value": "see fig",
+                    "source_document_id": "SRC_B",
+                    "paragraph_id": "Fig. 2",
+                    "confidence": "reported",
+                },
+            ]
+            common.write_json(ext_path, ext_records)
+
+            p_prov = _run_script(
+                "verify_provenance.py",
+                ["--extractions", str(ext_path), "--work-dir", str(work_dir)],
+            )
+            self.assertEqual(p_prov.returncode, 0, p_prov.stderr)
+            prov = common.read_json(work_dir / "provenance_verification.json")
+            self.assertTrue(prov["ok"], f"Unexpected hard errors: {prov['issues']}")
+            self.assertGreaterEqual(prov["summary"]["n_warnings"], 3)
+
+            # Assemble with --case-id and --status success (no JSON workorder) must stay success & rc=0
+            p_asm = _run_script(
+                "assemble_result.py",
+                [
+                    "--matrix",
+                    str(ext_path),
+                    "--provenance",
+                    str(work_dir / "provenance_verification.json"),
+                    "--case-id",
+                    "TASK-MD-CASE",
+                    "--status",
+                    "success",
+                    "--reason",
+                    "completed",
+                    "--work-dir",
+                    str(work_dir),
+                    "--output-dir",
+                    str(out_dir),
+                ],
+            )
+            self.assertEqual(p_asm.returncode, 0, p_asm.stderr)
+            res = common.read_json(out_dir / "result.json")
+            self.assertEqual(res["case_id"], "TASK-MD-CASE")
+            self.assertEqual(res["run_status"]["status"], "success")
+            self.assertEqual(res["run_status"]["human_handoff"], "")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

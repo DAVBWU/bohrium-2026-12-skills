@@ -322,35 +322,64 @@ def segment_file(
             anomalies.append({"type": "json_parse_failed", "detail": str(exc)})
             return [{"source_document_id": doc_id, "path": str(path), "paragraphs": [], "anomalies": anomalies}]
 
-        # Multi-document JSON bundle (e.g., {"documents": [{"source_document_id": ..., "paragraphs": ...}]})
-        if isinstance(obj, dict) and isinstance(obj.get("documents"), list) and len(obj["documents"]) >= 2:
-            if all(isinstance(d, dict) and (d.get("source_document_id") or d.get("id") or d.get("doc_id")) for d in obj["documents"]):
-                bundled: List[Dict[str, Any]] = []
-                for d in obj["documents"]:
-                    sub_id = str(d.get("source_document_id") or d.get("doc_id") or d.get("id"))
-                    existing = _collect_existing_paragraphs(d)
-                    if not existing:
-                        txt = d.get("text") or d.get("body") or json.dumps(d, ensure_ascii=False, indent=2)
-                        existing = [
-                            {"paragraph_id": f"{sub_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
-                            for i, p in enumerate(paragraphs_from_text(str(txt)), start=1)
-                        ]
-                    bundled.append(
-                        {
-                            "source_document_id": sub_id,
-                            "path": str(path),
-                            "paragraphs": existing,
-                            "anomalies": [],
-                        }
+        # Multi-document JSON bundle (dict with documents/papers/articles/sources, or top-level list of doc dicts)
+        bundle_list: Optional[List[Any]] = None
+        if isinstance(obj, dict):
+            for list_key in ("documents", "papers", "articles", "sources"):
+                cand = obj.get(list_key)
+                if isinstance(cand, list) and len(cand) >= 1:
+                    bundle_list = cand
+                    break
+        elif isinstance(obj, list) and len(obj) >= 2:
+            bundle_list = obj
+
+        def _extract_sub_id(d: Dict[str, Any]) -> Optional[str]:
+            for k in ("source_document_id", "source_id", "document_id", "doc_id", "id"):
+                v = d.get(k)
+                if v:
+                    return str(v)
+            return None
+
+        if (
+            bundle_list is not None
+            and all(isinstance(d, dict) and _extract_sub_id(d) is not None for d in bundle_list)
+            and any(
+                d.get("paragraphs") or d.get("sections") or d.get("text") or d.get("body") or d.get("content") or d.get("abstract")
+                for d in bundle_list
+            )
+        ):
+            bundled: List[Dict[str, Any]] = []
+            for d in bundle_list:
+                sub_id = _extract_sub_id(d) or doc_id
+                existing = _collect_existing_paragraphs(d)
+                if not existing:
+                    txt = (
+                        d.get("text")
+                        or d.get("body")
+                        or d.get("content")
+                        or d.get("abstract")
+                        or json.dumps(d, ensure_ascii=False, indent=2)
                     )
-                return bundled
+                    existing = [
+                        {"paragraph_id": f"{sub_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
+                        for i, p in enumerate(paragraphs_from_text(str(txt)), start=1)
+                    ]
+                bundled.append(
+                    {
+                        "source_document_id": sub_id,
+                        "path": str(path),
+                        "paragraphs": existing,
+                        "anomalies": [],
+                    }
+                )
+            return bundled
 
         # Single document JSON with native paragraphs (possibly across nested sections)
         existing = _collect_existing_paragraphs(obj)
         if existing:
             native_doc_id = (
                 override_doc_id
-                or (str(obj.get("source_document_id")) if isinstance(obj, dict) and obj.get("source_document_id") else None)
+                or (_extract_sub_id(obj) if isinstance(obj, dict) else None)
                 or doc_id
             )
             # CRITICAL: Preserve exact native paragraph_id without mutating it!

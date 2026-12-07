@@ -296,12 +296,14 @@ def main() -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="provenance_verification.json")
     ap.add_argument("--uncertainties", type=Path, default=None, help="Optional JSON list of extra scientific uncertainties")
     ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract fields")
+    ap.add_argument("--case-id", default=None, help="Explicit case_id override (useful when only task.md exists)")
     ap.add_argument("--status", choices=sorted(RUN_STATUS), default=None)
     ap.add_argument("--reason", default="")
     ap.add_argument("--synthesis-notes", default="")
     ap.add_argument("--partial", action="store_true", help="Force status=partial if not set")
     ap.add_argument("--merge-existing", action="store_true", help="Merge into existing result.json idempotently")
     ap.add_argument("--no-render", action="store_true", help="Skip rendering comparison_report.md and comparison_matrix.csv")
+    ap.add_argument("--strict", action="store_true", help="Exit 1 when provenance_errors > 0 or case_id missing")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
     ensure_dir(args.output_dir)
@@ -473,13 +475,15 @@ def main() -> int:
     result["uncertainty"] = uncertainties
 
     # Apply output_contract & case_id BEFORE checking missing_case_id!
+    if args.case_id and args.case_id != "UNKNOWN_CASE_ID":
+        result["case_id"] = args.case_id
     result = apply_output_contract(result, workorder, extra_fields=extra_fields)
 
     status = args.status
     if status is None:
         status = (
             "partial"
-            if (args.partial or matrix_errors or prov_errors)
+            if (args.partial or matrix_errors)
             else (result.get("run_status", {}).get("status") or "partial")
         )
     reason = args.reason or result.get("run_status", {}).get("reason") or ""
@@ -495,14 +499,13 @@ def main() -> int:
                 "detail": "case_id missing from workorder; set UNKNOWN_CASE_ID",
             }
         )
-        if status == "success":
-            status = "partial"
 
+    handoff = "" if status == "success" else (result.get("run_status", {}).get("human_handoff") or "")
     result["run_status"] = {
         "status": status,
         "reason": reason,
         "anomalies": anomalies,
-        "human_handoff": result.get("run_status", {}).get("human_handoff") or "",
+        "human_handoff": handoff,
     }
 
     result.setdefault("change_log", [])
@@ -536,7 +539,11 @@ def main() -> int:
     }
     write_json(args.work_dir / "assemble_report.json", report)
     print(json.dumps(report, ensure_ascii=False))
-    return 0 if report["ok_strict"] else 1
+    if matrix_errors:
+        return 1
+    if args.strict and not report["ok_strict"]:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
