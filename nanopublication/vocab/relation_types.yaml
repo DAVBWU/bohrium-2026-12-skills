@@ -1,0 +1,150 @@
+# Controlled vocabulary of relation types for nanopublication assertions.
+# Domain-agnostic: do NOT hardcode a single scientific discipline.
+# EXAMPLE values in comments are illustrative only.
+version: "1.0.0"
+language: en
+notes:
+  - relation_type MUST come from this list, or "unknown" (then quality_check may flag).
+  - relation_direction: subject_to_object | object_to_subject | bidirectional | undirected | unknown
+  - inverse_of names the reciprocal type when direction is reversed.
+
+relation_types:
+  - id: reports
+    direction_default: subject_to_object
+    inverse_of: reported_by
+    boundary: "Subject (paper/study/authors) reports object (finding/metric/value)."
+  - id: reported_by
+    direction_default: subject_to_object
+    inverse_of: reports
+    boundary: "Finding is reported by a study/authors."
+  - id: measures
+    direction_default: subject_to_object
+    inverse_of: measured_by
+    boundary: "Method/assay/instrument measures a quantity or property."
+  - id: measured_by
+    direction_default: subject_to_object
+    inverse_of: measures
+    boundary: "Quantity is measured by a method."
+  - id: increases
+    direction_default: subject_to_object
+    inverse_of: decreased_by
+    boundary: "Subject increases object (rate, concentration, score, etc.)."
+  - id: decreases
+    direction_default: subject_to_object
+    inverse_of: increased_by
+    boundary: "Subject decreases object."
+  - id: causes
+    direction_default: subject_to_object
+    inverse_of: caused_by
+    boundary: "Causal claim: subject causes object. Prefer only with direct evidence."
+  - id: caused_by
+    direction_default: subject_to_object
+    inverse_of: causes
+    boundary: "Object is caused by subject (inverse framing)."
+  - id: associated_with
+    direction_default: bidirectional
+    inverse_of: associated_with
+    boundary: "Association without asserting causation."
+  - id: correlates_with
+    direction_default: bidirectional
+    inverse_of: correlates_with
+    boundary: "Statistical correlation; not causation."
+  - id: outperforms
+    direction_default: subject_to_object
+    inverse_of: underperforms
+    boundary: "Subject scores better than object under stated metric/conditions."
+  - id: underperforms
+    direction_default: subject_to_object
+    inverse_of: outperforms
+    boundary: "Subject scores worse than object."
+  - id: improves
+    direction_default: subject_to_object
+    inverse_of: improved_by
+    boundary: "Intervention/treatment improves an outcome."
+  - id: inhibits
+    direction_default: subject_to_object
+    inverse_of: inhibited_by
+    boundary: "Subject inhibits object (activity, growth, reaction)."
+  - id: activates
+    direction_default: subject_to_object
+    inverse_of: activated_by
+    boundary: "Subject activates object."
+  - id: contains
+    direction_default: subject_to_object
+    inverse_of: contained_in
+    boundary: "Compositional containment."
+  - id: part_of
+    direction_default: subject_to_object
+    inverse_of: has_part
+    boundary: "Part-whole relation."
+  - id: has_part
+    direction_default: subject_to_object
+    inverse_of: part_of
+    boundary: "Whole has part."
+  - id: located_in
+    direction_default: subject_to_object
+    inverse_of: location_of
+    boundary: "Spatial / institutional location."
+  - id: derived_from
+    direction_default: subject_to_object
+    inverse_of: source_of
+    boundary: "Derived product, sample, or dataset provenance."
+  - id: cites
+    direction_default: subject_to_object
+    inverse_of: cited_by
+    boundary: "Bibliographic citation of others' work (often statement_type=citation_of_others)."
+  - id: contradicts
+    direction_default: subject_to_object
+    inverse_of: contradicted_by
+    boundary: "Claim/result contradicts another claim/result."
+  - id: supports
+    direction_default: subject_to_object
+    inverse_of: supported_by
+    boundary: "Evidence or result supports a claim/hypothesis."
+  - id: supported_by
+    direction_default: subject_to_object
+    inverse_of: supports
+    boundary: "Claim is supported by evidence/result."
+  - id: compares
+    direction_default: undirected
+    inverse_of: compares
+    boundary: "Explicit comparison without ranking verb."
+  - id: treats
+    direction_default: subject_to_object
+    inverse_of: treated_by
+    boundary: "Therapy/intervention treats a condition (clinical/applied)."
+  - id: predicts
+    direction_default: subject_to_object
+    inverse_of: predicted_by
+    boundary: "Model/feature predicts an outcome."
+  - id: depends_on
+    direction_default: subject_to_object
+    inverse_of: required_for
+    boundary: "Dependency / precondition."
+  - id: unknown
+    direction_default: unknown
+    inverse_of: unknown
+    boundary: "Use only when mapping fails; quality_check may flag wrong_relation / missing mapping."
+
+direction_values:
+  - subject_to_object
+  - object_to_subject
+  - bidirectional
+  - undirected
+  - unknown
+
+# Heuristic verb hints for Agents (not exhaustive; domain-agnostic).
+verb_hints:
+  increases: [increase, elevate, upregulate, raise, enhance]
+  decreases: [decrease, reduce, lower, downregulate, suppress, attenuate]
+  causes: [cause, lead to, result in, induce]
+  associated_with: [associate, link, relate]
+  correlates_with: [correlate]
+  outperforms: [outperform, exceed, surpass, better than]
+  inhibits: [inhibit, block, antagonize]
+  activates: [activate, stimulate]
+  improves: [improve, ameliorate]
+  reports: [report, observe, find, show, demonstrate]
+  cites: [cite, according to, previously reported]
+  supports: [support, consistent with]
+  contradicts: [contradict, conflict with, disagree]

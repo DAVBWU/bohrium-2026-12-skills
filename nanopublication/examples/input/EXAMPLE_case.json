@@ -1,0 +1,20 @@
+{
+  "case_id": "EXAMPLE-nanopub-002",
+  "title": "EXAMPLE ONLY — synthetic nanopublication example (not an official test case)",
+  "note": "EXAMPLE / synthetic. Do not treat as official Bohrium case or score.",
+  "task": "Extract atomic conditional verifiable assertions from the attached synthetic paper fragment, bind minimal evidence with locators and source metadata, and run quality checks.",
+  "documents": [
+    {
+      "source_document_id": "EXAMPLE_paper_synth_01",
+      "path": "EXAMPLE_paper_synth_01.md"
+    }
+  ],
+  "output_contract": {
+    "case_id": "string",
+    "nanopubs": "array of atomic assertions",
+    "run_status": "object",
+    "sources": "array",
+    "uncertainty": "array",
+    "quality_summary": "object"
+  }
+}

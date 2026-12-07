@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/bohrium-nanopub/output_schema.json",
+  "title": "NanopublicationResult",
+  "description": "Extensible result schema for Conditional Verifiable Assertions + Quality Checks with provenance verification and W3C 4-graph export.",
+  "type": "object",
+  "required": [
+    "case_id",
+    "run_status",
+    "nanopubs",
+    "sources",
+    "uncertainty",
+    "change_log"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": { "type": "string" },
+    "skill_name": { "type": "string" },
+    "method": {
+      "type": "string",
+      "const": "conditional-verifiable-assertions-quality-checks"
+    },
+    "run_status": {
+      "type": "object",
+      "required": ["status", "reason"],
+      "additionalProperties": true,
+      "properties": {
+        "status": { "type": "string", "enum": ["success", "partial", "unknowable", "refused"] },
+        "reason": { "type": "string" },
+        "anomalies": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "human_handoff": { "type": "string" }
+      }
+    },
+    "nanopubs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "nanopub_id",
+          "author_claim",
+          "evidence_backed_claim",
+          "claim_scope",
+          "claim_overbroad",
+          "statement_type",
+          "subject",
+          "object",
+          "relation_type",
+          "relation_direction",
+          "minimal_evidence",
+          "evidence_type",
+          "locator",
+          "source",
+          "confidence",
+          "confidence_rationale",
+          "quality_flags"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "nanopub_id": { "type": "string" },
+          "content_hash": { "type": "string" },
+          "author_claim": { "type": "string" },
+          "evidence_backed_claim": { "type": "string" },
+          "claim_scope": { "type": "string" },
+          "claim_overbroad": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["value", "reason"],
+                "additionalProperties": true,
+                "properties": {
+                  "value": { "type": "string", "enum": ["yes", "no", "unknowable"] },
+                  "reason": { "type": "string" }
+                }
+              },
+              { "type": "string", "enum": ["yes", "no", "unknowable"] }
+            ]
+          },
+          "statement_type": { "type": "string", "enum": ["own_finding", "citation_of_others", "speculation"] },
+          "subject": { "type": "string" },
+          "object": { "type": "string" },
+          "relation_type": { "type": "string" },
+          "relation_direction": {
+            "type": "string",
+            "enum": ["subject_to_object", "object_to_subject", "bidirectional", "undirected", "unknown"]
+          },
+          "minimal_evidence": { "type": ["string", "null"] },
+          "evidence_type": { "type": "string", "enum": ["direct_evidence", "inferred"] },
+          "locator": {
+            "type": "object",
+            "required": ["source_document_id", "paragraph_id"],
+            "additionalProperties": true,
+            "properties": {
+              "source_document_id": { "type": "string" },
+              "paragraph_id": { "type": "string" },
+              "page": { "type": ["string", "null"] },
+              "figure_or_table": { "type": ["string", "null"] },
+              "formula_or_equation": { "type": ["string", "null"] }
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "paper": { "type": ["string", "null"] },
+              "authors": { "type": ["string", "null"] },
+              "year": { "type": ["string", "null"] },
+              "version": { "type": ["string", "null"] },
+              "identifier": { "type": ["string", "null"] }
+            }
+          },
+          "confidence": { "type": "string", "enum": ["reported", "inferred", "unreported", "insufficient"] },
+          "confidence_rationale": { "type": "string" },
+          "quality_flags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "hit", "reason"],
+              "additionalProperties": true,
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "overbroad",
+                    "insufficient_evidence",
+                    "wrong_relation",
+                    "subject_mixup",
+                    "missing_source",
+                    "compound_not_split",
+                    "evidence_not_minimal",
+                    "claim_evidence_conflict"
+                  ]
+                },
+                "hit": { "type": "boolean" },
+                "reason": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "quality_summary": { "type": "object", "additionalProperties": true },
+    "provenance_verification": { "type": "object", "additionalProperties": true },
+    "dedup_groups": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "sources": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "uncertainty": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "change_log": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "output_contract_passthrough": { "type": "object", "additionalProperties": true }
+  }
+}

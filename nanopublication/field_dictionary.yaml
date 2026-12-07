@@ -1,0 +1,165 @@
+# Field dictionary for Conditional Verifiable Assertions + Quality Checks
+# Shared claim-layer fields align with bohrium-shared total method.
+# All examples below are EXAMPLE / synthetic — not official case answers.
+version: "1.0.0"
+language: en
+method: conditional-verifiable-assertions-quality-checks
+notes:
+  - Field names are English; bilingual notes allowed in descriptions.
+  - NEVER put an entire abstract/conclusion paragraph into one assertion field.
+  - One nanopub = one independently verifiable atomic assertion (+ retained conditions).
+  - Distinguish author_claim vs evidence_backed_claim; flag overbreadth.
+  - confidence: reported | inferred | unreported | insufficient. Never present inferred as reported.
+
+nanopub_fields:
+  nanopub_id:
+    type: string
+    required: true
+    rule: "Stable id within the case, e.g. {case_id}:np001. EXAMPLE ids must use EXAMPLE- prefix."
+  author_claim:
+    type: string
+    required: true
+    description: "Claim as written by the authors (may include intensifiers)."
+    description_zh: "作者写下的主张（可带程度词）。"
+    rule: "Quote or tightly paraphrase ONE atomic claim; keep hedges/boosters and conditions."
+  evidence_backed_claim:
+    type: string
+    required: true
+    description: "Claim that the reported evidence actually supports."
+    description_zh: "现有证据实际撑得住的主张。"
+    rule: "Narrower than author_claim when evidence is weaker or scoped; do not invent."
+  claim_scope:
+    type: string
+    required: true
+    description: "Conditions under which the claim holds (sample, method, metric, boundary)."
+    description_zh: "主张成立的条件（样本、方法、指标、边界）。"
+  claim_overbroad:
+    type: object
+    required: true
+    description: "Whether the author claim is broader than the evidence."
+    description_zh: "主张是否过宽及理由。"
+    properties:
+      value: { type: enum, values: [yes, no, unknowable] }
+      reason: { type: string }
+  statement_type:
+    type: enum
+    values: [own_finding, citation_of_others, speculation]
+    required: true
+    rule: "Separate Results own findings from Discussion citations and speculative outlook."
+  subject:
+    type: string
+    required: true
+    rule: "Primary entity the assertion is about."
+  object:
+    type: string
+    required: true
+    rule: "Secondary entity / value / outcome linked by relation_type."
+  relation_type:
+    type: string
+    required: true
+    rule: "MUST be from vocab/relation_types.yaml (or unknown)."
+  relation_direction:
+    type: enum
+    values: [subject_to_object, object_to_subject, bidirectional, undirected, unknown]
+    required: true
+  minimal_evidence:
+    type: string
+    required: true
+    description: "Minimal sufficient evidence snippet (not whole Discussion)."
+    description_zh: "最小充分证据片段（不要整段 Discussion）。"
+    rule: "Short excerpt that entails evidence_backed_claim; empty only with insufficient/unreported."
+  evidence_type:
+    type: enum
+    values: [direct_evidence, inferred]
+    required: true
+  locator:
+    type: object
+    required: true
+    properties:
+      source_document_id: { type: string, required: true }
+      paragraph_id: { type: string, required: true }
+      page: { type: string, rule: "PDF page if known; else unreported" }
+      figure_or_table: { type: string, rule: "Figure/table id if evidence is there; else unreported" }
+      formula_or_equation: { type: string, rule: "Equation/formula id if relevant; else unreported" }
+  source:
+    type: object
+    required: true
+    properties:
+      paper: { type: string }
+      authors: { type: string }
+      year: { type: string }
+      version: { type: string }
+      identifier: { type: string, rule: "DOI/PMID/arXiv/etc. or unreported" }
+  confidence:
+    type: enum
+    values: [reported, inferred, unreported, insufficient]
+    required: true
+  confidence_rationale:
+    type: string
+    required: true
+    rule: "Why this confidence label; cite evidence_type and gaps."
+  quality_flags:
+    type: array
+    required: true
+    rule: "List of {code, hit, reason} for the six checks; produced/verified by scripts/quality_check.py."
+
+result_level_fields:
+  case_id:
+    type: string
+    required: true
+  skill_name:
+    type: string
+  method:
+    type: string
+    rule: "conditional-verifiable-assertions-quality-checks"
+  run_status:
+    type: object
+    required: true
+    properties:
+      status: { values: [success, partial, unknowable, refused] }
+      reason: { type: string }
+      anomalies: { type: array }
+      human_handoff: { type: string }
+  nanopubs:
+    type: array
+    required: true
+  quality_summary:
+    type: object
+  sources:
+    type: array
+  uncertainty:
+    type: array
+  change_log:
+    type: array
+  output_contract_passthrough:
+    type: object
+    rule: "Ensure every output_contract key from case/workorder exists; official names unknown at authoring — additionalProperties / passthrough."
+
+# EXAMPLE synthetic vignette (not an official answer) — eye-tracking / relative clauses
+examples:
+  - label: EXAMPLE_atomic_nanopub_sketch
+    nanopub_id: "EXAMPLE-nanopub-002:np001"
+    author_claim: "Object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01)."
+    evidence_backed_claim: "In 48 Mandarin–English bilinguals in a laboratory silent-reading task, object-relative clauses produced a +86 ms go-past cost at the critical verb region (p = .001)."
+    claim_scope: "Mandarin–English bilingual adults; n=48; laboratory silent reading; critical verb region"
+    claim_overbroad: { value: no, reason: "Numeric contrast matches the reported sample and region." }
+    statement_type: own_finding
+    subject: "object-relative clauses"
+    object: "go-past time at critical verb region (+86 ms vs subject-relative)"
+    relation_type: increases
+    relation_direction: subject_to_object
+    minimal_evidence: "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49)."
+    evidence_type: direct_evidence
+    locator:
+      source_document_id: "EXAMPLE_paper_synth_01"
+      paragraph_id: "EXAMPLE_paper_synth_01:p006"
+      page: "unreported"
+      figure_or_table: "Fig. 2"
+    source:
+      paper: "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading"
+      authors: "L. Example; M. Proxy; N. Sample"
+      year: "2025"
+      version: "v1-EXAMPLE"
+      identifier: "10.0000/EXAMPLE.nanopub.eye.0002"
+    confidence: reported
+    confidence_rationale: "Paired contrast with test statistics is stated in Results."

@@ -1,0 +1,40 @@
+# Near-duplicate detection and merge rules (domain-agnostic).
+# Script: scripts/dedup_merge.py. Do not silently delete duplicates.
+version: "1.0.0"
+language: en
+
+purpose: >
+  Group near-duplicate nanopubs that restate the same measurement or claim
+  (e.g., Abstract and Results reporting the same numeric contrast). Keep all
+  members; mark one primary and others as duplicate/merged.
+
+group_when_any:
+  - "Normalized author_claim strings are highly similar (token Jaccard >= 0.72 or one contains the other after light normalize)."
+  - "Same subject + relation_type + overlapping object tokens, AND shared distinctive numeric tokens (e.g., the same effect size), AND similar claim_scope tokens."
+  - "Same distinctive measurement signature: shared number + unit-like token (ms, %, Hz, etc.) with same subject and relation_type."
+
+primary_selection:
+  prefer_in_order:
+    - "Has non-empty locator.source_document_id and locator.paragraph_id"
+    - "Longer minimal_evidence that is still not evidence_not_minimal-flagged (if flags present)"
+    - "confidence == reported over inferred/insufficient"
+    - "Fewer quality_flags with hit=true"
+    - "Stable tie-break: smaller nanopub_id string"
+
+member_roles:
+  primary: "Keep as the canonical record for the measurement/claim."
+  duplicate_merged: "Near-duplicate; retained for audit; do not delete."
+
+output:
+  work_file: "dedup_groups.json"
+  result_field: "dedup_groups"
+  each_group_fields: [group_id, primary_nanopub_id, members, reason]
+
+notes:
+  - "Never drop nanopubs from the nanopubs list when merging."
+  - "Agent may adjust groups; script provides a reproducible baseline."
+
+  - "Do not group claims with opposite polarity (e.g., reliably changed vs did not reliably change)."
+  - "Before any Jaccard shortcut, reject antonym verbs (increase/decrease and synonyms) and opposite relation_type (increases vs decreases)."
+  - "Do not group a compound assertion with an atomic one just because they share one number."
+  - "Use numbers from author_claim, object, and claim_scope; do not treat other numbers in the evidence quote as a match."

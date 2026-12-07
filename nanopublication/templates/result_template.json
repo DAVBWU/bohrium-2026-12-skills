@@ -1,0 +1,23 @@
+{
+  "case_id": "",
+  "skill_name": "conditional-verifiable-assertions-quality-checks",
+  "method": "conditional-verifiable-assertions-quality-checks",
+  "run_status": {
+    "status": "partial",
+    "reason": "template_initialized",
+    "anomalies": [],
+    "human_handoff": ""
+  },
+  "nanopubs": [],
+  "quality_summary": {
+    "n_nanopubs": 0,
+    "n_with_quality_hits": 0,
+    "flag_counts": {}
+  },
+  "provenance_verification": {},
+  "dedup_groups": [],
+  "sources": [],
+  "uncertainty": [],
+  "change_log": [],
+  "output_contract_passthrough": {}
+}

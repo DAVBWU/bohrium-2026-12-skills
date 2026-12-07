@@ -1,0 +1,120 @@
+# Reproducible quality-check rules for Conditional Verifiable Assertions.
+# Scripts implement these heuristics; Agents may pre-fill flags but scripts MUST re-run independently.
+# Rules are domain-agnostic. EXAMPLE notes elsewhere are illustrative only.
+version: "1.3.5"
+language: en
+
+checks:
+  - code: overbroad
+    description: "Author claim is broader than evidence / claim_scope."
+    description_zh: "作者主张宽于证据或成立条件。"
+    hit_when:
+      - "OPTIONAL prefill: claim_overbroad == yes (supplement only; script must still judge from text)"
+      - "author_claim has universal/absolute/curative/global wording (every/all/completely/eliminates/cure/heal/eradicate/revolutionary/breakthrough/SOTA/worldwide/global replace) even if evidence_backed_claim copies the author_claim and claim_overbroad was pre-filled no; also when such wording is unqualified (no limiter in the claim) or contrasted with scoped evidence"
+      - "author_claim has that overbroad wording AND evidence/backed says the population was not enrolled or the outcome was not tested/reported"
+      - "author_claim extrapolates to an unmeasured setting (classroom / in the wild / scale-up / future / may further / ...) AND evidence/backed says data are absent, untested, or not collected"
+      - "author_claim asserts cause/mechanism in plain text (is caused by / caused by / causes / due to / driven by / ...) OR relation_type=causes, WHILE evidence/backed says the corresponding measurements were not collected/tested"
+    miss_when:
+      - "author_claim scope matches evidence_backed_claim and there is no universal/extrapolation/unmeasured-cause leap"
+    reason_must_include: "Which booster, extrapolation, or causal leap vs which scoped or absence evidence."
+
+  - code: insufficient_evidence
+    description: "Evidence cannot support the claim."
+    description_zh: "证据撑不住该断言。"
+    hit_when:
+      - "OPTIONAL prefill: confidence in {insufficient, unreported} or evidence_status=insufficient (supplement only)"
+      - "minimal_evidence empty / 'unreported' / too short"
+      - "evidence or evidence_backed_claim explicitly states measurement/data absence (not collected / not measured / not tested / data are absent / absent from this report / untested / no ... data were collected / not directly tested / ...)"
+      - "author_claim asserts a positive effect, extrapolation, or cause/mechanism, but evidence/backed only reports that the needed data were not collected or are absent"
+      - "author_claim asserts cause/mechanism while evidence only denies having measured it (e.g., no EEG/MEG/fMRI collected)"
+    miss_when:
+      - "minimal_evidence is a concrete supporting quote without absence wording, and author_claim does not assert an unmeasured cause or untested extrapolation"
+    reason_must_include: "What is missing or which absence phrase blocks support for the author_claim."
+
+  - code: wrong_relation
+    description: "relation_type or relation_direction conflicts with evidence verbs or vocab."
+    description_zh: "关系类型或方向错误。"
+    hit_when:
+      - "relation_type not in controlled vocab and not unknown"
+      - "relation_type == unknown for an own_finding with clear predicate in evidence"
+      - "evidence verbs imply increases but relation_type is decreases (or similar polarity clash)"
+      - "relation_direction contradicts default direction for that relation_type without justification"
+      - "subject/object appear swapped relative to evidence sentence voice"
+    miss_when:
+      - "relation_type in vocab AND direction consistent with evidence predicate"
+    reason_must_include: "Expected relation/direction vs recorded."
+
+  - code: subject_mixup
+    description: "Subject (or object) does not match the entity in the evidence snippet."
+    description_zh: "主体张冠李戴。"
+    hit_when:
+      - "subject names entity A but evidence or evidence_backed_claim reports a different named agent or population B"
+      - "subject names a care/experimental setting (inpatient/outpatient including outpatients/out-patient, in vitro/in vivo, preoperative/postoperative) that evidence/backed contradicts, and the subject's own setting is absent from that text"
+      - "a negated mention of the subject's setting in evidence/backed (not / not a|an / non- immediately before the setting word, e.g. 'not inpatient', 'not an inpatient', 'non-inpatient') does NOT count as the setting being present; contrast still hits when the opposing setting is attested. Distant 'no ... association between inpatient ...' is NOT local negation and must not be treated as denying the setting"
+      - "Do not flag only because the short evidence quote omits the subject string (e.g. a subgroup difference that never restates Compound X)"
+      - "citation_of_others attributed as own_finding subject without marking"
+    miss_when:
+      - "subject string (or clear alias) appears in minimal_evidence or evidence_backed_claim, and there is no contrasting setting"
+      - "short evidence omits the subject but does not name a competing agent, population, or contrasting setting"
+      - "evidence positively attests the subject's own setting (a negated not/non- mention alone does not count); or both members of a setting pair appear as positive attestations (comparison/subgroup, not a swap)"
+    reason_must_include: "Subject recorded vs subject in evidence."
+
+  - code: missing_source
+    description: "Source metadata or locator incomplete."
+    description_zh: "来源或定位缺失。"
+    hit_when:
+      - "locator.source_document_id missing/empty"
+      - "locator.paragraph_id missing/empty"
+      - "source.paper missing/empty AND source.identifier missing/empty"
+      - "all of authors/year/version/identifier are unreported without acknowledging search"
+    miss_when:
+      - "locator has source_document_id + paragraph_id AND source has paper or identifier (or explicit unreported with rationale)"
+    reason_must_include: "Which locator/source fields are missing."
+
+  - code: compound_not_split
+    description: "Assertion still joins multiple independently verifiable findings."
+    description_zh: "仍是复合句，未拆细。"
+    hit_when:
+      - "author_claim or evidence_backed_claim contains coordinating/contrastive/causal joiners connecting TWO numeric findings or TWO distinct predicates"
+      - "OPTIONAL prefill: split_status == compound (supplement only; looks_compound heuristic still runs)"
+    miss_when:
+      - "Single predicate / single measurable finding; joiners only inside scope phrases"
+      - "and/to only inside a confidence interval (including '95% CI, a and b'), IQR, numeric range, same-unit value list, a trailing p-value/n=/CI, a same-finding gloss such as 'with no statistically significant association', a semicolon or I2/I² inside statistical parentheses, or 'association between A and B'"
+    reason_must_include: "Which joiner and which two findings should be split."
+
+  - code: evidence_not_minimal
+    description: "minimal_evidence is not minimal (too long or packs a second finding)."
+    description_zh: "证据片段不够最小（过长或夹带第二项发现）。"
+    hit_when:
+      - "minimal_evidence longer than ~450 chars or ~80 words"
+      - "minimal_evidence looks compound and contains extra numeric findings not needed by author_claim"
+    miss_when:
+      - "Short quote that supports only this author_claim"
+    reason_must_include: "Why the snippet is not minimal."
+
+  - code: claim_evidence_conflict
+    description: "author_claim conflicts with minimal_evidence content (polarity, significance, or dose/value)."
+    description_zh: "作者主张与证据内容冲突（极性、显著性或剂量/数值）。"
+    hit_when:
+      - "author_claim polarity up/down conflicts with minimal_evidence polarity"
+      - "author_claim asserts a reliable/significant change while evidence reports non-significance (e.g., p=.27)"
+      - "author_claim attributes a significant/effective result to a dose or concentration that evidence lists as non-significant, or that is outside the set evidence marks as the only significant doses"
+    miss_when:
+      - "No clear content conflict between author_claim and minimal_evidence"
+    reason_must_include: "What the claim says vs what the evidence says."
+    note: "Different from wrong_relation, which checks relation_type vs evidence verbs."
+
+severity_default: warning
+output_field: quality_flags
+flag_item_schema:
+  required: [code, hit, reason]
+  properties:
+    code: { type: string }
+    hit: { type: boolean }
+    reason: { type: string }
+
+script: scripts/quality_check.py
+notes:
+  - "Do not silently drop flagged nanopubs; keep them and surface flags."
+  - "Agent pre-filled flags/labels are advisory; script re-evaluates independently from claim/evidence text."
+  - "overbroad and insufficient_evidence must work even when claim_overbroad / confidence / evidence_type / evidence_status are absent."
