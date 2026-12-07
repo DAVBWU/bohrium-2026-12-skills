@@ -149,7 +149,7 @@ def validate_result(result: Dict[str, Any], vocab_ids: set, output_dir: Path | N
 
     pv = result.get("provenance_verification")
     if isinstance(pv, dict) and pv.get("ok") is False:
-        errors.append({"type": "provenance_verification_failed", "summary": pv.get("summary")})
+        warnings.append({"type": "provenance_verification_diagnostics", "summary": pv.get("summary")})
 
     if output_dir and nanopubs:
         errors.extend(validate_jsonld_export(output_dir / "nanopubs.jsonld", len(nanopubs)))

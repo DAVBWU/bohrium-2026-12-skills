@@ -4,7 +4,7 @@
   "method": "conditional-verifiable-assertions-quality-checks",
   "run_status": {
     "status": "success",
-    "reason": "regenerated_example_outputs_v3",
+    "reason": "regenerated_example_outputs_v4",
     "anomalies": [],
     "human_handoff": ""
   },
@@ -1871,216 +1871,6 @@
       "EXAMPLE-nanopub-002:np013"
     ],
     "unlinked_limitations": [],
-    "nodes": [
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np001",
-        "mermaid_id": "N1__nanopub_002_np001",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-        "trust_tier": "tier1_verified_direct",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "In 48 Mandarin–English bilinguals in a laboratory silent-reading task, obj…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np002",
-        "mermaid_id": "N2__nanopub_002_np002",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-        "trust_tier": "tier1_verified_direct",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Regression-out probability from the critical verb region increased from 0.…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np003",
-        "mermaid_id": "N3__nanopub_002_np003",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
-        "trust_tier": "tier1_verified_direct",
-        "subject": "audio preview of clause type",
-        "relation_type": "associated_with",
-        "short_claim": "The clause-type × preview interaction on go-past time was not significant …"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np004",
-        "mermaid_id": "N4__nanopub_002_np004",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
-        "trust_tier": "tier2_scoped_or_inferred",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Spillover total reading time showed a 24 ms object-relative cost that did …"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np005",
-        "mermaid_id": "N5__nanopub_002_np005",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "dual-language experience",
-        "relation_type": "decreases",
-        "short_claim": "A reliable object-relative go-past cost remained in Mandarin–English adult…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np006",
-        "mermaid_id": "N6__nanopub_002_np006",
-        "discourse_role": "prior_claim",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "citation_of_others",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
-        "trust_tier": "tier2_scoped_or_inferred",
-        "subject": "Park et al. Korean–English bilingual sample",
-        "relation_type": "cites",
-        "short_claim": "This paper cites Park et al. as reporting a 62 ms object-relative penalty …"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np007",
-        "mermaid_id": "N7__nanopub_002_np007",
-        "discourse_role": "limitation",
-        "assertion_paradigm": "theoretical_proposition",
-        "statement_type": "speculation",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "continuous natural reading in classrooms",
-        "relation_type": "decreases",
-        "short_claim": "Classroom eye-tracking data are absent from this report, so further reduct…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np008",
-        "mermaid_id": "N8__nanopub_002_np008",
-        "discourse_role": "inference",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p009",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "theta-band synchronization failure in left inferior frontal cortex",
-        "relation_type": "causes",
-        "short_claim": "No EEG, MEG, or fMRI measures were collected; a cortical theta-synchroniza…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np009",
-        "mermaid_id": "N9__nanopub_002_np009",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p012",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Object-relative clauses increased go-past time by 86 ms and raised regress…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np010",
-        "mermaid_id": "N10__nanopub_002_np010",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "object-relative clauses",
-        "relation_type": "decreases",
-        "short_claim": "Object-relative clauses increase go-past time for Mandarin–English bilingu…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np011",
-        "mermaid_id": "N11__nanopub_002_np011",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "Spanish monolingual controls",
-        "relation_type": "increases",
-        "short_claim": "The +86 ms go-past contrast is reported for Mandarin–English bilinguals in…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np012",
-        "mermaid_id": "N12__nanopub_002_np012",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "",
-        "paragraph_id": "",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Mean go-past time differed by +86 ms between object-relative and subject-r…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np013",
-        "mermaid_id": "N13__nanopub_002_np013",
-        "discourse_role": "inference",
-        "assertion_paradigm": "theoretical_proposition",
-        "statement_type": "speculation",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "dual-language experience / left IFG theta failure",
-        "relation_type": "causes",
-        "short_claim": "Neither universal elimination across all bilingual readers nor a left-IFG …"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np014",
-        "mermaid_id": "N14__nanopub_002_np014",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
-        "trust_tier": "tier1_verified_direct",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Abstract reports an 86 ms object-relative go-past increase (p < .01) in th…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np015",
-        "mermaid_id": "N15__nanopub_002_np015",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "audio preview of clause type",
-        "relation_type": "associated_with",
-        "short_claim": "The clause-type × preview interaction was not significant (F(1,47) = 1.24,…"
-      },
-      {
-        "nanopub_id": "EXAMPLE-nanopub-002:np016",
-        "mermaid_id": "N16__nanopub_002_np016",
-        "discourse_role": "empirical_finding",
-        "assertion_paradigm": "empirical_triple",
-        "statement_type": "own_finding",
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
-        "trust_tier": "tier3_flagged_review",
-        "subject": "object-relative clauses",
-        "relation_type": "increases",
-        "short_claim": "Go-past time increased for object-relative clauses at the critical verb re…"
-      }
-    ],
     "edges": [
       {
         "from": "EXAMPLE-nanopub-002:np006",
@@ -2396,16 +2186,16 @@
   ],
   "change_log": [
     {
-      "at": "2026-12-07T13:22:49.937598+00:00",
+      "at": "2026-12-07T15:05:43.227302+00:00",
       "note": "loaded_nanopubs n=16 from nanopubs_quality_checked.json"
     },
     {
-      "at": "2026-12-07T13:22:49.937879+00:00",
+      "at": "2026-12-07T15:05:43.227549+00:00",
       "note": "loaded_dedup_groups n=1 from dedup_groups.json"
     },
     {
-      "at": "2026-12-07T13:22:49.939165+00:00",
-      "note": "assemble status=success reason=regenerated_example_outputs_v3"
+      "at": "2026-12-07T15:05:43.228743+00:00",
+      "note": "assemble status=success reason=regenerated_example_outputs_v4"
     }
   ],
   "output_contract_passthrough": {

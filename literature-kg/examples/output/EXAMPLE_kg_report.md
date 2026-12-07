@@ -1,6 +1,6 @@
 # Literature Knowledge Graph Audit Report — `EXAMPLE-kg-sei-operando-001`
 
-- **Run Status**: `success` — regenerated_example_outputs_v2
+- **Run Status**: `success` — regenerated_example_outputs_v3
 - **Graph Size**: `16` nodes · `12` kept edges · `1` gate-rejected edges · `4` alignment records · `3` queries
 - **Trust Tiers**: Tier 1 Verified `25` | Tier 2 Scoped/Inferred `2` | Tier 3 Flagged `1`
 - **Provenance Grounding**: ID verified `28/28` (`100.0%`), quotes grounded `28`, reported numerics verified `1/1`

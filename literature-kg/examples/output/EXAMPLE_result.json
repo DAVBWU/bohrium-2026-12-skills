@@ -4,7 +4,7 @@
   "method": "conditional-claim-nodes-gated-relations",
   "run_status": {
     "status": "success",
-    "reason": "regenerated_example_outputs_v2",
+    "reason": "regenerated_example_outputs_v3",
     "anomalies": [],
     "human_handoff": ""
   },
@@ -2408,27 +2408,27 @@
   ],
   "change_log": [
     {
-      "ts": "2026-12-07T13:47:03.358724+00:00",
+      "ts": "2026-12-07T15:07:20.073395+00:00",
       "event": "assemble_result",
       "partial": false,
       "status": "success",
-      "reason": "regenerated_example_outputs_v2"
+      "reason": "regenerated_example_outputs_v3"
     }
   ],
   "graph_export": {
     "meta": {
-      "json_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\graph_export.json",
-      "graphml_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\graph_export.graphml",
-      "jsonld_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\graph_export.jsonld",
-      "report_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\kg_report.md",
-      "obsidian_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\kg_obsidian.md",
+      "json_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json",
+      "graphml_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.graphml",
+      "jsonld_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.jsonld",
+      "report_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\kg_report.md",
+      "obsidian_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\kg_obsidian.md",
       "n_nodes": 16,
       "n_edges": 12
     },
     "format": "json_node_edge_table",
     "n_nodes": 16,
     "n_edges": 12,
-    "path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\graph_export.json"
+    "path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json"
   },
   "output_contract_passthrough": {
     "mode": "top_level_contract_coverage_audit",
@@ -2468,5 +2468,5 @@
     "n_temporal_drift_alerts": 0,
     "total_alignment_records": 4
   },
-  "graph_export_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp17s2o91s\\out\\graph_export.json"
+  "graph_export_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json"
 }

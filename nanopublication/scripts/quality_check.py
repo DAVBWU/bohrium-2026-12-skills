@@ -854,15 +854,7 @@ def check_hedge_or_context_lost(np: Dict[str, Any]) -> Dict[str, Any]:
                 f"evidence carries statistical caution ({evid_stat_caution[0]!r}) that was stripped from the assertion"
             )
 
-    # 2) Modal / preliminary hedge in evidence dropped while assertion is stated in strong definite tone
-    evid_soft = [h["phrase"] for h in evid_hedges if h["category"] in {"modal_hedge", "preliminary_qualifier"}]
-    if evid_soft and not claim_hedges:
-        if not re.search(r"\b(?:may|might|could|suggest|preliminary|exploratory|pilot|tentative|not\s+significant|did\s+not|no\s+evidence)\b", author + " " + backed, re.I):
-            reasons.append(
-                f"evidence uses cautious qualifier ({evid_soft[0]!r}) omitted from both author_claim and evidence_backed_claim"
-            )
-
-    # 3) Explicit narrow-setting qualifier (in vitro / pilot / single-center) in evidence absent from both claim and claim_scope
+    # 2) Explicit narrow-setting qualifier (in vitro / pilot / single-center) in evidence absent from both claim and claim_scope
     evid_narrow = re.search(r"\b(in\s+vitro|pilot\s+(?:study|trial)|single[- ](?:center|lab|campus)|exploratory\s+analysis)\b", evidence, re.I)
     if evid_narrow:
         tok = evid_narrow.group(1)

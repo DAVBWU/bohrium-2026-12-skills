@@ -1,6 +1,6 @@
 # Nanopublication Extraction & Audit Report — `EXAMPLE-nanopub-002`
 
-- **Run Status**: `success` — regenerated_example_outputs_v3
+- **Run Status**: `success` — regenerated_example_outputs_v4
 - **Assertions**: `16` total | Tier 1 Verified: `4` | Tier 2 Scoped/Inferred: `2` | Tier 3 Flagged: `10`
 - **Provenance Grounding**: ID verified `15/15` (`100.0%`), evidence grounded `14/15`, reported numerics verified `8/8`
 

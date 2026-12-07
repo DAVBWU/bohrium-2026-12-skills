@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command KG pipeline: [assist_authoring] -> resolve_entities -> comparability_gate -> verify_provenance -> validate_graph -> evolution/conflicts -> query_graph -> assemble/export -> validate_result."""
+"""One-command KG pipeline: [assist_authoring] -> resolve_entities -> comparability_gate -> verify_provenance -> validate_graph -> evolution/conflicts -> query_graph (or preserve Agent-authored queries) -> assemble/export -> validate_result."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from common import default_input_dir, default_output_dir, default_work_dir, ensure_dir, skill_root
+from common import default_input_dir, default_output_dir, default_work_dir, ensure_dir, load_list_any, read_json, skill_root, write_json
+from query_graph import build_supporting_paths
 
 
 def _run(script: str, argv: List[str]) -> Dict[str, Any]:
@@ -25,6 +26,35 @@ def _run(script: str, argv: List[str]) -> Dict[str, Any]:
     return {"script": script, "returncode": proc.returncode, "stdout": parsed, "stderr": (proc.stderr or "").strip() or None}
 
 
+def _enrich_existing_queries(work_dir: Path) -> bool:
+    """If the Agent already wrote >=3 substantive queries in query_results.json, preserve them and enrich supporting_paths."""
+    qp = work_dir / "query_results.json"
+    if not qp.exists():
+        return False
+    try:
+        qobj = read_json(qp)
+    except Exception:
+        return False
+    qlist = qobj.get("queries") if isinstance(qobj, dict) else (qobj if isinstance(qobj, list) else [])
+    if not isinstance(qlist, list) or len(qlist) < 3:
+        return False
+    if not all(isinstance(q, dict) and str(q.get("answer_summary") or "").strip() for q in qlist):
+        return False
+    nodes, _ = load_list_any(work_dir / "nodes_draft.json", "nodes")
+    ep = work_dir / "edges_gated.json" if (work_dir / "edges_gated.json").exists() else work_dir / "edges_draft.json"
+    edges, _ = load_list_any(ep, "edges")
+    for q in qlist:
+        if not q.get("supporting_paths"):
+            q["supporting_paths"] = build_supporting_paths(
+                q.get("subgraph_node_ids") or [],
+                q.get("subgraph_edge_ids") or [],
+                nodes,
+                edges,
+            )
+    write_json(qp, {"queries": qlist, "query_source": "agent_authored_enriched"})
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run full literature KG resolution, gating, provenance, query, export, and validation pipeline")
     ap.add_argument("--input-dir", type=Path, default=default_input_dir())
@@ -33,6 +63,7 @@ def main() -> int:
     ap.add_argument("--case", type=Path, default=None)
     ap.add_argument("--notes", type=Path, default=None, help="Optional compact reading notes JSON expanded via assist_authoring.py")
     ap.add_argument("--queries-file", type=Path, default=None)
+    ap.add_argument("--force-query", action="store_true", help="Re-run query_graph.py even if Agent-authored query_results.json already exists")
     ap.add_argument("--extra-fields", type=Path, default=None)
     ap.add_argument("--retracted-source", action="append", default=[])
     ap.add_argument("--status", default="success", choices=["success", "partial", "unknowable", "refused"])
@@ -66,10 +97,13 @@ def main() -> int:
         inc_args.extend(["--retracted-source", rs])
     stages.append(_run("incremental_update.py", inc_args))
 
-    qg_args = ["--work-dir", str(args.work_dir), "--input-dir", str(args.input_dir)]
-    if args.queries_file and args.queries_file.exists():
-        qg_args.extend(["--queries-file", str(args.queries_file)])
-    stages.append(_run("query_graph.py", qg_args))
+    if not args.force_query and not args.queries_file and _enrich_existing_queries(args.work_dir):
+        stages.append({"script": "query_graph.py", "returncode": 0, "stdout": {"preserved_agent_queries": True}, "stderr": None})
+    else:
+        qg_args = ["--work-dir", str(args.work_dir), "--input-dir", str(args.input_dir)]
+        if args.queries_file and args.queries_file.exists():
+            qg_args.extend(["--queries-file", str(args.queries_file)])
+        stages.append(_run("query_graph.py", qg_args))
 
     asm_args = [
         "--work-dir", str(args.work_dir),

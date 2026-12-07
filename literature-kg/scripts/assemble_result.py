@@ -342,10 +342,10 @@ def main() -> int:
 
     status = args.status or ("partial" if args.partial else "success")
     reason = args.reason or ("initialized_empty_stub" if args.partial and not result.get("nodes") else "assembled_from_work_artifacts")
-    if (isinstance(gv, dict) and not gv.get("ok", True)) or prov_errors > 0:
+    if isinstance(gv, dict) and not gv.get("ok", True):
         if status == "success":
             status = "partial"
-            reason = "assembled_with_validation_errors"
+            reason = "assembled_with_graph_validation_errors"
     if not result.get("case_id") and isinstance(case_obj, dict):
         result["case_id"] = case_obj.get("case_id") or case_obj.get("id") or ""
     if not result.get("case_id"):

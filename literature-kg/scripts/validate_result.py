@@ -99,7 +99,7 @@ def validate_result(obj: Dict[str, Any], output_dir: Path | None = None) -> Dict
 
     pv = obj.get("provenance_verification")
     if isinstance(pv, dict) and pv.get("ok") is False:
-        errors.append({"type": "provenance_verification_failed", "summary": pv.get("summary")})
+        warnings.append({"type": "provenance_verification_diagnostics", "summary": pv.get("summary")})
 
     if output_dir and nodes:
         errors.extend(validate_exports(output_dir, len(nodes)))

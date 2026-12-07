@@ -281,6 +281,7 @@ def main() -> int:
     ap.add_argument("--edges", type=Path, default=None)
     ap.add_argument("--alignment", type=Path, default=None)
     ap.add_argument("--paragraph-map", type=Path, default=None)
+    ap.add_argument("--auto-append-alignment", action="store_true", help="Append auto-detected candidates into alignment_log.json (off by default to keep curated alignments pristine)")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
 
@@ -297,7 +298,8 @@ def main() -> int:
     res = resolve(nodes, edges, alignment, para_map)
     write_json(args.work_dir / "nodes_draft.json", {"nodes": res["nodes"]})
     write_json(args.work_dir / "edges_draft.json", {"edges": res["edges"]})
-    write_json(args.work_dir / "alignment_log.json", {"alignment_log": res["alignment_log"]})
+    if args.auto_append_alignment or not align_p.exists():
+        write_json(args.work_dir / "alignment_log.json", {"alignment_log": res["alignment_log"]})
     write_json(
         args.work_dir / "entity_resolution_report.json",
         {
@@ -305,6 +307,7 @@ def main() -> int:
             "abbreviations_mined": res["abbreviations_mined"],
             "normalized_predicates": res["normalized_predicates"],
             "temporal_drift_alerts": res["temporal_drift_alerts"],
+            "candidate_alignments": [a for a in res["alignment_log"] if a.get("auto_detected")],
         },
     )
     print(json.dumps({"wrote": str(args.work_dir / "entity_resolution_report.json"), **res["summary"]}, ensure_ascii=False))

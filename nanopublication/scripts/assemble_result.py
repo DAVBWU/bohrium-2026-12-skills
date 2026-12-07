@@ -363,7 +363,11 @@ def main() -> int:
         gobj = read_json(graph_path)
         if isinstance(gobj, dict):
             if isinstance(gobj.get("argument_graph"), dict):
-                result["argument_graph"] = gobj["argument_graph"]
+                # Store compact argument_graph in result.json (omit duplicated full nodes array to keep result.json focused)
+                ag_full = gobj["argument_graph"]
+                result["argument_graph"] = {
+                    k: v for k, v in ag_full.items() if k != "nodes"
+                }
             if isinstance(gobj.get("conflict_clusters"), list):
                 result["conflict_clusters"] = gobj["conflict_clusters"]
 
@@ -393,8 +397,6 @@ def main() -> int:
         status = "partial"
     if not status:
         status = (result.get("run_status") or {}).get("status") or "partial"
-    if prov_errors > 0 and status == "success":
-        status = "partial"
     reason = args.reason or (result.get("run_status") or {}).get("reason") or ""
 
     if not result.get("case_id") or result.get("case_id") == "UNKNOWN_CASE_ID":

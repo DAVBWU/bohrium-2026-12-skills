@@ -321,33 +321,35 @@ def segment_file(
         except Exception as exc:  # noqa: BLE001
             anomalies.append({"type": "json_parse_failed", "path": str(path), "detail": str(exc)})
             return [], anomalies
-        if isinstance(obj, dict) and isinstance(obj.get("documents"), list) and len(obj["documents"]) >= 2:
-            if all(isinstance(d, dict) and (d.get("source_document_id") or d.get("id") or d.get("doc_id")) for d in obj["documents"]):
-                bundled = []
-                for d in obj["documents"]:
-                    sub_id = str(d.get("source_document_id") or d.get("doc_id") or d.get("id"))
-                    ps = _collect_json_paragraphs(d, str(path))
-                    if not ps:
-                        txt = str(d.get("text") or d.get("body") or json.dumps(d, ensure_ascii=False, indent=2))
-                        ps = [
-                            {
-                                "paragraph_id": f"{sub_id}:p{i:03d}",
-                                "text": p,
-                                "page": "unreported",
-                                "figure_or_table": "unreported",
-                                "source_path": str(path),
-                                "source": "generated_stable_split",
-                            }
-                            for i, p in enumerate(split_paragraphs(txt), start=1)
-                        ]
-                    bundled.append((sub_id, ps))
-                return bundled, anomalies
+        if isinstance(obj, dict):
+            for list_key in ("documents", "papers", "articles", "sources"):
+                if isinstance(obj.get(list_key), list) and len(obj[list_key]) >= 2:
+                    if all(isinstance(d, dict) and (d.get("source_document_id") or d.get("source_id") or d.get("id") or d.get("doc_id")) for d in obj[list_key]):
+                        bundled = []
+                        for d in obj[list_key]:
+                            sub_id = str(d.get("source_document_id") or d.get("source_id") or d.get("doc_id") or d.get("id"))
+                            ps = _collect_json_paragraphs(d, str(path))
+                            if not ps:
+                                txt = str(d.get("text") or d.get("body") or json.dumps(d, ensure_ascii=False, indent=2))
+                                ps = [
+                                    {
+                                        "paragraph_id": f"{sub_id}:p{i:03d}",
+                                        "text": p,
+                                        "page": "unreported",
+                                        "figure_or_table": "unreported",
+                                        "source_path": str(path),
+                                        "source": "generated_stable_split",
+                                    }
+                                    for i, p in enumerate(split_paragraphs(txt), start=1)
+                                ]
+                            bundled.append((sub_id, ps))
+                        return bundled, anomalies
 
         existing = _collect_json_paragraphs(obj, str(path))
         if existing:
             native_id = (
                 override_doc_id
-                or (str(obj.get("source_document_id")) if isinstance(obj, dict) and obj.get("source_document_id") else None)
+                or (str(obj.get("source_document_id") or obj.get("source_id")) if isinstance(obj, dict) and (obj.get("source_document_id") or obj.get("source_id")) else None)
                 or doc_id
             )
             return [(native_id, existing)], anomalies
