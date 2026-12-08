@@ -158,12 +158,19 @@ def validate_result(result: Dict[str, Any], vocab_ids: set, output_dir: Path | N
         if key not in result:
             warnings.append({"type": "missing_optional_top_level", "field": key})
 
+    ocp = result.get("output_contract_passthrough")
+    if isinstance(ocp, dict) and ocp.get("empty_or_null_keys"):
+        warnings.append({"type": "unfilled_output_contract_keys", "keys": ocp["empty_or_null_keys"]})
+
+    ver = result.get("verification")
     return {
         "ok": len(errors) == 0,
         "n_errors": len(errors),
         "n_warnings": len(warnings),
         "errors": errors,
         "warnings": warnings,
+        "verification_passed": ver.get("passed_count") if isinstance(ver, dict) else None,
+        "verification_total": ver.get("total_checks") if isinstance(ver, dict) else None,
     }
 
 

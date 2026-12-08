@@ -118,8 +118,9 @@ def main() -> int:
         asm_args.extend(["--consensus", str(args.consensus)])
     if prov_path.exists():
         asm_args.extend(["--provenance", str(prov_path)])
-    if args.extra_fields and args.extra_fields.exists():
-        asm_args.extend(["--extra-fields", str(args.extra_fields)])
+    extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
+    if extra_p:
+        asm_args.extend(["--extra-fields", str(extra_p)])
     if args.uncertainties and args.uncertainties.exists():
         asm_args.extend(["--uncertainties", str(args.uncertainties)])
     if args.case_id:

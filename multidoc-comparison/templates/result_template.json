@@ -4,6 +4,8 @@
   "method": "two-level-alignment-conditional-consensus",
   "run_status": {
     "status": "partial",
+    "parse_status": "ok",
+    "case_status": "incomplete",
     "reason": "template_initialized",
     "anomalies": [],
     "human_handoff": ""
@@ -13,6 +15,7 @@
   "conflict_attributions": [],
   "conditional_consensus": [],
   "provenance_verification": {},
+  "verification": {},
   "synthesis_notes": "",
   "sources": [],
   "uncertainty": [],

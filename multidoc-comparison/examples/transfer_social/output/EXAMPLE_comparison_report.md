@@ -1,13 +1,25 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-SOC-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` — completed_two_level_alignment_and_triple_verification
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — bundled_example_verified
 - **Example Tag**: `EXAMPLE_ONLY_transfer_social`
 - **Deterministic Provenance Verification**: ID verified `49/49` cells (`100.0%`), Quote grounded `49/49`, Reported numerics grounded `3/3`
 
+## 0. Automated Verification Ledger (`6/7` passed)
+
+| Check | Status | Evidence / Count |
+| :--- | :---: | :--- |
+| `contract_coverage` | `pass` | Populated 9/9 output_contract keys |
+| `multi_document_matrix_schema` | `pass` | documents=3, matrix_cells=49, matrix_errors=0 |
+| `provenance_and_quote_grounding` | `pass` | id_verified=49/49, quote_grounded=49/49 (rate=1.0) |
+| `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 3/3 |
+| `comparability_gates_and_no_illegal_pooling` | `warn` | gate_rows=27, conflict_attributions=3, anti_pooling_violations=1 |
+| `question_scoped_consensus_legality` | `pass` | consensus_entries=3, consensus_hard_errors=0 |
+| `claim_audit_and_report_exports` | `pass` | claim_overbroad_audit=0, uncertainty=4 |
+
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-EXAMPLE ONLY: S1 (78) vs S3 (72) is true_contradiction under matched grade-8 remote math gates; S1 (math 0-100) vs S2 (GPA 0-4) is false_conflict with illegal mixed average blocked; S3 overstates S1 (citation_distortion).
+Derived strictly from verified comparison matrix, comparability gates, and conditional consensus.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 

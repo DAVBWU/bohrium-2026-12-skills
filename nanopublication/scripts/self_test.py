@@ -697,6 +697,106 @@ class TestNanopubSkill(unittest.TestCase):
             csl_obj = json.loads(csl_part)
             self.assertEqual(csl_obj[0]["DOI"], "10.1000/hist.2025")
 
+    def test_15_contract_alias_mirroring_verification_ledger_and_case_status(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            case_obj = {
+                "case_id": "NP-CONTRACT-15",
+                "output_contract": {
+                    "type": "object",
+                    "properties": {
+                        "case_id": {"type": "string"},
+                        "nanopublications": {"type": "array"},
+                        "evidence": {"type": "array"},
+                        "quality_checks": {"type": "object"},
+                        "summary": {"type": "string"},
+                        "status": {"type": "string"},
+                        "verification": {"type": "object"},
+                        "exports": {"type": "object"},
+                    },
+                    "required": ["case_id", "nanopublications", "evidence", "quality_checks", "summary", "status", "verification", "exports"],
+                },
+            }
+            (in_dir / "case.json").write_text(json.dumps(case_obj), encoding="utf-8")
+            (in_dir / "material.json").write_text(
+                json.dumps(
+                    {
+                        "paragraphs": [
+                            {"source_id": "DOC1", "paragraph_id": "p1", "text": "Catalyst Y increased yield by 22% (p = 0.003, n = 40)."},
+                            {"source_id": "DOC2", "paragraph_id": "p1", "text": "Baseline Z achieved 61% yield under standard conditions."},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            chk = common.read_json(work_dir / "contract_checklist.json")
+            self.assertIn("nanopublications", [d["key"] for d in chk["output_contract_details"]])
+
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            self.assertIn("DOC1", pmap["by_document"])
+            self.assertIn("DOC2", pmap["by_document"])
+
+            draft_p = work_dir / "draft.json"
+            draft_p.write_text(
+                json.dumps(
+                    {
+                        "nanopubs": [
+                            {
+                                "nanopub_id": "NP-CONTRACT-15:np001",
+                                "author_claim": "Catalyst Y increased yield by 22% (p = 0.003, n = 40).",
+                                "evidence_backed_claim": "Catalyst Y increased yield by 22% (p = 0.003, n = 40).",
+                                "claim_scope": "n = 40; p = 0.003",
+                                "claim_overbroad": {"value": "no", "reason": "Scoped to reported sample."},
+                                "statement_type": "own_finding",
+                                "subject": "Catalyst Y",
+                                "object": "yield (+22%)",
+                                "relation_type": "increases",
+                                "relation_direction": "subject_to_object",
+                                "minimal_evidence": "Catalyst Y increased yield by 22% (p = 0.003, n = 40).",
+                                "evidence_type": "direct_evidence",
+                                "locator": {"source_document_id": "DOC1", "paragraph_id": "p1", "page": "unreported", "figure_or_table": "unreported", "formula_or_equation": "unreported"},
+                                "source": {"paper": "Catalyst Study", "authors": "A. One", "year": "2026", "version": "v1", "identifier": "10.1/cat"},
+                                "confidence": "reported",
+                                "confidence_rationale": "Direct empirical result.",
+                                "quality_flags": [],
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--nanopubs", str(draft_p),
+                    "--case", str(in_dir / "case.json"),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--status", "success",
+                    "--reason", "contract_test",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            ocp = res["output_contract_passthrough"]
+            self.assertTrue(ocp["all_keys_populated"], f"Empty keys: {ocp['empty_or_null_keys']}")
+            self.assertEqual(len(res["nanopublications"]), 1)
+            self.assertEqual(len(res["evidence"]), 1)
+            self.assertEqual(res["status"], "success")
+            self.assertEqual(res["run_status"]["parse_status"], "ok")
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            self.assertTrue(res["verification"]["overall_pass"])
+            self.assertEqual(res["verification"]["passed_count"], 7)
+            rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
+            self.assertIn("Automated Verification Ledger (`7/7` passed)", rep_md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

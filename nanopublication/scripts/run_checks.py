@@ -43,6 +43,7 @@ def main() -> int:
     ap.add_argument("--case", type=Path, default=None, help="case.json / workorder path")
     ap.add_argument("--paragraph-map", type=Path, default=None)
     ap.add_argument("--extra-fields", type=Path, default=None)
+    ap.add_argument("--case-id", default="", help="Optional case_id override when only task.md exists")
     ap.add_argument("--anomalies-json", type=Path, default=None)
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
     ap.add_argument("--output-dir", type=Path, default=default_output_dir())
@@ -114,8 +115,11 @@ def main() -> int:
         asm_args.extend(["--provenance", str(prov_path)])
     if graph_path.exists():
         asm_args.extend(["--graph", str(graph_path)])
-    if args.extra_fields and args.extra_fields.exists():
-        asm_args.extend(["--extra-fields", str(args.extra_fields)])
+    extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
+    if extra_p:
+        asm_args.extend(["--extra-fields", str(extra_p)])
+    if args.case_id:
+        asm_args.extend(["--case-id", args.case_id])
     if args.anomalies_json and args.anomalies_json.exists():
         asm_args.extend(["--anomalies-json", str(args.anomalies_json)])
     if args.status:

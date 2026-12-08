@@ -14,61 +14,13 @@ description: >
 
 # Two-Level Alignment + Conditional Consensus
 
-Method / 方法: 两级对齐 + 确定性核验 + 条件化共识.
+**First action before any extraction:** Read `/input/comparison-workorder.json` (or `/input/case.json`) `output_contract` and `/input/task.md` verbatim. Record every required output filename, exact top-level JSON key in `output_contract`, authoritative `source_document_id`, extra comparability dimensions, and every comparison question so no contract field is ever left `null` or empty.
 
-Follow four concrete steps:
-1. **Extract per paper**: Fill the same fields for each paper (with `arm_id` if a paper has multiple metrics or experimental arms) into per-paper JSON shards under `/app/work/extractions/`.
-2. **Run comparability gates**: Check unit conversions, normalized keys, pairwise conflict attributions, and anti-pooling rules deterministically.
-3. **Verify provenance & consensus**: Check every `source_document_id`, `paragraph_id`, quote, and reported number against `paragraph_map.json`, then validate question-scoped consensus (`true_agreement`, `false_conflict`, `true_contradiction`, `citation_distortion`, `unreported_or_unknowable`).
-4. **Assemble & render**: Write `/app/output/result.json` covering all `output_contract` fields, plus readable `/app/output/comparison_report.md` and `/app/output/comparison_matrix.csv`.
+Method / 方法: 合同先行 + 两级对齐（共同字段矩阵 + 可比性门禁）+ 确定性原文核验 + 条件化共识与七项核验账本.
 
-## Runtime paths & budget
+## Workflow
 
-| Role | Official path | Local override (dev) |
-|------|---------------|----------------------|
-| Skill root | `/skills/weekly-skill` | directory containing this `SKILL.md` |
-| Input | `/input/` | `MULTIDOC_INPUT_DIR` |
-| Work | `/app/work` | `MULTIDOC_WORK_DIR` |
-| Output | `/app/output` (`result.json`, `comparison_report.md`, `comparison_matrix.csv`) | `MULTIDOC_OUTPUT_DIR` |
-
-- Scripts use **Python 3 stdlib only** (`python3 -B`), no network, no external packages.
-- Budget: **64** model requests, **900** seconds, **16,384** tokens/response (incl. reasoning).
-- Write an honest partial `result.json` early. Extract one paper per shard on 5–10 paper sets, and use `scripts/run_checks.py` to run all checks and assembly in one command.
-
-## Files in this Skill
-
-- `field_dictionary.yaml` — shared field definitions, `arm_id`, claim fields, normalized keys
-- `gate_and_consensus_rules.yaml` — default gates, unit rules, consensus classes, illegality checks
-- `schemas/output_schema.json` — extensible result schema (`additionalProperties: true`)
-- `templates/result_template.json` — empty result scaffold
-- `scripts/discover_input.py` — scans `/input/`, reads authoritative `source_document_id`s, questions, `output_contract` keys, and local PDF tools
-- `scripts/segment_paragraphs.py` — parses JATS XML (`<p id>`), nested/multi-doc JSON, Markdown/Text, and PDFs (`--ingest-text`) while preserving native IDs
-- `scripts/comparability_gate.py` — multi-arm gates, unit conversion, domain-agnostic `protocol_key` synthesis, `conflict_attributions`, anti-pooling check
-- `scripts/verify_provenance.py` — verifies IDs, cross-paper ownership, quotes, and reported numbers against `paragraph_map.json`
-- `scripts/validate_consensus.py` — checks question-scoped gates, `both_unreported` blocking, `>= 2` docs, dual-doc `citation_distortion`, and workorder question coverage
-- `scripts/assemble_result.py` — schema-safe `output_contract` assembly (`--extra-fields`), idempotent `--merge-existing`, auto-derives `uncertainty`, triggers report/CSV rendering
-- `scripts/render_report.py` — writes `comparison_report.md` and `comparison_matrix.csv` from `result.json`
-- `scripts/run_checks.py` — runs gates + provenance + consensus + assemble + render in one command
-- `scripts/self_test.py` — local regression test suite
-- `USAGE.md` — bilingual operator guide
-- `examples/` — **EXAMPLE ONLY** synthetic cases (materials + social science)
-
-## Hard rules
-
-1. **Discover first**: Run `discover_input.py` before assuming filenames. Prefer `comparison-workorder.json`; also accept `case.json` + `task.md`. Use the exact `source_document_id` from the workorder/manifest.
-2. **Read real files & keep native IDs**: Never infer values from filenames or labels. Preserve native JATS XML / JSON `paragraph_id` verbatim; only use generated IDs when none exist.
-3. **Ground every cell & citation**: Every cell and evidence item needs exact `source_document_id`, `paragraph_id`, `quote_or_locator`, and honest `confidence` (`reported` | `inferred` | `unreported`). Never tag converted or calculated numbers as `reported` — `verify_provenance.py` flags missing numbers.
-4. **Separate multiple arms/metrics**: When one paper reports multiple experimental arms, datasets, or metrics, set distinct `arm_id` values so cells do not overwrite each other.
-5. **Gate before pooling**: Run comparability gates on `task`, `metric`, `units`, `material`, `pollutant`, `budget`, `sample_population`, `protocol`, `dataset_version`, plus all dimensions named by the workorder. Never hardcode a single domain.
-6. **No illegal pooling**: Keep all `not_comparable`, `unreported`, and `both_unreported` rows. Never average, pool, or rank across failed gates.
-7. **Question-scoped consensus**: List `required_gate_dimensions` for each question and involve `>= 2` distinct documents. `true_agreement` / `true_contradiction` require `comparable` or `comparable_in_subset` on all `required_gate_dimensions` (`both_unreported` on a required dimension blocks elevation). `citation_distortion` must cite locators in **both** papers.
-8. **Separate author claims from evidence**: Extract `author_claim`, `evidence_backed_claim`, `claim_scope`, and `claim_overbroad` (`yes` | `no` | `unknowable` + `reason`). Over-broad claims go into `claim_overbroad_audit`, not the five consensus classes.
-9. **Cover `output_contract`**: Check `workorder_summary.output_contract_keys`. If the workorder specifies custom top-level keys, write them to `/app/work/contract_fields.json` and pass `--extra-fields`. Never invent official contract field names or silently leave required fields `null`.
-10. **Honest failure**: A single-paper summary does not satisfy this task. Never invent missing measurements, PDF text, or benchmark scores.
-
-## Procedure (Agent)
-
-### Step 1 — Discover inputs, segment paragraphs, write early stub
+### Step 1 — Discover contract, authoritative IDs, segment paragraphs, and write early stub
 
 ```bash
 mkdir -p /app/work/extractions /app/output
@@ -80,24 +32,16 @@ python3 -B /skills/weekly-skill/scripts/assemble_result.py \
   --output-dir /app/output --work-dir /app/work --no-render
 ```
 
-*(Pass the actual workorder path from `input_manifest.json` if different.)*
+*(Pass the actual workorder/case path from `input_manifest.json` if different.)*
 
-Read `/app/work/input_manifest.json` and `task.md` (if present). Note `case_id`, `authoritative_documents`, `comparison_questions`, `output_contract_keys`, `extra_gate_dimensions`, and any `paragraph_map.json` anomalies.
+Inspect `/app/work/contract_checklist.json`, `/app/work/input_manifest.json`, `/input/task.md`, and `/app/work/paragraph_map.json`:
+- Record `case_id`, all `output_contract_details` keys, `authoritative_source_ids`, `comparison_questions`, `extra_gate_dimensions`, and `has_pdf`.
+- **PDFs:** If a PDF reports `pdf_needs_runtime_parse`, run environment `pdf-text` / `pdf-render` / `ocr` on the real file, save text to `/app/work/<doc_id>.txt`, and ingest via `segment_paragraphs.py --work-dir /app/work --ingest-text <source_document_id> /app/work/<doc_id>.txt`.
+- **Fewer than 2 corpus documents:** Set `run_status.status="refused"` (or `"unknowable"`), explain why in `reason`, write `result.json`, and stop.
 
-**PDFs:** If a PDF reports `pdf_needs_runtime_parse`, run the environment's `pdf-text` / `pdf-render` / `ocr` tool on the actual file, save text to `/app/work/<doc_id>.txt`, and ingest it:
+### Step 2 — Extract Level-1 common-field shards per paper
 
-```bash
-python3 -B /skills/weekly-skill/scripts/segment_paragraphs.py \
-  --work-dir /app/work --ingest-text <source_document_id> /app/work/<doc_id>.txt
-```
-
-If reading still fails, log `pdf_parse_failed` or `chart_unreadable` in `run_status.anomalies`, mark unread cells `unreported`, set `human_handoff`, and still emit a partial `result.json`.
-
-**Fewer than 2 corpus documents:** Set `run_status.status=refused` (or `unknowable`), explain why, write `result.json`, and stop.
-
-### Step 2 — Extract per-paper shards (Level-1 alignment)
-
-Using `field_dictionary.yaml`, write one file per paper to `/app/work/extractions/<source_document_id>.json`:
+Using `field_dictionary.yaml`, read every supplied paper and write one JSON shard per paper into `/app/work/extractions/<source_document_id>.json`:
 
 ```json
 {
@@ -109,7 +53,7 @@ Using `field_dictionary.yaml`, write one file per paper to `/app/work/extraction
       "value": 95,
       "unit": "%",
       "definition_or_operationalization": "exact definition from paper",
-      "paragraph_id": "<exact paragraph_id from paragraph_map.json>",
+      "paragraph_id": "<exact native paragraph_id from paragraph_map.json>",
       "quote_or_locator": "<short verbatim quote from that paragraph>",
       "confidence": "reported"
     }
@@ -117,9 +61,13 @@ Using `field_dictionary.yaml`, write one file per paper to `/app/work/extraction
 }
 ```
 
-Cover `object`, `data`, `method`, `condition`, `metric`, `conclusion`, `limitation`, plus `author_claim`, `evidence_backed_claim`, `claim_scope`, and `claim_overbroad`. Include short normalized `comparable_key` (or `condition.protocol_key` / `data.sample_population_key`) for `protocol` and `sample_population`.
+Extraction rules:
+- Cover `object`, `data`, `method`, `condition`, `metric`, `conclusion`, `limitation`, plus `author_claim`, `evidence_backed_claim`, `claim_scope`, and `claim_overbroad` (`yes` | `no` | `unknowable` + `reason`).
+- Include short normalized `comparable_key` (or `condition.protocol_key` / `data.sample_population_key`) for `protocol`, `sample_population`, `material`, `pollutant`, `budget`, `dataset_version`, and all `extra_gate_dimensions`.
+- Use distinct `arm_id` values when one paper reports multiple experimental arms, datasets, or metrics so cells do not overwrite each other.
+- Never tag converted or calculated numbers as `reported` — mark them `inferred`.
 
-Checkpoint extractions and inspect gates + provenance:
+Checkpoint extractions and run comparability gates + provenance diagnostics:
 
 ```bash
 python3 -B /skills/weekly-skill/scripts/run_checks.py \
@@ -129,60 +77,72 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --status partial --reason "level1_extractions_and_gates_done"
 ```
 
-Read `/app/work/provenance_verification.json` and `/app/work/comparability_gates.json`. `verify_provenance.py` emits non-blocking diagnostics: fix any `cross_document_paragraph_mismatch` or `reported_numeric_not_in_paragraph` once, and review `conflict_attributions` and `unit_conversion`. Do not waste turns looping on non-blocking warnings for unindexed PDFs or figure/table locators.
+Review `/app/work/provenance_verification.json` and `/app/work/comparability_gates.json`. `verify_provenance.py` emits non-blocking diagnostics: fix any `cross_document_paragraph_mismatch` or `reported_numeric_not_in_paragraph` once, inspect `conflict_attributions` and `unit_conversion`, and do not waste turns looping on non-blocking warnings for unindexed PDFs or figure/table locators.
 
-### Step 3 — Draft conditional consensus & custom contract fields
+### Step 3 — Draft question-scoped conditional consensus & custom contract fields
 
-Write `/app/work/consensus_draft.json` (`{"conditional_consensus": [...]}`) covering every question in `workorder.comparison_questions`:
+1. Write `/app/work/consensus_draft.json` (`{"conditional_consensus": [...]}`) covering **every** question in `contract_checklist.json` / `workorder.comparison_questions`:
 
 | Class | Meaning |
-|-------|---------|
+|---|---|
 | `true_agreement` | Required gates pass AND `>= 2` docs align |
 | `false_conflict` | Surface disagreement BUT required gates fail / unreported |
 | `true_contradiction` | Required gates pass AND `>= 2` docs conflict (never on failed or `both_unreported` required dims) |
 | `citation_distortion` | Later paper skews/overstates earlier paper (must cite locators in **both** papers) |
-| `unreported_or_unknowable` | Insufficient evidence; state what is missing |
+| `unreported_or_unknowable` | Insufficient evidence; explicitly state what is missing |
 
-Each entry needs: `question_id`, `classification`, `gate_status`, `required_gate_dimensions`, `document_ids`, `author_claim_layer`, `evidence_backed_layer`, `explanation`, and `evidence[{source_document_id, paragraph_id, quote_or_locator}]`.
+Each entry needs: `question_id`, `classification`, `gate_status`, `required_gate_dimensions`, `document_ids` (`>= 2` distinct base docs for cross-doc classes), `author_claim_layer`, `evidence_backed_layer`, `explanation`, and `evidence[{source_document_id, paragraph_id, quote_or_locator}]`.
 
-If the workorder defines custom `output_contract` fields, write them to `/app/work/contract_fields.json`.
+2. If `contract_checklist.json` lists custom top-level keys in `output_contract`, write grounded values to `/app/work/contract_fields.json`. `assemble_result.py` automatically loads `/app/work/contract_fields.json` and mirrors common alias keys (`matrix`, `comparison_table`, `gates`, `conflicts`, `consensus`, `answers`, `summary`, `evidence`, `status`, `verification`, `uncertainties`, `exports`).
 
-### Step 4 — Verify, assemble final `result.json`, and render reports
+### Step 4 — Verify, assemble final `result.json`, and render Markdown + CSV reports
 
 ```bash
 python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --extractions /app/work/extractions \
   --workorder /input/comparison-workorder.json \
   --consensus /app/work/consensus_draft.json \
+  --extra-fields /app/work/contract_fields.json \
   --work-dir /app/work --output-dir /app/output \
   --status success \
   --reason "completed_two_level_alignment" \
-  --synthesis-notes "Concise summary derived only from matrix, gates, and consensus"
+  --synthesis-notes "Concise summary derived strictly from verified matrix, gates, and conditional consensus."
 ```
 
-*(Add `--extra-fields /app/work/contract_fields.json` if needed, `--case-id <id>` if only `task.md` exists without a JSON workorder, and `--synthesis /app/work/proposed_pools.json` if checking candidate aggregations.)*
+*(Omit `--extra-fields` if unnecessary; pass `--case-id <id>` if only `task.md` exists without a JSON workorder; add `--synthesis /app/work/proposed_pools.json` if testing candidate aggregations against anti-pooling rules.)*
 
-If `run_checks.py` returns non-zero (consensus legality or matrix schema error), fix only the flagged entries and re-run once.
+### Step 5 — Inspect verification ledger and fix any failing check once
 
-### Step 5 — Final check before finish
+Check `verification`, `run_status.case_status`, and `output_contract_passthrough` in `/app/output/result.json` plus `/app/work/consensus_validation.json`. If `run_checks.py` returns non-zero (consensus legality or matrix schema error) or `unfilled_contract_keys` is non-empty, fix only the flagged items and re-run `run_checks.py` once.
 
-- [ ] `case_id` exact and all `output_contract` keys populated
-- [ ] `provenance_verification.ok == true` (no bad IDs, cross-paper mix-ups, or missing reported numbers)
-- [ ] `anti_pooling_violations` empty; no averages/ranks across failed gates
-- [ ] `consensus_validation.ok == true` (all workorder questions covered, dual locators on `citation_distortion`)
-- [ ] `claim_overbroad_audit` populated for any `claim_overbroad=yes` cells
-- [ ] `/app/output/result.json`, `/app/output/comparison_report.md`, and `/app/output/comparison_matrix.csv` written
+## Validation
 
-## Run status values
+Every final `/app/output/result.json` embeds a top-level `verification` ledger (also rendered at the top of `/app/output/comparison_report.md`) auditing 7 deterministic checks:
 
-| status | When |
-|--------|------|
-| `success` | Required fields extracted, checks passed, contract covered |
-| `partial` | Some docs/fields unreadable or incomplete; limits and `human_handoff` stated |
-| `unknowable` | Evidence insufficient to decide key questions |
-| `refused` | Fewer than 2 corpus documents or prohibited fabrication requested |
+1. **`contract_coverage`**: 100% of `output_contract` required keys are present and non-empty (`empty_or_null_keys == []`); `run_status.case_status` is `"complete"` only when contract coverage, matrix schema, and consensus legality all pass.
+2. **`multi_document_matrix_schema`**: `>= 2` distinct documents present in `sources` and `comparison_matrix`, with 0 schema errors (`missing_field`, `bad_confidence`, `inferred_as_reported`).
+3. **`provenance_and_quote_grounding`**: Exact `source_document_id`, native `paragraph_id`, and verbatim `quote_or_locator` verified against `paragraph_map.json` with 0 cross-paper misattributions.
+4. **`numeric_grounding`**: Reported numeric values in `confidence == "reported"` cells match numbers in their cited paragraphs.
+5. **`comparability_gates_and_no_illegal_pooling`**: Pairwise comparability gates computed across `task`, `metric`, `units`, `material`, `pollutant`, `budget`, `sample_population`, `protocol`, `dataset_version` (+ workorder dimensions), all `not_comparable`/`unreported`/`both_unreported` rows retained, and `anti_pooling_violations == 0`.
+6. **`question_scoped_consensus_legality`**: All workorder questions covered; `true_agreement` / `true_contradiction` pass all `required_gate_dimensions` (blocked by `both_unreported`); `citation_distortion` cites locators in both papers; 0 hard consensus validation errors.
+7. **`claim_audit_and_report_exports`**: Over-broad author claims separated into `claim_overbroad_audit`, uncertainties declared, and `/app/output/result.json`, `/app/output/comparison_report.md`, and `/app/output/comparison_matrix.csv` written.
 
-## Language
+## Failure modes
 
-Skill body and canonical JSON field names: **English** primary. Critical rules may be bilingual.
-Operator guide `USAGE.md`: Chinese + English.
+| Symptom / Edge Case | Required Action |
+|---|---|
+| `output_contract` key still in `empty_or_null_keys` | Fill exact key in `/app/work/contract_fields.json` and re-run `run_checks.py`; if unavailable from corpus, state explicit gap in `uncertainty` and keep `case_status="incomplete"`/`"blocked"`. |
+| Fewer than 2 corpus documents | Refuse single-paper comparison (`status="refused"` or `"unknowable"`), explain clearly, write `result.json`. |
+| PDF cannot be auto-extracted (`pdf_needs_runtime_parse`) | Run environment `pdf-text`/`pdf-render`/`ocr` and `--ingest-text`; if still unreadable, log `pdf_parse_failed`/`chart_unreadable`, mark unread cells `unreported`, set `parse_status="partial"`, `status="partial"`, and `human_handoff`. |
+| Missing JSON workorder (only `task.md` present) | Pass `--case-id <id_from_task_md>` to `run_checks.py` and satisfy all questions/keys in `task.md`. |
+| Surface disagreement across different dyes/datasets/budgets/protocols | Keep failed gates intact; classify as `false_conflict` (never `true_contradiction` and never average/pool/rank across failed gates). |
+| `both_unreported` on a required gate dimension | Do NOT elevate to `true_contradiction` or `true_agreement`; classify as `unreported_or_unknowable` or narrow `required_gate_dimensions` only if truly irrelevant. |
+| Author claim overstates empirical scope (`claim_overbroad=yes`) | Record both `author_claim` and `evidence_backed_claim`; let `assemble_result.py` collect into `claim_overbroad_audit` rather than conflating with consensus classes. |
+| `citation_distortion` citing only the later paper | Locate and cite the exact original paragraph in the cited earlier paper so dual-document locators are present. |
+
+## Runtime paths & budget
+
+- **Skill root**: `/skills/weekly-skill` (local dev: directory containing this `SKILL.md`)
+- **Paths**: Input `/input/` (`MULTIDOC_INPUT_DIR`) · Work `/app/work` (`MULTIDOC_WORK_DIR`) · Output `/app/output` (`MULTIDOC_OUTPUT_DIR`)
+- **Execution budget**: **64** model requests · **900** seconds · **16,384** tokens/response (including reasoning) · **Python 3 stdlib only** (`python3 -B`), offline.
+- Write the early partial `result.json` stub in Step 1, shard 5–10 paper sets by one file per paper under `/app/work/extractions/`, and run `scripts/run_checks.py` to execute gates, provenance, consensus validation, assembly, and rendering in one call.

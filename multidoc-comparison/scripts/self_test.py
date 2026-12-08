@@ -524,6 +524,120 @@ class TestMultiDocSkill(unittest.TestCase):
             self.assertEqual(res["run_status"]["status"], "success")
             self.assertEqual(res["run_status"]["human_handoff"], "")
 
+    def test_11_contract_alias_mirroring_verification_ledger_and_case_status(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+
+            wo = {
+                "case_id": "MD-CONTRACT-11",
+                "documents": [
+                    {"source_document_id": "P1", "path": "material.json"},
+                    {"source_document_id": "P2", "path": "material.json"},
+                ],
+                "comparison_questions": [{"question_id": "Q1", "text": "Compare removal efficiency across P1 and P2."}],
+                "output_contract": {
+                    "type": "object",
+                    "properties": {
+                        "case_id": {"type": "string"},
+                        "comparison_table": {"type": "array"},
+                        "gates": {"type": "array"},
+                        "consensus": {"type": "array"},
+                        "summary": {"type": "string"},
+                        "evidence": {"type": "array"},
+                        "status": {"type": "string"},
+                        "verification": {"type": "object"},
+                    },
+                    "required": ["case_id", "comparison_table", "gates", "consensus", "summary", "evidence", "status", "verification"],
+                },
+            }
+            (in_dir / "comparison-workorder.json").write_text(json.dumps(wo), encoding="utf-8")
+            (in_dir / "material.json").write_text(
+                json.dumps(
+                    {
+                        "paragraphs": [
+                            {"source_id": "P1", "paragraph_id": "p1", "text": "Catalyst A removed 95% of RhB dye in 60 min."},
+                            {"source_id": "P2", "paragraph_id": "p1", "text": "Catalyst B removed 41% of MB dye in 60 min."},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            chk = common.read_json(work_dir / "contract_checklist.json")
+            self.assertIn("comparison_table", [d["key"] for d in chk["output_contract_details"]])
+
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            self.assertIn("P1", pmap["by_document"])
+            self.assertIn("P2", pmap["by_document"])
+
+            ext_p = work_dir / "extractions.json"
+            common.write_json(
+                ext_p,
+                [
+                    {"field_path": "object.object_name", "value": "dye_removal", "source_document_id": "P1", "paragraph_id": "p1", "quote_or_locator": "removed 95% of RhB dye", "confidence": "reported"},
+                    {"field_path": "condition.pollutant", "value": "RhB", "source_document_id": "P1", "paragraph_id": "p1", "quote_or_locator": "RhB dye", "confidence": "reported"},
+                    {"field_path": "metric.metric_value", "value": 95, "unit": "%", "source_document_id": "P1", "paragraph_id": "p1", "quote_or_locator": "95% of RhB dye", "confidence": "reported"},
+                    {"field_path": "object.object_name", "value": "dye_removal", "source_document_id": "P2", "paragraph_id": "p1", "quote_or_locator": "removed 41% of MB dye", "confidence": "reported"},
+                    {"field_path": "condition.pollutant", "value": "MB", "source_document_id": "P2", "paragraph_id": "p1", "quote_or_locator": "MB dye", "confidence": "reported"},
+                    {"field_path": "metric.metric_value", "value": 41, "unit": "%", "source_document_id": "P2", "paragraph_id": "p1", "quote_or_locator": "41% of MB dye", "confidence": "reported"},
+                ],
+            )
+            cons_p = work_dir / "consensus.json"
+            common.write_json(
+                cons_p,
+                {
+                    "conditional_consensus": [
+                        {
+                            "question_id": "Q1",
+                            "classification": "false_conflict",
+                            "gate_status": "not_comparable",
+                            "required_gate_dimensions": ["pollutant"],
+                            "document_ids": ["P1", "P2"],
+                            "author_claim_layer": "P1 reports 95% vs P2 reports 41%.",
+                            "evidence_backed_layer": "Not directly comparable because P1 tests RhB while P2 tests MB.",
+                            "explanation": "Different target dyes (RhB vs MB) block direct pooling.",
+                            "evidence": [
+                                {"source_document_id": "P1", "paragraph_id": "p1", "quote_or_locator": "removed 95% of RhB dye in 60 min"},
+                                {"source_document_id": "P2", "paragraph_id": "p1", "quote_or_locator": "removed 41% of MB dye in 60 min"},
+                            ],
+                        }
+                    ]
+                },
+            )
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--extractions", str(ext_p),
+                    "--workorder", str(in_dir / "comparison-workorder.json"),
+                    "--consensus", str(cons_p),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--status", "success",
+                    "--reason", "contract_verified",
+                    "--synthesis-notes", "P1 (RhB 95%) and P2 (MB 41%) fail the pollutant comparability gate and cannot be pooled.",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            ocp = res["output_contract_passthrough"]
+            self.assertTrue(ocp["all_keys_populated"], f"Empty keys: {ocp['empty_or_null_keys']}")
+            self.assertEqual(len(res["comparison_table"]), 6)
+            self.assertEqual(len(res["consensus"]), 1)
+            self.assertEqual(res["status"], "success")
+            self.assertEqual(res["run_status"]["parse_status"], "ok")
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            self.assertTrue(res["verification"]["overall_pass"])
+            self.assertEqual(res["verification"]["passed_count"], 7)
+            rep_md = (out_dir / "comparison_report.md").read_text(encoding="utf-8")
+            self.assertIn("Automated Verification Ledger (`7/7` passed)", rep_md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

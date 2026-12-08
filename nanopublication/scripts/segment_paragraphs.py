@@ -347,6 +347,16 @@ def segment_file(
 
         existing = _collect_json_paragraphs(obj, str(path))
         if existing:
+            # Handle flat combined material.json where individual paragraphs carry distinct source_id values
+            per_src: Dict[str, List[Dict[str, Any]]] = {}
+            if isinstance(obj, dict) and isinstance(obj.get("paragraphs"), list):
+                raw_ps = obj["paragraphs"]
+                if all(isinstance(x, dict) and (x.get("source_id") or x.get("source_document_id")) for x in raw_ps) and len(raw_ps) == len(existing):
+                    for raw_x, ex_p in zip(raw_ps, existing):
+                        sid = str(raw_x.get("source_id") or raw_x.get("source_document_id"))
+                        per_src.setdefault(sid, []).append(ex_p)
+                    if len(per_src) >= 2:
+                        return [(sid, ps) for sid, ps in per_src.items()], anomalies
             native_id = (
                 override_doc_id
                 or (str(obj.get("source_document_id") or obj.get("source_id")) if isinstance(obj, dict) and (obj.get("source_document_id") or obj.get("source_id")) else None)

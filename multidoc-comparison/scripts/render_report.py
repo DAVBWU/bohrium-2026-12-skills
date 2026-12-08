@@ -50,7 +50,7 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
     lines.append(f"# Multi-Document Comparison & Conditional Consensus Report — `{case_id}`")
     lines.append("")
     lines.append(f"- **Method**: `{result.get('method', 'two-level-alignment-conditional-consensus')}`")
-    lines.append(f"- **Run Status**: `{status}` — {reason or 'n/a'}")
+    lines.append(f"- **Run Status**: `{status}` (parse=`{rs.get('parse_status', 'ok')}`, case=`{rs.get('case_status', 'complete')}`) — {reason or 'n/a'}")
     if result.get("example_flag"):
         lines.append(f"- **Example Tag**: `{result['example_flag']}`")
 
@@ -65,6 +65,16 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             f"Reported numerics grounded `{s.get('numeric_verified_cells', 0)}/{s.get('numeric_checked_cells', 0)}`"
         )
     lines.append("")
+
+    ver = result.get("verification")
+    if isinstance(ver, dict) and ver.get("checks"):
+        lines.append(f"## 0. Automated Verification Ledger (`{ver.get('passed_count', 0)}/{ver.get('total_checks', 0)}` passed)")
+        lines.append("")
+        lines.append("| Check | Status | Evidence / Count |")
+        lines.append("| :--- | :---: | :--- |")
+        for chk in ver["checks"]:
+            lines.append(f"| `{chk.get('id')}` | `{chk.get('status')}` | {_md_escape(chk.get('detail'), 140)} |")
+        lines.append("")
 
     if result.get("synthesis_notes"):
         lines.append("## 1. Synthesis Summary (Derived Strictly From Tables & Gates)")

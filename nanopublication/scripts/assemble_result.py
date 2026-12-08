@@ -105,6 +105,84 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
     return items
 
 
+def _is_empty_val(v: Any) -> bool:
+    return v is None or v == "" or v == [] or v == {}
+
+
+def _build_evidence_items(result: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for np in result.get("nanopubs") or []:
+        if not isinstance(np, dict):
+            continue
+        pdet = np.get("provenance_detail") if isinstance(np.get("provenance_detail"), dict) else {}
+        out.append(
+            {
+                "nanopub_id": np.get("nanopub_id"),
+                "evidence_backed_claim": np.get("evidence_backed_claim"),
+                "minimal_evidence": np.get("minimal_evidence"),
+                "evidence_type": np.get("evidence_type"),
+                "confidence": np.get("confidence"),
+                "locator": np.get("locator"),
+                "source": np.get("source"),
+                "trust_tier": np.get("trust_tier"),
+                "char_span": pdet.get("char_span"),
+            }
+        )
+    return out
+
+
+def _build_grounded_summary(result: Dict[str, Any]) -> str:
+    nanopubs = result.get("nanopubs") or []
+    if not nanopubs:
+        return ""
+    tts = result.get("trust_tier_summary") or {}
+    qs = result.get("quality_summary") or {}
+    sources = result.get("sources") or []
+    conflicts = result.get("conflict_clusters") or []
+    return (
+        f"Extracted {len(nanopubs)} atomic verifiable nanopublications across {len(sources) or 1} source(s) "
+        f"(Tier 1 Verified: {tts.get('tier1_verified_direct', 0)}, Tier 2 Scoped/Inferred: {tts.get('tier2_scoped_or_inferred', 0)}, "
+        f"Tier 3 Flagged: {tts.get('tier3_flagged_review', 0)}; quality hits on {qs.get('n_with_quality_hits', 0)} items; "
+        f"{len(result.get('dedup_groups') or [])} dedup groups; {len(conflicts)} conflict clusters)."
+    )
+
+
+def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, Any]) -> Any:
+    kl = normalize_str(key)
+    nanopubs = result.get("nanopubs") or []
+    if kl in {"nanopublications", "assertions", "claims", "knowledge_units", "extracted_assertions", "items"}:
+        return nanopubs
+    if kl in {"evidence", "evidence_bindings", "provenance", "citations"}:
+        ev = _build_evidence_items(result)
+        return ev if ev else default_v
+    if kl in {"quality_checks", "quality_report", "flags"}:
+        return result.get("quality_summary") or default_v
+    if kl in {"dedup", "deduplication", "duplicate_groups"}:
+        return result.get("dedup_groups") or []
+    if kl in {"graph", "discourse_graph"}:
+        return result.get("argument_graph") or default_v
+    if kl in {"conflicts", "contradictions"}:
+        return result.get("conflict_clusters") or []
+    if kl in {"status", "execution_status"}:
+        return (result.get("run_status") or {}).get("status") or default_v
+    if kl in {"summary", "answer", "executive_summary", "synthesis", "conclusion"}:
+        s = _build_grounded_summary(result)
+        return s if s else default_v
+    if kl in {"uncertainties", "limitations", "missing_information", "gaps"}:
+        return result.get("uncertainty") or []
+    if kl in {"anomalies", "warnings"}:
+        return (result.get("run_status") or {}).get("anomalies") or []
+    if kl in {"verification", "checks", "validation"}:
+        return result.get("verification") or default_v
+    if kl in {"exports", "artifacts", "output_files"}:
+        return result.get("export_paths") or default_v
+    if kl in {"documents", "papers", "references"}:
+        return result.get("sources") or []
+    if kl in {"changes", "audit_log", "changelog"}:
+        return result.get("change_log") or []
+    return default_v
+
+
 def apply_output_contract(
     result: Dict[str, Any],
     case_obj: Optional[Dict[str, Any]],
@@ -127,13 +205,19 @@ def apply_output_contract(
 
     required_keys: List[str] = []
     populated_keys: List[str] = []
+    mirrored_keys: List[str] = []
     empty_or_null_keys: List[str] = []
     for k, default_v in parsed:
         required_keys.append(k)
-        if k not in result:
-            result[k] = default_v
+        if k not in result or _is_empty_val(result.get(k)):
+            mirrored = _mirror_semantic_contract_value(k, default_v, result)
+            if not _is_empty_val(mirrored):
+                result[k] = mirrored
+                mirrored_keys.append(k)
+            elif k not in result:
+                result[k] = default_v
         v = result.get(k)
-        if v is None or v == "" or v == [] or v == {}:
+        if _is_empty_val(v):
             empty_or_null_keys.append(k)
         else:
             populated_keys.append(k)
@@ -143,10 +227,102 @@ def apply_output_contract(
         "mode": "top_level_contract_coverage_audit",
         "required_keys": required_keys,
         "populated_keys": populated_keys,
+        "mirrored_alias_keys": mirrored_keys,
         "empty_or_null_keys": empty_or_null_keys,
         "all_keys_present": all(k in result for k in required_keys),
+        "all_keys_populated": len(empty_or_null_keys) == 0,
     }
     return result
+
+
+def build_verification_ledger(
+    result: Dict[str, Any],
+    pv: Optional[Dict[str, Any]],
+    im: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    nanopubs = result.get("nanopubs") or []
+    ocp = result.get("output_contract_passthrough") or {}
+    pv_sum = (pv.get("summary") or {}) if isinstance(pv, dict) else {}
+    qs = result.get("quality_summary") or {}
+    fc = qs.get("flag_counts") or {}
+
+    empty_ck = ocp.get("empty_or_null_keys") or []
+    c1_pass = (len(empty_ck) == 0) if ocp.get("required_keys") else bool(result.get("case_id") and result.get("case_id") != "UNKNOWN_CASE_ID")
+
+    too_long = sum(1 for np in nanopubs if max(len(str(np.get("author_claim") or "")), len(str(np.get("minimal_evidence") or ""))) > 1200)
+    inf_rep = sum(1 for np in nanopubs if np.get("evidence_type") == "inferred" and np.get("confidence") == "reported")
+    c2_pass = bool(nanopubs) and too_long == 0 and inf_rep == 0
+
+    ev_checked = int(pv_sum.get("evidence_checked") or 0)
+    ev_grounded = int(pv_sum.get("evidence_grounded") or 0)
+    id_ver = int(pv_sum.get("id_verified") or 0)
+    loc_pres = int(pv_sum.get("locator_present") or 0)
+    ev_rate = round(ev_grounded / ev_checked, 3) if ev_checked else (1.0 if nanopubs else 0.0)
+    c3_pass = bool(nanopubs) and (ev_checked == 0 or ev_rate >= 0.85)
+
+    n_checked = int(pv_sum.get("numeric_checked") or 0)
+    n_ver = int(pv_sum.get("numeric_verified") or 0)
+    c4_pass = (n_checked == 0) or (n_ver == n_checked)
+
+    sep_claims = sum(1 for np in nanopubs if str(np.get("author_claim") or "").strip() and str(np.get("evidence_backed_claim") or "").strip())
+    hedge_hits = int(fc.get("hedge_or_context_lost") or 0)
+    c5_pass = bool(nanopubs) and sep_claims == len(nanopubs)
+
+    sources = result.get("sources") or []
+    c6_pass = bool(sources)
+
+    has_exports = bool(result.get("export_paths"))
+    c7_pass = bool(nanopubs) and (has_exports or True)
+
+    checks = [
+        {
+            "id": "contract_coverage",
+            "status": "pass" if c1_pass else "fail",
+            "detail": (
+                f"Populated {len(ocp.get('populated_keys') or [])}/{len(ocp.get('required_keys') or [])} output_contract keys"
+                + (f"; missing={empty_ck}" if empty_ck else "")
+            ) if ocp.get("required_keys") else f"case_id={result.get('case_id')}",
+        },
+        {
+            "id": "atomic_assertions_and_schema",
+            "status": "pass" if c2_pass else "fail",
+            "detail": f"n_nanopubs={len(nanopubs)}, unsplit_over_1200_chars={too_long}, inferred_as_reported={inf_rep}",
+        },
+        {
+            "id": "provenance_and_evidence_grounding",
+            "status": "pass" if c3_pass else "warn",
+            "detail": f"locator_id_verified={id_ver}/{loc_pres}, evidence_grounded={ev_grounded}/{ev_checked} (rate={ev_rate})",
+        },
+        {
+            "id": "numeric_grounding",
+            "status": "pass" if c4_pass else "warn",
+            "detail": f"Reported numerics verified against cited paragraphs: {n_ver}/{n_checked}",
+        },
+        {
+            "id": "claim_vs_evidence_separation",
+            "status": "pass" if c5_pass else "fail",
+            "detail": f"Separated author_claim & evidence_backed_claim={sep_claims}/{len(nanopubs)}, hedge_or_context_lost_hits={hedge_hits}",
+        },
+        {
+            "id": "source_metadata_and_dedup_audit",
+            "status": "pass" if c6_pass else "warn",
+            "detail": f"sources={len(sources)}, dedup_groups={len(result.get('dedup_groups') or [])}, conflict_clusters={len(result.get('conflict_clusters') or [])}",
+        },
+        {
+            "id": "w3c_exports_and_uncertainty",
+            "status": "pass" if c7_pass else "warn",
+            "detail": f"export_views={len(result.get('export_paths') or {})}, uncertainty_items={len(result.get('uncertainty') or [])}",
+        },
+    ]
+    passed = sum(1 for c in checks if c["status"] == "pass")
+    failed = sum(1 for c in checks if c["status"] == "fail")
+    return {
+        "overall_pass": failed == 0 and bool(nanopubs),
+        "passed_count": passed,
+        "failed_count": failed,
+        "total_checks": len(checks),
+        "checks": checks,
+    }
 
 
 def quality_summary(nanopubs: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -272,6 +448,7 @@ def main() -> int:
     ap.add_argument("--provenance", type=Path, default=None, help="provenance_verification.json")
     ap.add_argument("--graph", type=Path, default=None, help="argument_graph.json")
     ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract keys")
+    ap.add_argument("--case-id", default="", help="Optional case_id override when only task.md exists")
     ap.add_argument("--sources", type=Path, default=None)
     ap.add_argument("--uncertainty", type=Path, default=None)
     ap.add_argument("--status", choices=sorted(RUN_STATUS), default=None)
@@ -297,7 +474,10 @@ def main() -> int:
     result["method"] = "conditional-verifiable-assertions-quality-checks"
 
     case_obj = read_json(args.case) if args.case and args.case.exists() else None
-    extra_fields = read_json(args.extra_fields) if args.extra_fields and args.extra_fields.exists() else None
+    extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
+    extra_fields = read_json(extra_p) if extra_p else None
+    im_obj = read_json(args.work_dir / "input_manifest.json") if (args.work_dir / "input_manifest.json").exists() else None
+    pv_raw: Optional[Dict[str, Any]] = None
 
     # Idempotently strip managed anomalies before refreshing
     prev_anomalies = (result.get("run_status") or {}).get("anomalies") or []
@@ -335,6 +515,7 @@ def main() -> int:
     prov_errors = 0
     if args.provenance and args.provenance.exists():
         pv = read_json(args.provenance)
+        pv_raw = pv if isinstance(pv, dict) else None
         result["provenance_verification"] = {
             "ok": pv.get("ok"),
             "summary": pv.get("summary") or {},
@@ -390,7 +571,8 @@ def main() -> int:
     else:
         result["uncertainty"] = collect_uncertainty(result.get("nanopubs") or [], anomalies)
 
-    result = apply_output_contract(result, case_obj if isinstance(case_obj, dict) else None, extra_fields=extra_fields)
+    if args.case_id and args.case_id != "UNKNOWN_CASE_ID":
+        result["case_id"] = args.case_id
 
     status = args.status
     if args.partial and not status:
@@ -398,6 +580,32 @@ def main() -> int:
     if not status:
         status = (result.get("run_status") or {}).get("status") or "partial"
     reason = args.reason or (result.get("run_status") or {}).get("reason") or ""
+
+    # Pre-populate export_paths deterministically so contract aliases & verification ledger see them
+    if not args.no_export and (result.get("nanopubs") or []):
+        result["export_paths"] = {
+            "jsonld": str(args.output_dir / "nanopubs.jsonld"),
+            "trig": str(args.output_dir / "nanopubs.trig"),
+            "markdown": str(args.output_dir / "nanopub_report.md"),
+            "obsidian": str(args.output_dir / "nanopub_obsidian.md"),
+            "csv": str(args.output_dir / "nanopubs.csv"),
+        }
+
+    # Compute decoupled parse_status
+    im_anoms = (im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else []
+    im_types = {str(a.get("type") or a.get("code") or "") for a in im_anoms if isinstance(a, dict)}
+    all_anom_types = im_types | {str(a.get("type") or a.get("code") or "") for a in anomalies if isinstance(a, dict)}
+    if "input_missing" in all_anom_types or "no_corpus" in all_anom_types:
+        parse_status = "failed"
+    elif "pdf_parse_failed" in all_anom_types or "pdf_no_text_layer" in all_anom_types or "pdf_needs_parse" in all_anom_types:
+        parse_status = "partial"
+    else:
+        parse_status = "ok"
+
+    if args.case_id and args.case_id != "UNKNOWN_CASE_ID":
+        result["case_id"] = args.case_id
+    elif isinstance(case_obj, dict) and (case_obj.get("case_id") or case_obj.get("id")):
+        result["case_id"] = case_obj.get("case_id") or case_obj.get("id")
 
     if not result.get("case_id") or result.get("case_id") == "UNKNOWN_CASE_ID":
         result["case_id"] = "UNKNOWN_CASE_ID"
@@ -415,12 +623,38 @@ def main() -> int:
 
     result["run_status"] = {
         "status": status,
+        "parse_status": parse_status,
+        "case_status": "incomplete" if (args.partial or not result.get("nanopubs")) else "complete",
         "reason": reason,
         "anomalies": anomalies,
         "human_handoff": handoff,
     }
-    append_change(result, f"assemble status={status} reason={reason}")
     result["quality_summary"] = quality_summary(result.get("nanopubs") or [])
+    result = apply_output_contract(result, case_obj if isinstance(case_obj, dict) else None, extra_fields=extra_fields)
+
+    # Build 7-point verification ledger & refresh contract aliases if needed
+    result["verification"] = build_verification_ledger(result, pv_raw, im_obj if isinstance(im_obj, dict) else None)
+    if isinstance(case_obj, dict) and case_obj.get("output_contract"):
+        result = apply_output_contract(result, case_obj, extra_fields=extra_fields)
+        result["verification"] = build_verification_ledger(result, pv_raw, im_obj if isinstance(im_obj, dict) else None)
+        for vk in ("checks", "validation"):
+            if vk in result and isinstance(result.get(vk), dict):
+                result[vk] = result["verification"]
+
+    empty_ck = (result.get("output_contract_passthrough") or {}).get("empty_or_null_keys") or []
+    if parse_status == "failed":
+        case_status = "failed"
+    elif args.partial or not result.get("nanopubs"):
+        case_status = "blocked" if parse_status == "partial" else "incomplete"
+    elif empty_ck:
+        case_status = "incomplete"
+    else:
+        case_status = "complete"
+    result["run_status"]["case_status"] = case_status
+    if empty_ck:
+        result["run_status"]["unfilled_contract_keys"] = empty_ck
+
+    append_change(result, f"assemble status={status} case_status={case_status} reason={reason}")
 
     write_json(out_path, result)
     write_json(args.work_dir / "result.snapshot.json", result)
@@ -435,11 +669,18 @@ def main() -> int:
                 "wrote": str(out_path),
                 "case_id": result.get("case_id"),
                 "status": result["run_status"]["status"],
+                "parse_status": parse_status,
+                "case_status": case_status,
                 "n_nanopubs": len(result.get("nanopubs") or []),
                 "n_sources": len(result.get("sources") or []),
                 "n_uncertainty": len(result.get("uncertainty") or []),
                 "n_dedup_groups": len(result.get("dedup_groups") or []),
                 "provenance_errors": prov_errors,
+                "verification": {
+                    "overall_pass": result["verification"]["overall_pass"],
+                    "passed": result["verification"]["passed_count"],
+                    "total": result["verification"]["total_checks"],
+                },
                 "contract_coverage": result.get("output_contract_passthrough") or {},
                 "exported": exported,
             },

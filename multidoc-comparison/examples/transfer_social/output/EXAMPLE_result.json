@@ -4,7 +4,9 @@
   "method": "two-level-alignment-conditional-consensus",
   "run_status": {
     "status": "success",
-    "reason": "completed_two_level_alignment_and_triple_verification",
+    "parse_status": "ok",
+    "case_status": "complete",
+    "reason": "bundled_example_verified",
     "anomalies": [
       {
         "type": "anti_pooling_violations",
@@ -2033,7 +2035,50 @@
     },
     "n_issues": 0
   },
-  "synthesis_notes": "EXAMPLE ONLY: S1 (78) vs S3 (72) is true_contradiction under matched grade-8 remote math gates; S1 (math 0-100) vs S2 (GPA 0-4) is false_conflict with illegal mixed average blocked; S3 overstates S1 (citation_distortion).",
+  "verification": {
+    "overall_pass": true,
+    "passed_count": 6,
+    "failed_count": 0,
+    "total_checks": 7,
+    "checks": [
+      {
+        "id": "contract_coverage",
+        "status": "pass",
+        "detail": "Populated 9/9 output_contract keys"
+      },
+      {
+        "id": "multi_document_matrix_schema",
+        "status": "pass",
+        "detail": "documents=3, matrix_cells=49, matrix_errors=0"
+      },
+      {
+        "id": "provenance_and_quote_grounding",
+        "status": "pass",
+        "detail": "id_verified=49/49, quote_grounded=49/49 (rate=1.0)"
+      },
+      {
+        "id": "numeric_grounding",
+        "status": "pass",
+        "detail": "Reported numerics verified against cited paragraphs: 3/3"
+      },
+      {
+        "id": "comparability_gates_and_no_illegal_pooling",
+        "status": "warn",
+        "detail": "gate_rows=27, conflict_attributions=3, anti_pooling_violations=1"
+      },
+      {
+        "id": "question_scoped_consensus_legality",
+        "status": "pass",
+        "detail": "consensus_entries=3, consensus_hard_errors=0"
+      },
+      {
+        "id": "claim_audit_and_report_exports",
+        "status": "pass",
+        "detail": "claim_overbroad_audit=0, uncertainty=4"
+      }
+    ]
+  },
+  "synthesis_notes": "Derived strictly from verified comparison matrix, comparability gates, and conditional consensus.",
   "sources": [
     {
       "source_document_id": "EXAMPLE_survey_S1",
@@ -2101,9 +2146,10 @@
       "note": "Empty template; Agent fills incrementally and writes early partial results."
     },
     {
-      "ts": "2026-12-07T11:05:48.174510+00:00",
+      "ts": "2026-12-08T01:04:20.364745+00:00",
       "step": "assemble_result",
-      "note": "completed_two_level_alignment_and_triple_verification",
+      "note": "bundled_example_verified",
+      "case_status": "complete",
       "n_matrix": 49,
       "n_gates": 27,
       "n_consensus": 3
@@ -2133,9 +2179,15 @@
       "change_log",
       "example_flag"
     ],
+    "mirrored_alias_keys": [],
     "empty_or_null_keys": [],
-    "all_keys_present": true
+    "all_keys_present": true,
+    "all_keys_populated": true
   },
   "claim_overbroad_audit": [],
+  "export_paths": {
+    "report_md": "/app/output/comparison_report.md",
+    "matrix_csv": "/app/output/comparison_matrix.csv"
+  },
   "example_flag": "EXAMPLE_ONLY_transfer_social"
 }

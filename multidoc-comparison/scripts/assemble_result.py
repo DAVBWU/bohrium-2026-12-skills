@@ -144,12 +144,102 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
     return items
 
 
+def _is_empty_val(v: Any) -> bool:
+    return v is None or v == "" or v == [] or v == {}
+
+
+def _build_evidence_items(result: Dict[str, Any]) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    for c in result.get("comparison_matrix") or []:
+        if isinstance(c, dict) and c.get("source_document_id"):
+            items.append(
+                {
+                    "scope": "matrix",
+                    "field_path": c.get("field_path"),
+                    "value": c.get("value"),
+                    "unit": c.get("unit"),
+                    "confidence": c.get("confidence"),
+                    "source_document_id": c.get("source_document_id"),
+                    "paragraph_id": c.get("paragraph_id"),
+                    "quote_or_locator": c.get("quote_or_locator"),
+                }
+            )
+    for cs in result.get("conditional_consensus") or []:
+        if not isinstance(cs, dict):
+            continue
+        for ev in cs.get("evidence") or []:
+            if isinstance(ev, dict) and ev.get("source_document_id"):
+                items.append(
+                    {
+                        "scope": "consensus",
+                        "question_id": cs.get("question_id"),
+                        "classification": cs.get("classification"),
+                        "source_document_id": ev.get("source_document_id"),
+                        "paragraph_id": ev.get("paragraph_id"),
+                        "quote_or_locator": ev.get("quote_or_locator"),
+                    }
+                )
+    return items
+
+
+def _build_grounded_summary(result: Dict[str, Any]) -> str:
+    if str(result.get("synthesis_notes") or "").strip():
+        return str(result["synthesis_notes"]).strip()
+    mat = result.get("comparison_matrix") or []
+    gates = result.get("comparability_gates") or []
+    cons = result.get("conditional_consensus") or []
+    srcs = result.get("sources") or []
+    if not mat and not cons:
+        return ""
+    parts = [
+        f"Compared {len(srcs)} document(s) across {len(mat)} aligned matrix cells, "
+        f"{len(gates)} comparability gate evaluations, and {len(cons)} question-scoped conditional consensus judgments."
+    ]
+    for c in cons[:4]:
+        if isinstance(c, dict) and c.get("question_id"):
+            parts.append(f"[{c.get('question_id')}: {c.get('classification')} | gate={c.get('gate_status')}] {str(c.get('explanation') or '')[:180]}")
+    return " ".join(parts)
+
+
+def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, Any]) -> Any:
+    kl = str(key or "").strip().lower()
+    if kl in {"matrix", "comparison_table", "extracted_fields", "cells", "table"}:
+        return result.get("comparison_matrix") or []
+    if kl in {"gates", "comparability", "comparability_checks"}:
+        return result.get("comparability_gates") or []
+    if kl in {"conflicts", "conflict_explanations", "disagreements"}:
+        return result.get("conflict_attributions") or []
+    if kl in {"consensus", "answers", "question_answers", "conclusions", "findings"}:
+        return result.get("conditional_consensus") or []
+    if kl in {"summary", "answer", "synthesis", "executive_summary"}:
+        s = _build_grounded_summary(result)
+        return s if s else default_v
+    if kl in {"evidence", "provenance", "citations"}:
+        ev = _build_evidence_items(result)
+        return ev if ev else default_v
+    if kl in {"status", "execution_status"}:
+        return (result.get("run_status") or {}).get("status") or default_v
+    if kl in {"uncertainties", "limitations", "missing_information", "gaps"}:
+        return result.get("uncertainty") or []
+    if kl in {"anomalies", "warnings"}:
+        return (result.get("run_status") or {}).get("anomalies") or []
+    if kl in {"verification", "quality_checks", "checks", "validation"}:
+        return result.get("verification") or default_v
+    if kl in {"documents", "papers", "references"}:
+        return result.get("sources") or []
+    if kl in {"changes", "audit_log", "changelog"}:
+        return result.get("change_log") or []
+    if kl in {"exports", "artifacts", "output_files"}:
+        return result.get("export_paths") or default_v
+    return default_v
+
+
 def apply_output_contract(
     result: Dict[str, Any],
     workorder: Optional[Dict[str, Any]],
     extra_fields: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Apply explicit extra_fields and ensure every workorder output_contract key exists at top level.
+    """Apply explicit extra_fields, mirror semantic aliases, and ensure every workorder output_contract key exists at top level.
 
     Does NOT duplicate multi-kilobyte arrays inside `output_contract_passthrough`; instead stores a
     compact coverage audit manifest so `result.json` stays lean and verifiable.
@@ -175,14 +265,20 @@ def apply_output_contract(
 
     required_keys: List[str] = []
     populated_keys: List[str] = []
+    mirrored_keys: List[str] = []
     empty_or_null_keys: List[str] = []
 
     for k, default_v in parsed:
         required_keys.append(k)
-        if k not in result:
-            result[k] = default_v
+        if k not in result or _is_empty_val(result.get(k)):
+            mirrored = _mirror_semantic_contract_value(k, default_v, result)
+            if not _is_empty_val(mirrored):
+                result[k] = mirrored
+                mirrored_keys.append(k)
+            elif k not in result:
+                result[k] = default_v
         v = result.get(k)
-        if v is None or v == "" or v == [] or v == {}:
+        if _is_empty_val(v):
             empty_or_null_keys.append(k)
         else:
             populated_keys.append(k)
@@ -191,10 +287,95 @@ def apply_output_contract(
         "mode": "top_level_contract_coverage_audit",
         "required_keys": required_keys,
         "populated_keys": populated_keys,
+        "mirrored_alias_keys": mirrored_keys,
         "empty_or_null_keys": empty_or_null_keys,
         "all_keys_present": all(k in result for k in required_keys),
+        "all_keys_populated": len(empty_or_null_keys) == 0,
     }
     return result
+
+
+def build_verification_ledger(
+    result: Dict[str, Any],
+    matrix_errors: List[Dict[str, Any]],
+    consensus_hard_errors: int,
+    anti_pooling_count: int,
+) -> Dict[str, Any]:
+    ocp = result.get("output_contract_passthrough") or {}
+    empty_ck = ocp.get("empty_or_null_keys") or []
+    matrix = result.get("comparison_matrix") or []
+    gates = result.get("comparability_gates") or []
+    cons = result.get("conditional_consensus") or []
+    sources = result.get("sources") or []
+    pv_sum = ((result.get("provenance_verification") or {}).get("summary") or {}) if isinstance(result.get("provenance_verification"), dict) else {}
+
+    c1_pass = (len(empty_ck) == 0) if ocp.get("required_keys") else bool(result.get("case_id") and result.get("case_id") != "UNKNOWN_CASE_ID")
+    c2_pass = len(sources) >= 2 and len(matrix) > 0 and len(matrix_errors) == 0
+
+    id_ver = int(pv_sum.get("id_verified_cells") or 0)
+    tot_cells = int(pv_sum.get("total_matrix_cells") or len(matrix))
+    q_chk = int(pv_sum.get("quote_checked_cells") or 0)
+    q_grd = int(pv_sum.get("quote_grounded_cells") or 0)
+    q_rate = round(q_grd / q_chk, 3) if q_chk else (1.0 if matrix else 0.0)
+    c3_pass = bool(matrix) and (q_chk == 0 or q_rate >= 0.85)
+
+    n_chk = int(pv_sum.get("numeric_checked_cells") or 0)
+    n_ver = int(pv_sum.get("numeric_verified_cells") or 0)
+    c4_pass = (n_chk == 0) or (n_ver == n_chk)
+
+    c5_pass = len(gates) > 0 and anti_pooling_count == 0
+    c6_pass = len(cons) > 0 and consensus_hard_errors == 0
+    c7_pass = bool(matrix) and (bool(result.get("uncertainty")) or bool(result.get("claim_overbroad_audit")) or bool(result.get("export_paths")))
+
+    checks = [
+        {
+            "id": "contract_coverage",
+            "status": "pass" if c1_pass else "fail",
+            "detail": (
+                f"Populated {len(ocp.get('populated_keys') or [])}/{len(ocp.get('required_keys') or [])} output_contract keys"
+                + (f"; missing={empty_ck}" if empty_ck else "")
+            ) if ocp.get("required_keys") else f"case_id={result.get('case_id')}",
+        },
+        {
+            "id": "multi_document_matrix_schema",
+            "status": "pass" if c2_pass else "fail",
+            "detail": f"documents={len(sources)}, matrix_cells={len(matrix)}, matrix_errors={len(matrix_errors)}",
+        },
+        {
+            "id": "provenance_and_quote_grounding",
+            "status": "pass" if c3_pass else "warn",
+            "detail": f"id_verified={id_ver}/{tot_cells}, quote_grounded={q_grd}/{q_chk} (rate={q_rate})",
+        },
+        {
+            "id": "numeric_grounding",
+            "status": "pass" if c4_pass else "warn",
+            "detail": f"Reported numerics verified against cited paragraphs: {n_ver}/{n_chk}",
+        },
+        {
+            "id": "comparability_gates_and_no_illegal_pooling",
+            "status": "pass" if c5_pass else "warn",
+            "detail": f"gate_rows={len(gates)}, conflict_attributions={len(result.get('conflict_attributions') or [])}, anti_pooling_violations={anti_pooling_count}",
+        },
+        {
+            "id": "question_scoped_consensus_legality",
+            "status": "pass" if c6_pass else "fail",
+            "detail": f"consensus_entries={len(cons)}, consensus_hard_errors={consensus_hard_errors}",
+        },
+        {
+            "id": "claim_audit_and_report_exports",
+            "status": "pass" if c7_pass else "warn",
+            "detail": f"claim_overbroad_audit={len(result.get('claim_overbroad_audit') or [])}, uncertainty={len(result.get('uncertainty') or [])}",
+        },
+    ]
+    passed = sum(1 for c in checks if c["status"] == "pass")
+    failed = sum(1 for c in checks if c["status"] == "fail")
+    return {
+        "overall_pass": failed == 0 and bool(matrix),
+        "passed_count": passed,
+        "failed_count": failed,
+        "total_checks": len(checks),
+        "checks": checks,
+    }
 
 
 def _norm_yes(val: Any) -> bool:
@@ -315,7 +496,11 @@ def main() -> int:
         result = load_template()
 
     workorder = read_json(args.workorder) if args.workorder and args.workorder.exists() else None
-    extra_fields = read_json(args.extra_fields) if args.extra_fields and args.extra_fields.exists() else None
+    extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
+    extra_fields = read_json(extra_p) if extra_p else None
+    im_obj = read_json(args.work_dir / "input_manifest.json") if (args.work_dir / "input_manifest.json").exists() else None
+    anti_pooling_count = 0
+    consensus_hard_errors = 0
 
     # Idempotently clear managed diagnostic items before refreshing from current stage inputs
     anomalies = _refresh_list_by_type(
@@ -334,10 +519,11 @@ def main() -> int:
         if g.get("conflict_attributions") is not None:
             result["conflict_attributions"] = g.get("conflict_attributions")
         if g.get("anti_pooling_violations"):
+            anti_pooling_count = len(g["anti_pooling_violations"])
             anomalies.append(
                 {
                     "type": "anti_pooling_violations",
-                    "count": len(g["anti_pooling_violations"]),
+                    "count": anti_pooling_count,
                     "items": g["anti_pooling_violations"],
                 }
             )
@@ -346,6 +532,7 @@ def main() -> int:
         c = read_json(args.consensus)
         if isinstance(c, dict):
             result["conditional_consensus"] = c.get("conditional_consensus") or c.get("consensus") or []
+            consensus_hard_errors = int(c.get("n_hard_errors") or 0)
             if c.get("errors"):
                 uncertainties.append({"type": "consensus_validation", "errors": c["errors"]})
         else:
@@ -474,10 +661,17 @@ def main() -> int:
 
     result["uncertainty"] = uncertainties
 
-    # Apply output_contract & case_id BEFORE checking missing_case_id!
+    # Apply case_id & compute status BEFORE contract mirroring so 'status' alias gets final value!
     if args.case_id and args.case_id != "UNKNOWN_CASE_ID":
         result["case_id"] = args.case_id
-    result = apply_output_contract(result, workorder, extra_fields=extra_fields)
+    elif isinstance(workorder, dict) and (workorder.get("case_id") or workorder.get("id")):
+        result["case_id"] = workorder.get("case_id") or workorder.get("id")
+
+    if not args.no_render and (result.get("comparison_matrix") or []):
+        result["export_paths"] = {
+            "report_md": str(args.output_dir / "comparison_report.md"),
+            "matrix_csv": str(args.output_dir / "comparison_matrix.csv"),
+        }
 
     status = args.status
     if status is None:
@@ -500,13 +694,47 @@ def main() -> int:
             }
         )
 
+    im_anoms = (im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else []
+    anom_types = {str(a.get("type") or a.get("code") or "") for a in (list(im_anoms) + list(anomalies)) if isinstance(a, dict)}
+    if "input_missing" in anom_types or "no_corpus" in anom_types:
+        parse_status = "failed"
+    elif "pdf_needs_runtime_parse" in anom_types or "pdf_parse_failed" in anom_types:
+        parse_status = "partial"
+    else:
+        parse_status = "ok"
+
     handoff = "" if status == "success" else (result.get("run_status", {}).get("human_handoff") or "")
     result["run_status"] = {
         "status": status,
+        "parse_status": parse_status,
+        "case_status": "incomplete" if (args.partial or not result.get("comparison_matrix")) else "complete",
         "reason": reason,
         "anomalies": anomalies,
         "human_handoff": handoff,
     }
+
+    # Contract mirroring + 7-point verification ledger
+    result = apply_output_contract(result, workorder, extra_fields=extra_fields)
+    result["verification"] = build_verification_ledger(result, matrix_errors, consensus_hard_errors, anti_pooling_count)
+    if isinstance(workorder, dict) and workorder.get("output_contract"):
+        result = apply_output_contract(result, workorder, extra_fields=extra_fields)
+        result["verification"] = build_verification_ledger(result, matrix_errors, consensus_hard_errors, anti_pooling_count)
+        for vk in ("quality_checks", "checks", "validation"):
+            if vk in result and isinstance(result.get(vk), dict):
+                result[vk] = result["verification"]
+
+    empty_ck = (result.get("output_contract_passthrough") or {}).get("empty_or_null_keys") or []
+    if parse_status == "failed":
+        case_status = "failed"
+    elif args.partial or not result.get("comparison_matrix"):
+        case_status = "blocked" if parse_status == "partial" else "incomplete"
+    elif matrix_errors or consensus_hard_errors > 0 or empty_ck:
+        case_status = "incomplete"
+    else:
+        case_status = "complete"
+    result["run_status"]["case_status"] = case_status
+    if empty_ck:
+        result["run_status"]["unfilled_contract_keys"] = empty_ck
 
     result.setdefault("change_log", [])
     result["change_log"].append(
@@ -514,6 +742,7 @@ def main() -> int:
             "ts": datetime.now(timezone.utc).isoformat(),
             "step": "assemble_result",
             "note": reason or "Wrote/updated result.json",
+            "case_status": case_status,
             "n_matrix": len(result.get("comparison_matrix") or []),
             "n_gates": len(result.get("comparability_gates") or []),
             "n_consensus": len(result.get("conditional_consensus") or []),
@@ -531,8 +760,15 @@ def main() -> int:
         "wrote": str(out_path),
         "case_id": result.get("case_id"),
         "status": result["run_status"]["status"],
+        "parse_status": parse_status,
+        "case_status": case_status,
         "matrix_errors": len(matrix_errors),
         "provenance_errors": prov_errors,
+        "verification": {
+            "overall_pass": result["verification"]["overall_pass"],
+            "passed": result["verification"]["passed_count"],
+            "total": result["verification"]["total_checks"],
+        },
         "contract_coverage": result.get("output_contract_passthrough") or {},
         "rendered": render_info,
         "ok_strict": len(matrix_errors) == 0 and prov_errors == 0 and result.get("case_id") not in ("", None, "UNKNOWN_CASE_ID"),

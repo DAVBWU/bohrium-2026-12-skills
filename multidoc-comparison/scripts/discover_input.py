@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,20 +85,58 @@ def detect_available_pdf_tools() -> Dict[str, bool]:
     }
 
 
-def _extract_contract_keys(contract: Any) -> List[str]:
+def _extract_contract_details(contract: Any) -> List[Dict[str, Any]]:
+    details: List[Dict[str, Any]] = []
     if isinstance(contract, list):
-        return [str(k) for k in contract if isinstance(k, str)]
+        return [{"key": str(k), "expected_type": "any", "required": True, "description": ""} for k in contract if isinstance(k, str)]
     if isinstance(contract, dict):
-        if isinstance(contract.get("properties"), dict):
-            return list(contract["properties"].keys())
+        req_set = {str(x) for x in (contract.get("required") or []) if isinstance(x, str)}
+        props = contract.get("properties")
+        if isinstance(props, dict):
+            for k, spec in props.items():
+                if isinstance(spec, dict):
+                    details.append(
+                        {
+                            "key": str(k),
+                            "expected_type": str(spec.get("type") or "any"),
+                            "required": (str(k) in req_set) if req_set else True,
+                            "description": str(spec.get("description") or ""),
+                        }
+                    )
+                else:
+                    details.append({"key": str(k), "expected_type": str(spec or "any"), "required": (str(k) in req_set) if req_set else True, "description": ""})
+            for rk in contract.get("required") or []:
+                if isinstance(rk, str) and rk not in props:
+                    details.append({"key": rk, "expected_type": "any", "required": True, "description": ""})
+            return details
         if isinstance(contract.get("required"), list) and len(contract) <= 3:
-            return [str(k) for k in contract["required"] if isinstance(k, str)]
-        return [
-            k
-            for k in contract.keys()
-            if k not in {"properties", "required", "type", "additionalProperties", "$schema"}
-        ]
-    return []
+            return [{"key": str(k), "expected_type": "any", "required": True, "description": ""} for k in contract["required"] if isinstance(k, str)]
+        for k, spec in contract.items():
+            if k in {"properties", "required", "type", "additionalProperties", "$schema", "definitions", "title", "description"}:
+                continue
+            if isinstance(spec, dict):
+                details.append({"key": str(k), "expected_type": str(spec.get("type") or "any"), "required": True, "description": str(spec.get("description") or "")})
+            else:
+                details.append({"key": str(k), "expected_type": str(spec or "any"), "required": True, "description": ""})
+    return details
+
+
+def _extract_contract_keys(contract: Any) -> List[str]:
+    return [d["key"] for d in _extract_contract_details(contract)]
+
+
+def _extract_task_paths(tasks: List[Dict[str, Any]]) -> List[str]:
+    paths: List[str] = []
+    for t in tasks:
+        try:
+            txt = Path(t["path"]).read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        for m in re.finditer(r"/app/output/[A-Za-z0-9._/-]+", txt):
+            v = m.group(0).rstrip(".,;:`'\")")
+            if v not in paths:
+                paths.append(v)
+    return paths
 
 
 def _resolve_doc_path(input_dir: Path, raw_path: Optional[str]) -> Optional[Path]:
@@ -152,7 +191,9 @@ def parse_workorder_metadata(
         return summary
 
     summary["case_id"] = wo.get("case_id") or wo.get("id")
-    summary["output_contract_keys"] = _extract_contract_keys(wo.get("output_contract"))
+    contract_details = _extract_contract_details(wo.get("output_contract"))
+    summary["output_contract_keys"] = [d["key"] for d in contract_details]
+    summary["output_contract_details"] = contract_details
 
     # Extra gate dimensions
     dims: List[str] = []
@@ -294,21 +335,26 @@ def discover(input_dir: Path) -> Dict[str, Any]:
     for w in wo_summary.get("parse_warnings") or []:
         anomalies.append({"type": "workorder_parse_warning", "detail": w})
 
+    has_pdf = any(f.get("suffix") == ".pdf" for f in files)
+    mentioned_paths = _extract_task_paths(tasks)
+
     return {
         "input_dir": str(input_dir),
         "exists": True,
+        "has_pdf": has_pdf,
         "files": files,
         "workorders": workorders,
         "tasks": tasks,
         "metadata": metadata,
         "corpus": corpus,
         "workorder_summary": wo_summary,
+        "mentioned_output_paths": mentioned_paths,
         "available_pdf_tools": detect_available_pdf_tools(),
         "anomalies": anomalies,
         "discovered_at": datetime.now(timezone.utc).isoformat(),
         "read_order_hint": [
-            "1) Prefer comparison-workorder.json if present (else case.json)",
-            "2) Read task.md for narrative constraints",
+            "1) Read comparison-workorder.json (or case.json) output_contract & task.md FIRST",
+            "2) Inspect /app/work/contract_checklist.json for exact required JSON keys and questions",
             "3) Use authoritative source_document_id values from workorder_summary",
             "4) Read ALL corpus files; never invent content from filenames or labels",
             "5) PDFs: parse actual PDF bytes using available_pdf_tools or environment tools",
@@ -327,16 +373,29 @@ def main() -> int:
     out = args.work_dir / args.out_name
     write_json(out, manifest)
     wo = manifest.get("workorder_summary") or {}
+    checklist = {
+        "case_id": wo.get("case_id") or "",
+        "output_contract_details": wo.get("output_contract_details") or [],
+        "mentioned_output_paths": manifest.get("mentioned_output_paths") or [],
+        "authoritative_source_ids": [d.get("source_document_id") for d in (wo.get("authoritative_documents") or []) if d.get("source_document_id")],
+        "comparison_questions": wo.get("comparison_questions") or [],
+        "extra_gate_dimensions": wo.get("extra_gate_dimensions") or [],
+        "has_pdf": bool(manifest.get("has_pdf")),
+    }
+    write_json(args.work_dir / "contract_checklist.json", checklist)
     print(
         json.dumps(
             {
                 "wrote": str(out),
+                "contract_checklist": str(args.work_dir / "contract_checklist.json"),
                 "n_files": len(manifest["files"]),
                 "n_corpus": len(manifest["corpus"]),
                 "case_id": wo.get("case_id"),
+                "authoritative_source_ids": checklist["authoritative_source_ids"],
                 "n_authoritative_docs": len(wo.get("authoritative_documents") or []),
                 "n_questions": len(wo.get("comparison_questions") or []),
                 "output_contract_keys": wo.get("output_contract_keys") or [],
+                "has_pdf": checklist["has_pdf"],
                 "anomalies": manifest["anomalies"],
             },
             ensure_ascii=False,
