@@ -15,10 +15,25 @@ from typing import Any, Dict, List
 from common import default_output_dir, default_work_dir, ensure_dir, read_json, skill_root
 
 
-def _run_py(script_name: str, argv: List[str]) -> Dict[str, Any]:
+def _run_py(script_name: str, argv: List[str], timeout_sec: int = 60) -> Dict[str, Any]:
     script = skill_root() / "scripts" / script_name
     cmd = [sys.executable, "-B", str(script), *argv]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_sec,
+        )
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "script": script_name,
+            "returncode": 124,
+            "stdout": None,
+            "stderr": f"Subprocess timed out after {timeout_sec}s: {exc}",
+        }
     parsed: Any = None
     out_text = (proc.stdout or "").strip()
     if out_text:
@@ -49,6 +64,14 @@ def main() -> int:
     ap.add_argument("--status", default=None, choices=["success", "partial", "unknowable", "refused"])
     ap.add_argument("--reason", default="")
     ap.add_argument("--synthesis-notes", default="")
+    ap.add_argument("--human-handoff", default=None, help="Optional human handoff instruction when blocked/partial")
+    ap.add_argument("--anomalies", type=Path, default=None, help="Optional JSON file of run anomalies")
+    ap.add_argument(
+        "--anomaly",
+        action="append",
+        default=[],
+        help="Repeatable inline anomaly string (e.g. 'off_topic_document_excluded:PaperZ')",
+    )
     ap.add_argument("--auto-fix", action="store_true", help="Pass --auto-fix to validate_consensus.py")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
@@ -62,8 +85,12 @@ def main() -> int:
         gate_args.extend(["--workorder", str(args.workorder)])
     if args.synthesis:
         gate_args.extend(["--synthesis", str(args.synthesis)])
-    stages.append(_run_py("comparability_gate.py", gate_args))
+    gate_res = _run_py("comparability_gate.py", gate_args)
+    stages.append(gate_res)
     gates_path = args.work_dir / "comparability_gates.json"
+    if gate_res["returncode"] != 0 or not gates_path.exists():
+        print(json.dumps({"ok": False, "aborted_after": "comparability_gate.py", "stages": stages}, ensure_ascii=False, indent=2))
+        return 1
 
     # 2. Deterministic provenance & numeric grounding verification
     pmap = args.paragraph_map or (args.work_dir / "paragraph_map.json")
@@ -81,9 +108,11 @@ def main() -> int:
             prov_args.extend(["--consensus", str(args.consensus)])
         stages.append(_run_py("verify_provenance.py", prov_args))
 
-    # 3. Conditional consensus validation (if consensus draft provided)
+    # 3. Conditional consensus validation (ONLY when consensus draft is passed on this invocation)
     val_path = args.work_dir / "consensus_validation.json"
+    ran_consensus = False
     if args.consensus and args.consensus.exists() and gates_path.exists():
+        ran_consensus = True
         val_args = [
             "--consensus",
             str(args.consensus),
@@ -112,7 +141,7 @@ def main() -> int:
         asm_args.extend(["--workorder", str(args.workorder)])
     if gates_path.exists():
         asm_args.extend(["--gates", str(gates_path)])
-    if val_path.exists():
+    if ran_consensus and val_path.exists():
         asm_args.extend(["--consensus", str(val_path)])
     elif args.consensus and args.consensus.exists():
         asm_args.extend(["--consensus", str(args.consensus)])
@@ -131,10 +160,43 @@ def main() -> int:
         asm_args.extend(["--reason", args.reason])
     if args.synthesis_notes:
         asm_args.extend(["--synthesis-notes", args.synthesis_notes])
+    if args.human_handoff is not None:
+        asm_args.extend(["--human-handoff", args.human_handoff])
+    if args.anomalies and args.anomalies.exists():
+        asm_args.extend(["--anomalies", str(args.anomalies)])
+    for anom in args.anomaly or []:
+        asm_args.extend(["--anomaly", anom])
     stages.append(_run_py("assemble_result.py", asm_args))
 
     all_ok = all(s["returncode"] == 0 for s in stages)
-    summary = {"ok": all_ok, "stages": stages}
+    blocking_reasons: List[str] = []
+    if args.status == "success":
+        asm_rep_path = args.work_dir / "assemble_report.json"
+        if asm_rep_path.exists():
+            try:
+                asm_rep = read_json(asm_rep_path)
+                if int(asm_rep.get("provenance_errors") or 0) > 0:
+                    blocking_reasons.append(f"provenance_errors={asm_rep['provenance_errors']}")
+                cid = asm_rep.get("case_id")
+                if not cid or cid == "UNKNOWN_CASE_ID":
+                    blocking_reasons.append("missing_case_id")
+                cc = asm_rep.get("contract_coverage") or {}
+                empty_ck = cc.get("empty_or_null_keys") or []
+                if empty_ck:
+                    blocking_reasons.append(f"unfilled_contract_keys={empty_ck}")
+                ver = asm_rep.get("verification") or {}
+                if ver and ver.get("overall_pass") is False:
+                    blocking_reasons.append(
+                        f"verification_ledger_failed ({ver.get('passed')}/{ver.get('total')})"
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+        if blocking_reasons:
+            all_ok = False
+
+    summary: Dict[str, Any] = {"ok": all_ok, "stages": stages}
+    if blocking_reasons:
+        summary["blocking_reasons"] = blocking_reasons
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if all_ok else 1
 

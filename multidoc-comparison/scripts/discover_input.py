@@ -17,6 +17,7 @@ from common import (
     ensure_dir,
     is_probably_metadata_file,
     is_probably_workorder,
+    merge_workorder_dicts,
     read_json,
     write_json,
 )
@@ -159,18 +160,21 @@ def parse_workorder_metadata(
     workorders: List[Dict[str, Any]],
     metadata_files: List[Dict[str, Any]],
     input_dir: Path,
-) -> Dict[str, Any]:
-    """Extract authoritative case_id, document id<->path map, questions, and output_contract keys."""
-    preferred: Optional[Path] = None
-    for w in workorders:
-        if w["name"].lower() == "comparison-workorder.json":
-            preferred = Path(w["path"])
-            break
-    if preferred is None and workorders:
-        preferred = Path(workorders[0]["path"])
+) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """Merge case.json + comparison-workorder.json so neither output_contract nor documents/questions are ever missed."""
+    # Order base -> overlay: case.json first, then other workorders, then comparison-workorder.json on top
+    ordered_wos = sorted(
+        workorders,
+        key=lambda w: (
+            0 if w["name"].lower() == "case.json" else (2 if w["name"].lower() == "comparison-workorder.json" else 1),
+            w["name"].lower(),
+        ),
+    )
+    preferred: Optional[Path] = Path(ordered_wos[-1]["path"]) if ordered_wos else None
 
     summary: Dict[str, Any] = {
         "primary_workorder": str(preferred) if preferred else None,
+        "merged_workorder_files": [str(w["path"]) for w in ordered_wos],
         "case_id": None,
         "authoritative_documents": [],
         "comparison_questions": [],
@@ -178,28 +182,38 @@ def parse_workorder_metadata(
         "extra_gate_dimensions": [],
         "parse_warnings": [],
     }
-    if not preferred:
-        return summary
+    if not ordered_wos:
+        return summary, None
 
-    try:
-        wo = read_json(preferred)
-    except Exception as exc:  # noqa: BLE001
-        summary["parse_warnings"].append(f"Failed to parse workorder {preferred}: {exc}")
-        return summary
+    wo: Dict[str, Any] = {}
+    for w_item in ordered_wos:
+        wp = Path(w_item["path"])
+        try:
+            parsed_wo = read_json(wp)
+            if isinstance(parsed_wo, dict):
+                wo = merge_workorder_dicts(wo, parsed_wo)
+        except Exception as exc:  # noqa: BLE001
+            summary["parse_warnings"].append(f"Failed to parse workorder {wp}: {exc}")
 
-    if not isinstance(wo, dict):
-        return summary
+    if not wo:
+        return summary, None
 
     summary["case_id"] = wo.get("case_id") or wo.get("id")
     contract_details = _extract_contract_details(wo.get("output_contract"))
     summary["output_contract_keys"] = [d["key"] for d in contract_details]
     summary["output_contract_details"] = contract_details
 
-    # Extra gate dimensions
+    # Extra gate dimensions (top-level + nested constraints/comparison)
     dims: List[str] = []
     for k in ("comparability_dimensions", "gate_dimensions", "condition_keys", "extra_gate_dimensions"):
         if isinstance(wo.get(k), list):
             dims.extend(str(x) for x in wo[k])
+    for nested_k in ("constraints", "comparison"):
+        nested = wo.get(nested_k)
+        if isinstance(nested, dict):
+            for k in ("comparability_dimensions", "gate_dimensions", "condition_keys", "extra_gate_dimensions"):
+                if isinstance(nested.get(k), list):
+                    dims.extend(str(x) for x in nested[k])
     summary["extra_gate_dimensions"] = list(dict.fromkeys(dims))
 
     # Comparison questions
@@ -271,30 +285,33 @@ def parse_workorder_metadata(
                         }
                     )
 
-    return summary
+    return summary, wo
 
 
-def discover(input_dir: Path) -> Dict[str, Any]:
+def discover_with_workorder(input_dir: Path) -> Tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
     files: List[Dict[str, Any]] = []
     if not input_dir.exists():
-        return {
-            "input_dir": str(input_dir),
-            "exists": False,
-            "files": [],
-            "workorders": [],
-            "tasks": [],
-            "metadata": [],
-            "corpus": [],
-            "workorder_summary": {},
-            "available_pdf_tools": detect_available_pdf_tools(),
-            "anomalies": [
-                {
-                    "type": "input_missing",
-                    "detail": f"Input directory does not exist: {input_dir}",
-                }
-            ],
-            "discovered_at": datetime.now(timezone.utc).isoformat(),
-        }
+        return (
+            {
+                "input_dir": str(input_dir),
+                "exists": False,
+                "files": [],
+                "workorders": [],
+                "tasks": [],
+                "metadata": [],
+                "corpus": [],
+                "workorder_summary": {},
+                "available_pdf_tools": detect_available_pdf_tools(),
+                "anomalies": [
+                    {
+                        "type": "input_missing",
+                        "detail": f"Input directory does not exist: {input_dir}",
+                    }
+                ],
+                "discovered_at": datetime.now(timezone.utc).isoformat(),
+            },
+            None,
+        )
 
     for p in sorted(input_dir.rglob("*")):
         if p.is_symlink():
@@ -315,7 +332,7 @@ def discover(input_dir: Path) -> Dict[str, Any]:
     tasks = [f for f in files if f.get("role") == "task"]
     metadata = [f for f in files if f.get("role") == "metadata"]
     corpus = [f for f in files if f.get("role") in ("corpus_text", "corpus_binary")]
-    wo_summary = parse_workorder_metadata(workorders, metadata, input_dir)
+    wo_summary, merged_wo = parse_workorder_metadata(workorders, metadata, input_dir)
 
     anomalies = []
     if not workorders and not tasks:
@@ -338,28 +355,36 @@ def discover(input_dir: Path) -> Dict[str, Any]:
     has_pdf = any(f.get("suffix") == ".pdf" for f in files)
     mentioned_paths = _extract_task_paths(tasks)
 
-    return {
-        "input_dir": str(input_dir),
-        "exists": True,
-        "has_pdf": has_pdf,
-        "files": files,
-        "workorders": workorders,
-        "tasks": tasks,
-        "metadata": metadata,
-        "corpus": corpus,
-        "workorder_summary": wo_summary,
-        "mentioned_output_paths": mentioned_paths,
-        "available_pdf_tools": detect_available_pdf_tools(),
-        "anomalies": anomalies,
-        "discovered_at": datetime.now(timezone.utc).isoformat(),
-        "read_order_hint": [
-            "1) Read comparison-workorder.json (or case.json) output_contract & task.md FIRST",
-            "2) Inspect /app/work/contract_checklist.json for exact required JSON keys and questions",
-            "3) Use authoritative source_document_id values from workorder_summary",
-            "4) Read ALL corpus files; never invent content from filenames or labels",
-            "5) PDFs: parse actual PDF bytes using available_pdf_tools or environment tools",
-        ],
-    }
+    return (
+        {
+            "input_dir": str(input_dir),
+            "exists": True,
+            "has_pdf": has_pdf,
+            "files": files,
+            "workorders": workorders,
+            "tasks": tasks,
+            "metadata": metadata,
+            "corpus": corpus,
+            "workorder_summary": wo_summary,
+            "mentioned_output_paths": mentioned_paths,
+            "available_pdf_tools": detect_available_pdf_tools(),
+            "anomalies": anomalies,
+            "discovered_at": datetime.now(timezone.utc).isoformat(),
+            "read_order_hint": [
+                "1) Read /app/work/contract_checklist.json, /app/work/doc_index.json, and /input/task.md FIRST",
+                "2) Read each paper via /app/work/indexed_docs/<source_document_id>.txt (never dump raw paragraph_map.json)",
+                "3) Use authoritative source_document_id values from workorder_summary",
+                "4) PDFs: parse actual PDF bytes using available_pdf_tools or environment tools",
+            ],
+        },
+        merged_wo,
+    )
+
+
+def discover(input_dir: Path) -> Dict[str, Any]:
+    """Backward-compatible wrapper returning only the input manifest dict."""
+    manifest, _ = discover_with_workorder(input_dir)
+    return manifest
 
 
 def main() -> int:
@@ -369,9 +394,11 @@ def main() -> int:
     ap.add_argument("--out-name", default="input_manifest.json", help="Manifest filename under work dir")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
-    manifest = discover(args.input_dir)
+    manifest, merged_wo = discover_with_workorder(args.input_dir)
     out = args.work_dir / args.out_name
     write_json(out, manifest)
+    if merged_wo:
+        write_json(args.work_dir / "merged_workorder.json", merged_wo)
     wo = manifest.get("workorder_summary") or {}
     checklist = {
         "case_id": wo.get("case_id") or "",

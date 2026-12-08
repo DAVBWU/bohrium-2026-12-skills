@@ -17,7 +17,7 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from common import default_work_dir, ensure_dir, read_json, write_json
+from common import default_work_dir, ensure_dir, load_merged_workorder, read_json, write_json
 
 ALLOWED = {
     "true_agreement",
@@ -74,21 +74,59 @@ def build_full_pair_status_index(gates_obj: Dict[str, Any]) -> Dict[Tuple[str, .
     return idx
 
 
+def _resolve_arm_pair(
+    a: str,
+    b: str,
+    available_entities: Sequence[str],
+    gate_row_index: Dict[Tuple[Tuple[str, ...], str], Dict[str, Any]],
+    required_dims: Sequence[str],
+) -> Tuple[Optional[Tuple[str, ...]], Optional[str]]:
+    """If base doc IDs are given while gates used doc#arm entities, resolve unambiguously or return actionable hint."""
+    cand_a = [a] if "#" in a else [e for e in available_entities if _base_doc(e) == a]
+    cand_b = [b] if "#" in b else [e for e in available_entities if _base_doc(e) == b]
+    if not cand_a or not cand_b:
+        return None, None
+    valid_pks: List[Tuple[str, ...]] = []
+    for ea in cand_a:
+        for eb in cand_b:
+            pk = pair_key([ea, eb])
+            if any((pk, d) in gate_row_index for d in required_dims):
+                valid_pks.append(pk)
+    valid_pks = sorted(set(valid_pks))
+    if len(valid_pks) == 1:
+        return valid_pks[0], None
+    if len(valid_pks) > 1:
+        return None, (
+            f"Pair ({a!r}, {b!r}) matches multiple arm-qualified entities in comparability_gates.json: "
+            f"{[list(p) for p in valid_pks[:6]]}. Specify exact doc_id#arm_id in document_ids."
+        )
+    return None, None
+
+
 def question_status(
     entities: List[str],
     required_dims: List[str],
     gate_row_index: Dict[Tuple[Tuple[str, ...], str], Dict[str, Any]],
-) -> Tuple[str, List[Dict[str, Any]], List[str]]:
+    available_entities: Optional[Sequence[str]] = None,
+) -> Tuple[str, List[Dict[str, Any]], List[str], List[str]]:
     if len(entities) < 2:
-        return "n/a_single_doc", [], []
+        return "n/a_single_doc", [], [], []
 
+    avail = list(available_entities or [])
     rows: List[Dict[str, Any]] = []
     missing: List[str] = []
+    arm_hints: List[str] = []
     pair_statuses: List[str] = []
     for a, b in combinations(sorted(entities), 2):
         if _base_doc(a) == _base_doc(b):
             continue
         pk = pair_key([a, b])
+        if avail and not any((pk, dim) in gate_row_index for dim in required_dims):
+            resolved_pk, hint = _resolve_arm_pair(a, b, avail, gate_row_index, required_dims)
+            if resolved_pk is not None:
+                pk = resolved_pk
+            elif hint:
+                arm_hints.append(hint)
         pair_rows: List[Dict[str, Any]] = []
         pair_missing: List[str] = []
         for dim in required_dims:
@@ -108,16 +146,16 @@ def question_status(
 
     missing = sorted(set(missing))
     if any(s == "not_comparable" for s in pair_statuses):
-        return "not_comparable", rows, missing
+        return "not_comparable", rows, missing, arm_hints
     if any(s in {"unreported", "missing_gates"} for s in pair_statuses):
-        return "unreported", rows, missing
+        return "unreported", rows, missing, arm_hints
     if any(s == "both_unreported" for s in pair_statuses):
-        return "both_unreported", rows, missing
+        return "both_unreported", rows, missing, arm_hints
     if any(s == "comparable_in_subset" for s in pair_statuses):
-        return "comparable_in_subset", rows, missing
+        return "comparable_in_subset", rows, missing, arm_hints
     if not pair_statuses:
-        return "missing_gates", rows, missing
-    return "comparable", rows, missing
+        return "missing_gates", rows, missing, arm_hints
+    return "comparable", rows, missing, arm_hints
 
 
 def _workorder_question_ids(workorder: Optional[Dict[str, Any]]) -> List[str]:
@@ -143,6 +181,12 @@ def validate_entries(
     errors: List[Dict[str, Any]] = []
     gate_row_index = index_gate_rows(gates_obj)
     full_pair = build_full_pair_status_index(gates_obj)
+    available_entities = list(gates_obj.get("entities_compared") or [])
+    if not available_entities:
+        ent_set = set()
+        for pk, _ in gate_row_index.keys():
+            ent_set.update(pk)
+        available_entities = sorted(ent_set)
 
     answered_qids = set()
 
@@ -185,8 +229,9 @@ def validate_entries(
                 }
             )
 
-        # Citation distortion MUST cite evidence from BOTH citing paper and cited original paper
-        if cls == "citation_distortion" and len(ev_docs) < 2:
+        # Citation distortion MUST cite evidence from BOTH citing paper and cited original paper (distinct base docs!)
+        distinct_ev_base_docs = sorted({_base_doc(d) for d in ev_docs})
+        if cls == "citation_distortion" and len(distinct_ev_base_docs) < 2:
             errors.append(
                 {
                     "index": i,
@@ -195,7 +240,7 @@ def validate_entries(
                     "severity": "error",
                     "detail": (
                         "citation_distortion must point to locators in BOTH the citing paper and the original cited paper "
-                        f"(>= 2 distinct source_document_ids in evidence; found {ev_docs})."
+                        f"(>= 2 distinct base source_document_ids in evidence; found {distinct_ev_base_docs})."
                     ),
                     "entry": c,
                 }
@@ -210,9 +255,12 @@ def validate_entries(
         effective = declared
         used_rows: List[Dict[str, Any]] = []
         missing_dims: List[str] = []
+        arm_hints: List[str] = []
 
         if len(entities) >= 2 and required:
-            q_status, used_rows, missing_dims = question_status(entities, required, gate_row_index)
+            q_status, used_rows, missing_dims, arm_hints = question_status(
+                entities, required, gate_row_index, available_entities=available_entities
+            )
             effective = q_status
             if declared and declared != q_status:
                 errors.append(
@@ -224,11 +272,13 @@ def validate_entries(
                         "detail": (
                             f"entry.gate_status={declared!r} but question-scoped "
                             f"required_gate_dimensions {required} => {q_status!r}"
+                            + (f" ({'; '.join(arm_hints)})" if arm_hints else "")
                         ),
                         "entry": c,
                     }
                 )
         elif len(entities) >= 2 and not required:
+            advisory_full = full_pair.get(pair_key(entities))
             errors.append(
                 {
                     "index": i,
@@ -236,13 +286,17 @@ def validate_entries(
                     "type": "missing_required_gate_dimensions",
                     "severity": "warning",
                     "detail": (
-                        "Consensus entry lacks required_gate_dimensions; legality falls back to entry.gate_status only."
+                        "Consensus entry lacks required_gate_dimensions; falling back to full-pair gate status "
+                        f"({advisory_full or 'missing_gates'}) for legality."
                     ),
-                    "advisory_full_pair_status": full_pair.get(pair_key(entities)),
+                    "advisory_full_pair_status": advisory_full,
                     "entry": c,
                 }
             )
-            effective = declared
+            if cls in REQUIRES_COMPARABLE:
+                effective = advisory_full if advisory_full is not None else "missing_gates"
+            else:
+                effective = advisory_full or declared
 
         # Reject numeric pooling inside consensus entry if question-scoped gates fail
         if isinstance(c.get("pooled_value"), (int, float)) and effective in {
@@ -273,7 +327,8 @@ def validate_entries(
                         "detail": (
                             f"{cls} is illegal when question-scoped gate_status={effective!r} "
                             f"(required_gate_dimensions={required}). "
-                            "If gates are unreported/both_unreported, either remove truly irrelevant dimensions from "
+                            + (f"Arm hint: {'; '.join(arm_hints)} " if arm_hints else "")
+                            + "If gates are unreported/both_unreported, either remove truly irrelevant dimensions from "
                             "required_gate_dimensions or classify as unreported_or_unknowable. "
                             "If gates are not_comparable, repair comparable_keys or classify as false_conflict deliberately."
                         ),
@@ -431,7 +486,7 @@ def main() -> int:
         consensus = raw
 
     gates_obj = read_json(args.gates)
-    workorder = read_json(args.workorder) if args.workorder and args.workorder.exists() else None
+    workorder = load_merged_workorder(args.workorder, args.work_dir)
 
     errors = validate_entries(consensus, gates_obj, workorder)
     hard = [e for e in errors if e.get("severity") == "error"]

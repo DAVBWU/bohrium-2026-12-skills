@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -13,10 +14,13 @@ from common import (
     default_work_dir,
     ensure_dir,
     load_extractions,
+    load_merged_workorder,
     read_json,
     skill_root,
     write_json,
+    write_json_smart,
 )
+from comparability_gate import compact_conflict_attribution, compact_gate_row
 from render_report import render_outputs
 
 REQUIRED_CELL = ["field_path", "source_document_id", "paragraph_id", "confidence"]
@@ -25,7 +29,15 @@ RUN_STATUS = {"success", "partial", "unknowable", "refused"}
 _TYPE_PLACEHOLDERS = {"string", "array", "object", "number", "integer", "boolean", "null"}
 
 # System-managed anomaly/uncertainty types that are refreshed idempotently on every assemble run
-_MANAGED_ANOMALY_TYPES = {"missing_case_id", "anti_pooling_violations", "provenance_verification_errors"}
+_MANAGED_ANOMALY_TYPES = {
+    "missing_case_id",
+    "anti_pooling_violations",
+    "provenance_verification_errors",
+    "pdf_needs_runtime_parse",
+    "pdf_parse_failed",
+    "pdf_low_text_density_possible_scan",
+    "corrupt_pdf",
+}
 _MANAGED_UNCERTAINTY_TYPES = {
     "matrix_validation_errors",
     "consensus_validation",
@@ -34,6 +46,73 @@ _MANAGED_UNCERTAINTY_TYPES = {
     "unreported_matrix_field",
     "overbroad_claim_boundary",
     "unresolved_true_contradiction",
+}
+_MANAGED_CONTRACT_ALIASES = {
+    "matrix",
+    "comparison_table",
+    "extracted_fields",
+    "cells",
+    "table",
+    "gates",
+    "comparability",
+    "comparability_checks",
+    "conflicts",
+    "conflict_explanations",
+    "disagreements",
+    "consensus",
+    "answers",
+    "question_answers",
+    "conclusions",
+    "findings",
+    "summary",
+    "answer",
+    "synthesis",
+    "executive_summary",
+    "evidence",
+    "provenance",
+    "citations",
+    "status",
+    "execution_status",
+    "uncertainties",
+    "limitations",
+    "missing_information",
+    "gaps",
+    "anomalies",
+    "warnings",
+    "verification",
+    "quality_checks",
+    "checks",
+    "validation",
+    "documents",
+    "papers",
+    "references",
+    "changes",
+    "audit_log",
+    "changelog",
+    "exports",
+    "artifacts",
+    "output_files",
+}
+_ALLOW_EMPTY_COLLECTION_KEYS = {
+    "conflicts",
+    "conflict_explanations",
+    "disagreements",
+    "uncertainties",
+    "uncertainty",
+    "limitations",
+    "missing_information",
+    "gaps",
+    "anomalies",
+    "warnings",
+    "claim_overbroad_audit",
+}
+_MAX_RESULT_GATE_ROWS = 200
+_MAX_RESULT_ATTRIBUTIONS = 60
+_GATE_STATUS_PRIORITY = {
+    "not_comparable": 0,
+    "unreported": 1,
+    "comparable_in_subset": 2,
+    "comparable": 3,
 }
 
 
@@ -85,15 +164,15 @@ def _empty_for_type_name(type_name: Any) -> Any:
     return None
 
 
-def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
-    """Return list of (key, default_value) safely across JSON Schema, flat type map, or key list."""
+def _parse_output_contract(contract: Any) -> List[Tuple[str, Any, Optional[str]]]:
+    """Return list of (key, default_value, expected_type) safely across JSON Schema, flat type map, or key list."""
     if contract is None:
         return []
-    items: List[Tuple[str, Any]] = []
+    items: List[Tuple[str, Any, Optional[str]]] = []
     if isinstance(contract, list):
         for k in contract:
             if isinstance(k, str):
-                items.append((k, None))
+                items.append((k, None, None))
         return items
 
     if isinstance(contract, dict):
@@ -102,18 +181,21 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
         if isinstance(props, dict):
             for k, spec in props.items():
                 default_v: Any = None
+                exp_t: Optional[str] = None
                 if isinstance(spec, dict):
+                    if isinstance(spec.get("type"), str):
+                        exp_t = spec["type"].strip().lower()
                     if "default" in spec:
                         default_v = spec["default"]
-                    elif isinstance(spec.get("type"), str):
-                        default_v = _empty_for_type_name(spec["type"])
+                    elif exp_t:
+                        default_v = _empty_for_type_name(exp_t)
                 elif isinstance(spec, str) and spec.strip().lower() in _TYPE_PLACEHOLDERS:
-                    default_v = _empty_for_type_name(spec)
-                items.append((str(k), default_v))
-            # Also include any keys listed in `required` not yet in `properties`
+                    exp_t = spec.strip().lower()
+                    default_v = _empty_for_type_name(exp_t)
+                items.append((str(k), default_v, exp_t))
             for rk in contract.get("required") or []:
                 if isinstance(rk, str) and rk not in props:
-                    items.append((rk, None))
+                    items.append((rk, None, None))
             return items
 
         # Case 2: Schema with only `required` list
@@ -123,7 +205,7 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
         ):
             for rk in contract["required"]:
                 if isinstance(rk, str):
-                    items.append((rk, None))
+                    items.append((rk, None, None))
             return items
 
         # Case 3: Flat mapping {field_name: "string"|"array"|{default:...}|value}
@@ -131,16 +213,20 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
             if k in {"properties", "required", "type", "additionalProperties", "$schema", "title", "description"}:
                 continue
             default_v = None
+            exp_t = None
             if isinstance(spec, dict):
+                if isinstance(spec.get("type"), str):
+                    exp_t = spec["type"].strip().lower()
                 if "default" in spec:
                     default_v = spec["default"]
-                elif isinstance(spec.get("type"), str):
-                    default_v = _empty_for_type_name(spec["type"])
+                elif exp_t:
+                    default_v = _empty_for_type_name(exp_t)
             elif isinstance(spec, str) and spec.strip().lower() in _TYPE_PLACEHOLDERS:
-                default_v = _empty_for_type_name(spec)
+                exp_t = spec.strip().lower()
+                default_v = _empty_for_type_name(exp_t)
             else:
                 default_v = spec
-            items.append((str(k), default_v))
+            items.append((str(k), default_v, exp_t))
     return items
 
 
@@ -148,37 +234,51 @@ def _is_empty_val(v: Any) -> bool:
     return v is None or v == "" or v == [] or v == {}
 
 
-def _build_evidence_items(result: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _build_evidence_items(result: Dict[str, Any], max_items: int = 120) -> List[Dict[str, Any]]:
+    """Build compact deduplicated evidence index without cloning full comparison_matrix payloads."""
     items: List[Dict[str, Any]] = []
-    for c in result.get("comparison_matrix") or []:
-        if isinstance(c, dict) and c.get("source_document_id"):
-            items.append(
-                {
-                    "scope": "matrix",
-                    "field_path": c.get("field_path"),
-                    "value": c.get("value"),
-                    "unit": c.get("unit"),
-                    "confidence": c.get("confidence"),
-                    "source_document_id": c.get("source_document_id"),
-                    "paragraph_id": c.get("paragraph_id"),
-                    "quote_or_locator": c.get("quote_or_locator"),
-                }
-            )
+    seen = set()
     for cs in result.get("conditional_consensus") or []:
         if not isinstance(cs, dict):
             continue
+        qid = cs.get("question_id")
         for ev in cs.get("evidence") or []:
             if isinstance(ev, dict) and ev.get("source_document_id"):
+                sid = str(ev.get("source_document_id")).split("#", 1)[0]
+                pid = str(ev.get("paragraph_id") or "")
+                key = ("consensus", qid, sid, pid)
+                if key in seen:
+                    continue
+                seen.add(key)
                 items.append(
                     {
                         "scope": "consensus",
-                        "question_id": cs.get("question_id"),
-                        "classification": cs.get("classification"),
-                        "source_document_id": ev.get("source_document_id"),
-                        "paragraph_id": ev.get("paragraph_id"),
+                        "question_id": qid,
+                        "source_document_id": sid,
+                        "paragraph_id": pid,
                         "quote_or_locator": ev.get("quote_or_locator"),
                     }
                 )
+    for c in result.get("comparison_matrix") or []:
+        if len(items) >= max_items:
+            break
+        if isinstance(c, dict) and c.get("source_document_id"):
+            sid = str(c.get("source_document_id")).split("#", 1)[0]
+            pid = str(c.get("paragraph_id") or "")
+            fp = str(c.get("field_path") or "")
+            key = ("matrix", fp, sid, pid)
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append(
+                {
+                    "scope": "matrix",
+                    "field_path": fp,
+                    "source_document_id": sid,
+                    "paragraph_id": pid,
+                    "quote_or_locator": c.get("quote_or_locator"),
+                }
+            )
     return items
 
 
@@ -193,7 +293,7 @@ def _build_grounded_summary(result: Dict[str, Any]) -> str:
         return ""
     parts = [
         f"Compared {len(srcs)} document(s) across {len(mat)} aligned matrix cells, "
-        f"{len(gates)} comparability gate evaluations, and {len(cons)} question-scoped conditional consensus judgments."
+        f"{len(gates)} active comparability gate evaluations, and {len(cons)} question-scoped conditional consensus judgments."
     ]
     for c in cons[:4]:
         if isinstance(c, dict) and c.get("question_id"):
@@ -201,7 +301,12 @@ def _build_grounded_summary(result: Dict[str, Any]) -> str:
     return " ".join(parts)
 
 
-def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, Any]) -> Any:
+def _mirror_semantic_contract_value(
+    key: str,
+    default_v: Any,
+    expected_type: Optional[str],
+    result: Dict[str, Any],
+) -> Any:
     kl = str(key or "").strip().lower()
     if kl in {"matrix", "comparison_table", "extracted_fields", "cells", "table"}:
         return result.get("comparison_matrix") or []
@@ -213,11 +318,20 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
         return result.get("conditional_consensus") or []
     if kl in {"summary", "answer", "synthesis", "executive_summary"}:
         s = _build_grounded_summary(result)
+        if expected_type == "object":
+            return {
+                "text": s,
+                "n_documents": len(result.get("sources") or []),
+                "n_matrix_cells": len(result.get("comparison_matrix") or []),
+                "n_consensus": len(result.get("conditional_consensus") or []),
+            }
         return s if s else default_v
     if kl in {"evidence", "provenance", "citations"}:
         ev = _build_evidence_items(result)
         return ev if ev else default_v
     if kl in {"status", "execution_status"}:
+        if expected_type == "object":
+            return result.get("run_status") or default_v
         return (result.get("run_status") or {}).get("status") or default_v
     if kl in {"uncertainties", "limitations", "missing_information", "gaps"}:
         return result.get("uncertainty") or []
@@ -230,7 +344,10 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
     if kl in {"changes", "audit_log", "changelog"}:
         return result.get("change_log") or []
     if kl in {"exports", "artifacts", "output_files"}:
-        return result.get("export_paths") or default_v
+        ep = result.get("export_paths")
+        if expected_type == "array" and isinstance(ep, dict):
+            return list(ep.values())
+        return ep or default_v
     return default_v
 
 
@@ -239,15 +356,13 @@ def apply_output_contract(
     workorder: Optional[Dict[str, Any]],
     extra_fields: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Apply explicit extra_fields, mirror semantic aliases, and ensure every workorder output_contract key exists at top level.
-
-    Does NOT duplicate multi-kilobyte arrays inside `output_contract_passthrough`; instead stores a
-    compact coverage audit manifest so `result.json` stays lean and verifiable.
-    """
+    """Apply explicit extra_fields, refresh semantic aliases idempotently, and ensure every output_contract key exists."""
+    explicit_keys = set()
     if isinstance(extra_fields, dict):
         for k, v in extra_fields.items():
             if k not in {"output_contract_passthrough"}:
                 result[k] = v
+                explicit_keys.add(k)
 
     if not workorder:
         return result
@@ -268,17 +383,26 @@ def apply_output_contract(
     mirrored_keys: List[str] = []
     empty_or_null_keys: List[str] = []
 
-    for k, default_v in parsed:
+    for k, default_v, exp_t in parsed:
         required_keys.append(k)
-        if k not in result or _is_empty_val(result.get(k)):
-            mirrored = _mirror_semantic_contract_value(k, default_v, result)
+        kl = k.strip().lower()
+        if k not in explicit_keys and kl in _MANAGED_CONTRACT_ALIASES:
+            mirrored = _mirror_semantic_contract_value(k, default_v, exp_t, result)
+            if not _is_empty_val(mirrored) or isinstance(mirrored, list):
+                result[k] = mirrored
+                mirrored_keys.append(k)
+            elif k not in result:
+                result[k] = default_v
+        elif k not in result or _is_empty_val(result.get(k)):
+            mirrored = _mirror_semantic_contract_value(k, default_v, exp_t, result)
             if not _is_empty_val(mirrored):
                 result[k] = mirrored
                 mirrored_keys.append(k)
             elif k not in result:
                 result[k] = default_v
+
         v = result.get(k)
-        if _is_empty_val(v):
+        if _is_empty_val(v) and not (kl in _ALLOW_EMPTY_COLLECTION_KEYS and isinstance(v, list)):
             empty_or_null_keys.append(k)
         else:
             populated_keys.append(k)
@@ -300,11 +424,14 @@ def build_verification_ledger(
     matrix_errors: List[Dict[str, Any]],
     consensus_hard_errors: int,
     anti_pooling_count: int,
+    prov_errors: int = 0,
+    has_placeholder_docs: bool = False,
 ) -> Dict[str, Any]:
     ocp = result.get("output_contract_passthrough") or {}
     empty_ck = ocp.get("empty_or_null_keys") or []
     matrix = result.get("comparison_matrix") or []
     gates = result.get("comparability_gates") or []
+    attributions = result.get("conflict_attributions") or []
     cons = result.get("conditional_consensus") or []
     sources = result.get("sources") or []
     pv_sum = ((result.get("provenance_verification") or {}).get("summary") or {}) if isinstance(result.get("provenance_verification"), dict) else {}
@@ -314,16 +441,21 @@ def build_verification_ledger(
 
     id_ver = int(pv_sum.get("id_verified_cells") or 0)
     tot_cells = int(pv_sum.get("total_matrix_cells") or len(matrix))
+    id_rate = round(id_ver / tot_cells, 3) if tot_cells else (1.0 if matrix else 0.0)
     q_chk = int(pv_sum.get("quote_checked_cells") or 0)
     q_grd = int(pv_sum.get("quote_grounded_cells") or 0)
     q_rate = round(q_grd / q_chk, 3) if q_chk else (1.0 if matrix else 0.0)
-    c3_pass = bool(matrix) and (q_chk == 0 or q_rate >= 0.85)
+    pv_present = bool(pv_sum)
+    c3_id_ok = (not pv_present) or (tot_cells == 0) or has_placeholder_docs or (id_rate >= 0.85)
+    c3_pass = bool(matrix) and prov_errors == 0 and c3_id_ok and (q_chk == 0 or q_rate >= 0.85)
+    c3_status = "pass" if c3_pass else ("fail" if prov_errors > 0 or (pv_present and tot_cells > 0 and id_ver == 0 and not has_placeholder_docs) else "warn")
 
     n_chk = int(pv_sum.get("numeric_checked_cells") or 0)
     n_ver = int(pv_sum.get("numeric_verified_cells") or 0)
     c4_pass = (n_chk == 0) or (n_ver == n_chk)
+    c4_status = "pass" if c4_pass else "fail"
 
-    c5_pass = len(gates) > 0 and anti_pooling_count == 0
+    c5_pass = (len(gates) > 0 or len(attributions) > 0) and anti_pooling_count == 0
     c6_pass = len(cons) > 0 and consensus_hard_errors == 0
     c7_pass = bool(matrix) and (bool(result.get("uncertainty")) or bool(result.get("claim_overbroad_audit")) or bool(result.get("export_paths")))
 
@@ -343,18 +475,18 @@ def build_verification_ledger(
         },
         {
             "id": "provenance_and_quote_grounding",
-            "status": "pass" if c3_pass else "warn",
-            "detail": f"id_verified={id_ver}/{tot_cells}, quote_grounded={q_grd}/{q_chk} (rate={q_rate})",
+            "status": c3_status,
+            "detail": f"id_verified={id_ver}/{tot_cells}, quote_grounded={q_grd}/{q_chk} (rate={q_rate}), hard_errors={prov_errors}",
         },
         {
             "id": "numeric_grounding",
-            "status": "pass" if c4_pass else "warn",
+            "status": c4_status,
             "detail": f"Reported numerics verified against cited paragraphs: {n_ver}/{n_chk}",
         },
         {
             "id": "comparability_gates_and_no_illegal_pooling",
             "status": "pass" if c5_pass else "warn",
-            "detail": f"gate_rows={len(gates)}, conflict_attributions={len(result.get('conflict_attributions') or [])}, anti_pooling_violations={anti_pooling_count}",
+            "detail": f"active_gate_rows={len(gates)}, conflict_attributions={len(attributions)}, anti_pooling_violations={anti_pooling_count}",
         },
         {
             "id": "question_scoped_consensus_legality",
@@ -427,8 +559,14 @@ def collect_claim_overbroad_audit(matrix: List[Dict[str, Any]], existing: Any) -
         fp = str(cell.get("field_path") or "")
         last = fp.split(".")[-1]
         flag = cell.get("claim_overbroad")
+        dict_reason = None
         if flag is None and last == "claim_overbroad":
-            flag = cell.get("value")
+            val = cell.get("value")
+            if isinstance(val, dict):
+                flag = val.get("claim_overbroad") or val.get("overbroad") or val.get("value")
+                dict_reason = val.get("reason")
+            else:
+                flag = val
         if not _norm_yes(flag):
             continue
         doc = cell.get("source_document_id")
@@ -438,9 +576,7 @@ def collect_claim_overbroad_audit(matrix: List[Dict[str, Any]], existing: Any) -
         author = _cell_by_doc_para(matrix, doc, para, "author_claim")
         evidence = _cell_by_doc_para(matrix, doc, None, "evidence_backed_claim")
         scope = _cell_by_doc_para(matrix, doc, para, "claim_scope")
-        reason_cell = cell.get("reason") or cell.get("notes")
-        if reason_cell is None and isinstance(cell.get("value"), dict):
-            reason_cell = cell["value"].get("reason")
+        reason_cell = cell.get("reason") or cell.get("notes") or dict_reason or cell.get("definition_or_operationalization")
         safe_para = str(para or "unknown").replace(":", "_").replace("/", "_")
         audit_id = f"audit_overbroad_{doc}_{safe_para}"
         entry = {
@@ -481,9 +617,18 @@ def main() -> int:
     ap.add_argument("--status", choices=sorted(RUN_STATUS), default=None)
     ap.add_argument("--reason", default="")
     ap.add_argument("--synthesis-notes", default="")
+    ap.add_argument("--human-handoff", default=None, help="Explicit human handoff note when blocked/partial")
+    ap.add_argument("--anomalies", type=Path, default=None, help="Optional JSON file of run anomalies")
+    ap.add_argument(
+        "--anomaly",
+        action="append",
+        default=[],
+        help="Repeatable inline anomaly string (e.g. 'off_topic_document_excluded:PaperZ')",
+    )
     ap.add_argument("--partial", action="store_true", help="Force status=partial if not set")
     ap.add_argument("--merge-existing", action="store_true", help="Merge into existing result.json idempotently")
     ap.add_argument("--no-render", action="store_true", help="Skip rendering comparison_report.md and comparison_matrix.csv")
+    ap.add_argument("--write-snapshot", action="store_true", help="Also write work-dir/result.snapshot.json")
     ap.add_argument("--strict", action="store_true", help="Exit 1 when provenance_errors > 0 or case_id missing")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
@@ -495,10 +640,11 @@ def main() -> int:
     else:
         result = load_template()
 
-    workorder = read_json(args.workorder) if args.workorder and args.workorder.exists() else None
+    workorder = load_merged_workorder(args.workorder, args.work_dir)
     extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
     extra_fields = read_json(extra_p) if extra_p else None
     im_obj = read_json(args.work_dir / "input_manifest.json") if (args.work_dir / "input_manifest.json").exists() else None
+    pmap_obj = read_json(args.work_dir / "paragraph_map.json") if (args.work_dir / "paragraph_map.json").exists() else None
     anti_pooling_count = 0
     consensus_hard_errors = 0
 
@@ -508,6 +654,26 @@ def main() -> int:
     )
     uncertainties = _refresh_list_by_type(result.get("uncertainty") or [], _MANAGED_UNCERTAINTY_TYPES)
 
+    # Merge explicit --anomalies file and --anomaly flags
+    if args.anomalies and args.anomalies.exists():
+        a_raw = read_json(args.anomalies)
+        a_items = a_raw.get("anomalies", []) if isinstance(a_raw, dict) else (a_raw if isinstance(a_raw, list) else [])
+        for ai in a_items:
+            if isinstance(ai, dict) and ai not in anomalies:
+                anomalies.append(ai)
+            elif isinstance(ai, str) and ai.strip():
+                rec = {"type": "custom_anomaly", "detail": ai.strip()}
+                if rec not in anomalies:
+                    anomalies.append(rec)
+    for raw_anom in args.anomaly or []:
+        if ":" in raw_anom:
+            a_type, a_detail = raw_anom.split(":", 1)
+            rec = {"type": a_type.strip(), "detail": a_detail.strip()}
+        else:
+            rec = {"type": raw_anom.strip(), "detail": raw_anom.strip()}
+        if rec not in anomalies:
+            anomalies.append(rec)
+
     if args.matrix and args.matrix.exists():
         result["comparison_matrix"] = load_extractions(args.matrix)
 
@@ -515,9 +681,46 @@ def main() -> int:
 
     if args.gates and args.gates.exists():
         g = read_json(args.gates)
-        result["comparability_gates"] = g.get("comparability_gates") or g.get("gates") or []
+        raw_gates = g.get("comparability_gates") or g.get("gates") or []
+        active_gates = [row for row in raw_gates if row.get("status") != "both_unreported"]
+        n_both_unrep = len(raw_gates) - len(active_gates)
+        active_gates.sort(
+            key=lambda r: (
+                _GATE_STATUS_PRIORITY.get(str(r.get("status") or ""), 4),
+                0 if r.get("unit_conversion") else 1,
+                str(r.get("dimension") or ""),
+            )
+        )
+        compacted_gates = [compact_gate_row(r) for r in active_gates[:_MAX_RESULT_GATE_ROWS]]
+        result["comparability_gates"] = compacted_gates
+        if n_both_unrep > 0 or len(active_gates) > _MAX_RESULT_GATE_ROWS:
+            result["comparability_gates_summary"] = {
+                "active_included": len(compacted_gates),
+                "active_total": len(active_gates),
+                "both_unreported_omitted": n_both_unrep,
+                "truncated": len(active_gates) > _MAX_RESULT_GATE_ROWS,
+            }
+        else:
+            result.pop("comparability_gates_summary", None)
         if g.get("conflict_attributions") is not None:
-            result["conflict_attributions"] = g.get("conflict_attributions")
+            raw_atts = [a for a in (g.get("conflict_attributions") or []) if isinstance(a, dict)]
+            raw_atts.sort(
+                key=lambda a: (
+                    _GATE_STATUS_PRIORITY.get(str(a.get("overall_status") or ""), 4),
+                    -len(a.get("attributable_conflict_dimensions") or []),
+                )
+            )
+            result["conflict_attributions"] = [
+                compact_conflict_attribution(a) for a in raw_atts[:_MAX_RESULT_ATTRIBUTIONS]
+            ]
+            if len(raw_atts) > _MAX_RESULT_ATTRIBUTIONS:
+                result["conflict_attributions_summary"] = {
+                    "included": len(result["conflict_attributions"]),
+                    "total": len(raw_atts),
+                    "truncated": True,
+                }
+            else:
+                result.pop("conflict_attributions_summary", None)
         if g.get("anti_pooling_violations"):
             anti_pooling_count = len(g["anti_pooling_violations"])
             anomalies.append(
@@ -539,12 +742,15 @@ def main() -> int:
             result["conditional_consensus"] = c
 
     prov_errors = 0
+    has_placeholder_docs = False
     if args.provenance and args.provenance.exists():
         pv = read_json(args.provenance)
+        pv_issues = pv.get("issues") or []
+        has_placeholder_docs = any(x.get("type") == "unindexed_pdf_paragraph" for x in pv_issues if isinstance(x, dict))
         result["provenance_verification"] = {
             "ok": pv.get("ok"),
             "summary": pv.get("summary") or {},
-            "n_issues": len(pv.get("issues") or []),
+            "n_issues": len(pv_issues),
         }
         prov_errors = int((pv.get("summary") or {}).get("n_errors") or 0)
         if prov_errors > 0:
@@ -552,35 +758,37 @@ def main() -> int:
                 {
                     "type": "provenance_verification_errors",
                     "count": prov_errors,
-                    "sample_issues": [x for x in (pv.get("issues") or []) if x.get("severity") == "error"][:10],
+                    "sample_issues": [x for x in pv_issues if x.get("severity") == "error"][:10],
                 }
             )
             uncertainties.append(
                 {
                     "type": "provenance_verification",
                     "summary": pv.get("summary"),
-                    "issues": (pv.get("issues") or [])[:20],
+                    "issues": pv_issues[:20],
                 }
             )
 
     if args.synthesis_notes:
         result["synthesis_notes"] = args.synthesis_notes
 
-    # Rebuild sources cleanly from matrix + consensus evidence
+    # Rebuild sources cleanly from matrix + consensus evidence (stripping any defensive #arm_id suffix)
     sources: Dict[str, set] = {}
     for cell in result.get("comparison_matrix") or []:
         sid = cell.get("source_document_id")
         if sid:
-            sources.setdefault(sid, set())
+            base_sid = str(sid).split("#", 1)[0]
+            sources.setdefault(base_sid, set())
             if cell.get("paragraph_id"):
-                sources[sid].add(str(cell["paragraph_id"]))
+                sources[base_sid].add(str(cell["paragraph_id"]))
     for c_item in result.get("conditional_consensus") or []:
         for e in c_item.get("evidence") or []:
             sid = e.get("source_document_id")
             if sid:
-                sources.setdefault(sid, set())
+                base_sid = str(sid).split("#", 1)[0]
+                sources.setdefault(base_sid, set())
                 if e.get("paragraph_id"):
-                    sources[sid].add(str(e["paragraph_id"]))
+                    sources[base_sid].add(str(e["paragraph_id"]))
     result["sources"] = [
         {"source_document_id": sid, "paragraph_ids": sorted(pids)}
         for sid, pids in sorted(sources.items())
@@ -615,6 +823,7 @@ def main() -> int:
                         "detail": f"Field '{fp}' is unreported in {doc}.",
                     }
                 )
+    gaps_by_dim: Dict[str, List[Dict[str, Any]]] = {}
     seen_gate_gaps = set()
     for g in result.get("comparability_gates") or []:
         if g.get("status") == "unreported":
@@ -622,7 +831,7 @@ def main() -> int:
             pair = tuple(g.get("document_ids") or [])
             if (pair, dim) not in seen_gate_gaps:
                 seen_gate_gaps.add((pair, dim))
-                uncertainties.append(
+                gaps_by_dim.setdefault(dim, []).append(
                     {
                         "type": "unreported_gate_gap",
                         "dimension": dim,
@@ -630,6 +839,19 @@ def main() -> int:
                         "detail": g.get("notes") or f"One-sided unreported gate dimension '{dim}'.",
                     }
                 )
+    for dim, items in gaps_by_dim.items():
+        if len(items) > 5:
+            uncertainties.append(
+                {
+                    "type": "unreported_gate_gap",
+                    "dimension": dim,
+                    "n_pairs": len(items),
+                    "sample_pairs": [it["document_ids"] for it in items[:5]],
+                    "detail": f"Dimension '{dim}' is one-sided unreported across {len(items)} cross-document pairs.",
+                }
+            )
+        else:
+            uncertainties.extend(items)
     for c_item in result.get("conditional_consensus") or []:
         if c_item.get("classification") == "true_contradiction":
             uncertainties.append(
@@ -644,9 +866,11 @@ def main() -> int:
                 }
             )
 
+    # Rebuild claim_overbroad_audit cleanly from current matrix when --matrix is supplied (prevents stale entries)
+    prior_audit = [] if (args.matrix and args.matrix.exists()) else result.get("claim_overbroad_audit")
     result["claim_overbroad_audit"] = collect_claim_overbroad_audit(
         result.get("comparison_matrix") or [],
-        result.get("claim_overbroad_audit"),
+        prior_audit,
     )
     for aud in result.get("claim_overbroad_audit") or []:
         uncertainties.append(
@@ -668,10 +892,16 @@ def main() -> int:
         result["case_id"] = workorder.get("case_id") or workorder.get("id")
 
     if not args.no_render and (result.get("comparison_matrix") or []):
-        result["export_paths"] = {
-            "report_md": str(args.output_dir / "comparison_report.md"),
-            "matrix_csv": str(args.output_dir / "comparison_matrix.csv"),
-        }
+        if os.name == "nt" or not str(args.output_dir).startswith("/"):
+            result["export_paths"] = {
+                "report_md": "comparison_report.md",
+                "matrix_csv": "comparison_matrix.csv",
+            }
+        else:
+            result["export_paths"] = {
+                "report_md": str(args.output_dir / "comparison_report.md"),
+                "matrix_csv": str(args.output_dir / "comparison_matrix.csv"),
+            }
 
     status = args.status
     if status is None:
@@ -694,16 +924,25 @@ def main() -> int:
             }
         )
 
-    im_anoms = (im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else []
-    anom_types = {str(a.get("type") or a.get("code") or "") for a in (list(im_anoms) + list(anomalies)) if isinstance(a, dict)}
+    im_anoms = list((im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else [])
+    pmap_anoms = list((pmap_obj.get("anomalies") or []) if isinstance(pmap_obj, dict) else [])
+    for pa in pmap_anoms:
+        if isinstance(pa, dict):
+            a_type = str(pa.get("type") or pa.get("code") or "")
+            if a_type in _MANAGED_ANOMALY_TYPES and pa not in anomalies:
+                anomalies.append(pa)
+    anom_types = {str(a.get("type") or a.get("code") or "") for a in (im_anoms + pmap_anoms + list(anomalies)) if isinstance(a, dict)}
     if "input_missing" in anom_types or "no_corpus" in anom_types:
         parse_status = "failed"
-    elif "pdf_needs_runtime_parse" in anom_types or "pdf_parse_failed" in anom_types:
+    elif anom_types & {"pdf_needs_runtime_parse", "pdf_parse_failed", "pdf_low_text_density_possible_scan", "corrupt_pdf"}:
         parse_status = "partial"
     else:
         parse_status = "ok"
 
-    handoff = "" if status == "success" else (result.get("run_status", {}).get("human_handoff") or "")
+    if args.human_handoff is not None:
+        handoff = args.human_handoff
+    else:
+        handoff = "" if status == "success" else (result.get("run_status", {}).get("human_handoff") or "")
     result["run_status"] = {
         "status": status,
         "parse_status": parse_status,
@@ -715,26 +954,42 @@ def main() -> int:
 
     # Contract mirroring + 7-point verification ledger
     result = apply_output_contract(result, workorder, extra_fields=extra_fields)
-    result["verification"] = build_verification_ledger(result, matrix_errors, consensus_hard_errors, anti_pooling_count)
+    result["verification"] = build_verification_ledger(
+        result,
+        matrix_errors,
+        consensus_hard_errors,
+        anti_pooling_count,
+        prov_errors=prov_errors,
+        has_placeholder_docs=has_placeholder_docs,
+    )
     if isinstance(workorder, dict) and workorder.get("output_contract"):
         result = apply_output_contract(result, workorder, extra_fields=extra_fields)
-        result["verification"] = build_verification_ledger(result, matrix_errors, consensus_hard_errors, anti_pooling_count)
+        result["verification"] = build_verification_ledger(
+            result,
+            matrix_errors,
+            consensus_hard_errors,
+            anti_pooling_count,
+            prov_errors=prov_errors,
+            has_placeholder_docs=has_placeholder_docs,
+        )
         for vk in ("quality_checks", "checks", "validation"):
             if vk in result and isinstance(result.get(vk), dict):
                 result[vk] = result["verification"]
 
     empty_ck = (result.get("output_contract_passthrough") or {}).get("empty_or_null_keys") or []
-    if parse_status == "failed":
-        case_status = "failed"
-    elif args.partial or not result.get("comparison_matrix"):
+    if parse_status == "failed" or status == "refused":
+        case_status = "blocked"
+    elif args.partial or status in {"partial", "unknowable"} or not result.get("comparison_matrix"):
         case_status = "blocked" if parse_status == "partial" else "incomplete"
-    elif matrix_errors or consensus_hard_errors > 0 or empty_ck:
+    elif parse_status == "partial" or matrix_errors or consensus_hard_errors > 0 or prov_errors > 0 or empty_ck:
         case_status = "incomplete"
     else:
         case_status = "complete"
     result["run_status"]["case_status"] = case_status
     if empty_ck:
         result["run_status"]["unfilled_contract_keys"] = empty_ck
+    else:
+        result["run_status"].pop("unfilled_contract_keys", None)
 
     result.setdefault("change_log", [])
     result["change_log"].append(
@@ -749,8 +1004,9 @@ def main() -> int:
         }
     )
 
-    write_json(out_path, result)
-    write_json(args.work_dir / "result.snapshot.json", result)
+    write_json_smart(out_path, result)
+    if args.write_snapshot:
+        write_json_smart(args.work_dir / "result.snapshot.json", result)
 
     render_info: Dict[str, Any] = {}
     if not args.no_render:

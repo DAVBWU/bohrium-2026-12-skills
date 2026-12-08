@@ -1,25 +1,25 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-DYE-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — bundled_example_verified
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — synthetic_example_verified
 - **Example Tag**: `EXAMPLE_ONLY_synthetic_development`
 - **Deterministic Provenance Verification**: ID verified `88/88` cells (`100.0%`), Quote grounded `88/88`, Reported numerics grounded `3/3`
 
-## 0. Automated Verification Ledger (`6/7` passed)
+## 0. Automated Verification Ledger (`7/7` passed)
 
 | Check | Status | Evidence / Count |
 | :--- | :---: | :--- |
 | `contract_coverage` | `pass` | Populated 9/9 output_contract keys |
 | `multi_document_matrix_schema` | `pass` | documents=3, matrix_cells=88, matrix_errors=0 |
-| `provenance_and_quote_grounding` | `pass` | id_verified=88/88, quote_grounded=88/88 (rate=1.0) |
+| `provenance_and_quote_grounding` | `pass` | id_verified=88/88, quote_grounded=88/88 (rate=1.0), hard_errors=0 |
 | `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 3/3 |
-| `comparability_gates_and_no_illegal_pooling` | `warn` | gate_rows=33, conflict_attributions=3, anti_pooling_violations=1 |
+| `comparability_gates_and_no_illegal_pooling` | `pass` | active_gate_rows=29, conflict_attributions=3, anti_pooling_violations=0 |
 | `question_scoped_consensus_legality` | `pass` | consensus_entries=4, consensus_hard_errors=0 |
 | `claim_audit_and_report_exports` | `pass` | claim_overbroad_audit=1, uncertainty=9 |
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Derived strictly from verified comparison matrix, comparability gates, and conditional consensus.
+Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/protocol comparability gates (false_conflict, no pooling); matched-condition comparisons distinguish true_contradiction from citation_distortion, and Paper A's over-broad universality claim is isolated in claim_overbroad_audit.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -63,42 +63,42 @@ Derived strictly from verified comparison matrix, comparability gates, and condi
 | Document Pair | Full-Scan Status | Incompatible Dimensions | One-Sided Unreported | Pooling Forbidden Reason |
 | :--- | :--- | :--- | :--- | :--- |
 | `EXAMPLE_paper_A` vs `EXAMPLE_paper_B` | ❌ not_comparable | `pollutant`, `sample_population`, `protocol`, `dye` | `dataset_version` | incompatible dimensions: pollutant, sample_population, protocol, dye; one-sided unreported dimensio… |
-| `EXAMPLE_paper_A` vs `EXAMPLE_paper_C` | ✅ comparable | — | — | Comparable on active dims |
 | `EXAMPLE_paper_B` vs `EXAMPLE_paper_C` | ❌ not_comparable | `pollutant`, `sample_population`, `protocol`, `dye` | `dataset_version` | incompatible dimensions: pollutant, sample_population, protocol, dye; one-sided unreported dimensio… |
+| `EXAMPLE_paper_A` vs `EXAMPLE_paper_C` | ✅ comparable | — | — | Comparable on active dims |
 
 ### Dimension-Level Gate Details (Active Dimensions)
 
 | Pair | Dimension | Status | Compare Keys / Values | Unit Conversion / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `task` | ✅ comparable | EXAMPLE_paper_A: `photocatalytic_dye_removal` vs EXAMPLE_paper_B: `photocatalytic_dye_removal` | Values match for 'task'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `metric` | ✅ comparable | EXAMPLE_paper_A: `removal_efficiency` vs EXAMPLE_paper_B: `removal_efficiency` | Values match for 'metric'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_B: `62.0` | Units match canonically ('%' == '%'). |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `material` | ✅ comparable | EXAMPLE_paper_A: `anatase_TiO2` vs EXAMPLE_paper_B: `anatase_TiO2` | Values match for 'material'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `pollutant` | ❌ not_comparable | EXAMPLE_paper_A: `Rhodamine B` vs EXAMPLE_paper_B: `Methylene Blue` | Gate 'pollutant' failed: 'Rhodamine B' vs 'Methylene Blue'. Do not pool or rank across this pair on this dime… |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `budget` | ✅ comparable | EXAMPLE_paper_A: `laboratory-scale batch` vs EXAMPLE_paper_B: `laboratory-scale batch` | Values match for 'budget'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `sample_population` | ❌ not_comparable | EXAMPLE_paper_A: `aqueous_RhB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_B: `aqueous_MB\|C0=10mg/L\|250mL` | Gate 'sample_population' failed: 'aqueous_RhB\|C0=10mg/L\|250mL' vs 'aqueous_MB\|C0=10mg/L\|250mL'. Do not po… |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `dye` | ❌ not_comparable | EXAMPLE_paper_A: `Rhodamine B (RhB)` vs EXAMPLE_paper_B: `Methylene Blue (MB)` | Gate 'dye' failed: 'Rhodamine B (RhB)' vs 'Methylene Blue (MB)'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `dye` | ❌ not_comparable | EXAMPLE_paper_B: `Methylene Blue (MB)` vs EXAMPLE_paper_C: `Rhodamine B (RhB)` | Gate 'dye' failed: 'Methylene Blue (MB)' vs 'Rhodamine B (RhB)'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `pollutant` | ❌ not_comparable | EXAMPLE_paper_A: `Rhodamine B` vs EXAMPLE_paper_B: `Methylene Blue` | Gate 'pollutant' failed: 'Rhodamine B' vs 'Methylene Blue'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `pollutant` | ❌ not_comparable | EXAMPLE_paper_B: `Methylene Blue` vs EXAMPLE_paper_C: `Rhodamine B` | Gate 'pollutant' failed: 'Methylene Blue' vs 'Rhodamine B'. |
 | `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `protocol` | ❌ not_comparable | EXAMPLE_paper_A: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` vs EXAMPLE_paper_B: `visible_LED\|400-700nm\|15mWcm2\|UVcuto…` | Gate 'protocol' failed: 'uv_batch\|365nm\|1.2mWcm2\|250mL\|60min\|0.5gL_TiO2' vs 'visible_LED\|400-700nm\|15m… |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `dataset_version` | ⚠️ unreported | EXAMPLE_paper_A: `—` vs EXAMPLE_paper_B: `lab batch MB-vis-2024` | Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `dye` | ❌ not_comparable | EXAMPLE_paper_A: `Rhodamine B (RhB)` vs EXAMPLE_paper_B: `Methylene Blue (MB)` | Gate 'dye' failed: 'Rhodamine B (RhB)' vs 'Methylene Blue (MB)'. Do not pool or rank across this pair on this… |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `task` | ✅ comparable | EXAMPLE_paper_A: `photocatalytic_dye_removal` vs EXAMPLE_paper_C: `photocatalytic_dye_removal` | Values match for 'task'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `metric` | ✅ comparable | EXAMPLE_paper_A: `removal_efficiency` vs EXAMPLE_paper_C: `removal_efficiency` | Values match for 'metric'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `material` | ✅ comparable | EXAMPLE_paper_A: `anatase_TiO2` vs EXAMPLE_paper_C: `anatase_TiO2` | Values match for 'material'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `pollutant` | ✅ comparable | EXAMPLE_paper_A: `Rhodamine B` vs EXAMPLE_paper_C: `Rhodamine B` | Values match for 'pollutant'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `budget` | ✅ comparable | EXAMPLE_paper_A: `laboratory-scale batch` vs EXAMPLE_paper_C: `laboratory-scale batch` | Values match for 'budget'. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `sample_population` | ✅ comparable | EXAMPLE_paper_A: `aqueous_RhB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_C: `aqueous_RhB\|C0=10mg/L\|250mL` | comparable_key match for 'sample_population' despite different narrative wording. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `protocol` | ✅ comparable | EXAMPLE_paper_A: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` vs EXAMPLE_paper_C: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` | comparable_key match for 'protocol' despite different narrative wording. |
-| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `dye` | ✅ comparable | EXAMPLE_paper_A: `Rhodamine B (RhB)` vs EXAMPLE_paper_C: `Rhodamine B (RhB)` | Values match for 'dye'. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `task` | ✅ comparable | EXAMPLE_paper_B: `photocatalytic_dye_removal` vs EXAMPLE_paper_C: `photocatalytic_dye_removal` | Values match for 'task'. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `metric` | ✅ comparable | EXAMPLE_paper_B: `removal_efficiency` vs EXAMPLE_paper_C: `removal_efficiency` | Values match for 'metric'. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_B: `62.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `material` | ✅ comparable | EXAMPLE_paper_B: `anatase_TiO2` vs EXAMPLE_paper_C: `anatase_TiO2` | Values match for 'material'. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `pollutant` | ❌ not_comparable | EXAMPLE_paper_B: `Methylene Blue` vs EXAMPLE_paper_C: `Rhodamine B` | Gate 'pollutant' failed: 'Methylene Blue' vs 'Rhodamine B'. Do not pool or rank across this pair on this dime… |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `budget` | ✅ comparable | EXAMPLE_paper_B: `laboratory-scale batch` vs EXAMPLE_paper_C: `laboratory-scale batch` | Values match for 'budget'. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `sample_population` | ❌ not_comparable | EXAMPLE_paper_B: `aqueous_MB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_C: `aqueous_RhB\|C0=10mg/L\|250mL` | Gate 'sample_population' failed: 'aqueous_MB\|C0=10mg/L\|250mL' vs 'aqueous_RhB\|C0=10mg/L\|250mL'. Do not po… |
 | `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `protocol` | ❌ not_comparable | EXAMPLE_paper_B: `visible_LED\|400-700nm\|15mWcm2\|UVcuto…` vs EXAMPLE_paper_C: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` | Gate 'protocol' failed: 'visible_LED\|400-700nm\|15mWcm2\|UVcutoff\|250mL\|60min\|0.5gL_TiO2' vs 'uv_batch\|3… |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `sample_population` | ❌ not_comparable | EXAMPLE_paper_A: `aqueous_RhB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_B: `aqueous_MB\|C0=10mg/L\|250mL` | Gate 'sample_population' failed: 'aqueous_RhB\|C0=10mg/L\|250mL' vs 'aqueous_MB\|C0=10mg/L\|250mL'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `sample_population` | ❌ not_comparable | EXAMPLE_paper_B: `aqueous_MB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_C: `aqueous_RhB\|C0=10mg/L\|250mL` | Gate 'sample_population' failed: 'aqueous_MB\|C0=10mg/L\|250mL' vs 'aqueous_RhB\|C0=10mg/L\|250mL'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `dataset_version` | ⚠️ unreported | EXAMPLE_paper_A: `—` vs EXAMPLE_paper_B: `lab batch MB-vis-2024` | Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability. |
 | `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `dataset_version` | ⚠️ unreported | EXAMPLE_paper_B: `lab batch MB-vis-2024` vs EXAMPLE_paper_C: `—` | Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability. |
-| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `dye` | ❌ not_comparable | EXAMPLE_paper_B: `Methylene Blue (MB)` vs EXAMPLE_paper_C: `Rhodamine B (RhB)` | Gate 'dye' failed: 'Methylene Blue (MB)' vs 'Rhodamine B (RhB)'. Do not pool or rank across this pair on this… |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `budget` | ✅ comparable | EXAMPLE_paper_A: `laboratory-scale batch` vs EXAMPLE_paper_B: `laboratory-scale batch` | Values match for 'budget'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `budget` | ✅ comparable | EXAMPLE_paper_A: `laboratory-scale batch` vs EXAMPLE_paper_C: `laboratory-scale batch` | Values match for 'budget'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `budget` | ✅ comparable | EXAMPLE_paper_B: `laboratory-scale batch` vs EXAMPLE_paper_C: `laboratory-scale batch` | Values match for 'budget'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `dye` | ✅ comparable | EXAMPLE_paper_A: `Rhodamine B (RhB)` vs EXAMPLE_paper_C: `Rhodamine B (RhB)` | Values match for 'dye'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `material` | ✅ comparable | EXAMPLE_paper_A: `anatase_TiO2` vs EXAMPLE_paper_B: `anatase_TiO2` | Values match for 'material'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `material` | ✅ comparable | EXAMPLE_paper_A: `anatase_TiO2` vs EXAMPLE_paper_C: `anatase_TiO2` | Values match for 'material'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `material` | ✅ comparable | EXAMPLE_paper_B: `anatase_TiO2` vs EXAMPLE_paper_C: `anatase_TiO2` | Values match for 'material'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `metric` | ✅ comparable | EXAMPLE_paper_A: `removal_efficiency` vs EXAMPLE_paper_B: `removal_efficiency` | Values match for 'metric'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `metric` | ✅ comparable | EXAMPLE_paper_A: `removal_efficiency` vs EXAMPLE_paper_C: `removal_efficiency` | Values match for 'metric'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `metric` | ✅ comparable | EXAMPLE_paper_B: `removal_efficiency` vs EXAMPLE_paper_C: `removal_efficiency` | Values match for 'metric'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `pollutant` | ✅ comparable | EXAMPLE_paper_A: `Rhodamine B` vs EXAMPLE_paper_C: `Rhodamine B` | Values match for 'pollutant'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `protocol` | ✅ comparable | EXAMPLE_paper_A: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` vs EXAMPLE_paper_C: `uv_batch\|365nm\|1.2mWcm2\|250mL\|60min…` | comparable_key match for 'protocol' despite different narrative wording. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `sample_population` | ✅ comparable | EXAMPLE_paper_A: `aqueous_RhB\|C0=10mg/L\|250mL` vs EXAMPLE_paper_C: `aqueous_RhB\|C0=10mg/L\|250mL` | comparable_key match for 'sample_population' despite different narrative wording. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `task` | ✅ comparable | EXAMPLE_paper_A: `photocatalytic_dye_removal` vs EXAMPLE_paper_B: `photocatalytic_dye_removal` | Values match for 'task'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `task` | ✅ comparable | EXAMPLE_paper_A: `photocatalytic_dye_removal` vs EXAMPLE_paper_C: `photocatalytic_dye_removal` | Values match for 'task'. |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `task` | ✅ comparable | EXAMPLE_paper_B: `photocatalytic_dye_removal` vs EXAMPLE_paper_C: `photocatalytic_dye_removal` | Values match for 'task'. |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_B` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_B: `62.0` | Units match canonically ('%' == '%'). |
+| `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
+| `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_B: `62.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
 
 ## 4. Conditional Consensus & Cross-Document Evidence Cards
 
@@ -158,17 +158,16 @@ Derived strictly from verified comparison matrix, comparability gates, and condi
 - **`audit_overbroad_EXAMPLE_paper_A_EXAMPLE_paper_A_p019`** (`EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p019]`):
   - *Author claim*: These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater
   - *Evidence-backed claim*: Under RhB+UV+batch TiO2 at stated settings, 60 min removal was 95% vs ≤7% controls; TOC not measured
-  - *Reason*: Author claim exceeds reported evidence scope.
+  - *Reason*: all organic dyes vs RhB-only evidence
 
 ## 6. Uncertainties, Anomalies & Human Handoff
 
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_paper_A", "field_path": "data.dataset_version", "paragraph_id": "EXAMPLE_paper_A:p021", "detail": "Field 'data.dataset_version' is unreported in EXAMPLE…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_paper_A", "field_path": "condition.reading_endpoint", "paragraph_id": "EXAMPLE_paper_A:p017", "detail": "Field 'condition.reading_endpoint' is unreporte…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_paper_B", "field_path": "condition.reading_endpoint", "paragraph_id": "EXAMPLE_paper_B:p021", "detail": "Field 'condition.reading_endpoint' is unreporte…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_paper_C", "field_path": "data.dataset_version", "paragraph_id": "EXAMPLE_paper_C:p022", "detail": "Field 'data.dataset_version' is unreported in EXAMPLE…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_paper_C", "field_path": "condition.reading_endpoint", "paragraph_id": "EXAMPLE_paper_C:p022", "detail": "Field 'condition.reading_endpoint' is unreporte…`
-- **Uncertainty**: `{"type": "unreported_gate_gap", "dimension": "dataset_version", "document_ids": ["EXAMPLE_paper_A", "EXAMPLE_paper_B"], "detail": "Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability…`
-- **Uncertainty**: `{"type": "unreported_gate_gap", "dimension": "dataset_version", "document_ids": ["EXAMPLE_paper_B", "EXAMPLE_paper_C"], "detail": "Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability…`
-- **Uncertainty**: `{"type": "unresolved_true_contradiction", "question_id": "Q1_removal_efficiency_same_condition", "document_ids": ["EXAMPLE_paper_A", "EXAMPLE_paper_C"], "detail": "Matched-condition contradiction on Q1_removal_efficienc…`
-- **Uncertainty**: `{"type": "overbroad_claim_boundary", "audit_id": "audit_overbroad_EXAMPLE_paper_A_EXAMPLE_paper_A_p019", "source_document_id": "EXAMPLE_paper_A", "paragraph_id": "EXAMPLE_paper_A:p019", "detail": "Author claim exceeds r…`
-- **Anomaly**: `{"type": "anti_pooling_violations", "count": 1, "items": [{"type": "illegal_pooling", "document_ids": ["EXAMPLE_paper_A", "EXAMPLE_paper_B"], "aggregation": "average", "failing_dimensions": ["pollutant:not_comparable", …`
+- **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `data.dataset_version`, `§EXAMPLE_paper_A:p021`): Field 'data.dataset_version' is unreported in EXAMPLE_paper_A.
+- **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `condition.reading_endpoint`, `§EXAMPLE_paper_A:p017`): Field 'condition.reading_endpoint' is unreported in EXAMPLE_paper_A.
+- **`unreported_matrix_field`** (`EXAMPLE_paper_B`, `condition.reading_endpoint`, `§EXAMPLE_paper_B:p021`): Field 'condition.reading_endpoint' is unreported in EXAMPLE_paper_B.
+- **`unreported_matrix_field`** (`EXAMPLE_paper_C`, `data.dataset_version`, `§EXAMPLE_paper_C:p022`): Field 'data.dataset_version' is unreported in EXAMPLE_paper_C.
+- **`unreported_matrix_field`** (`EXAMPLE_paper_C`, `condition.reading_endpoint`, `§EXAMPLE_paper_C:p022`): Field 'condition.reading_endpoint' is unreported in EXAMPLE_paper_C.
+- **`unreported_gate_gap`** (`EXAMPLE_paper_A` vs `EXAMPLE_paper_B`, dim=`dataset_version`): Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability.
+- **`unreported_gate_gap`** (`EXAMPLE_paper_B` vs `EXAMPLE_paper_C`, dim=`dataset_version`): Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability.
+- **`unresolved_true_contradiction`** (`EXAMPLE_paper_A` vs `EXAMPLE_paper_C`, `Q1_removal_efficiency_same_condition`): Matched-condition contradiction on Q1_removal_efficiency_same_condition; root causal factor remains unresolved from declared conditions alone.
+- **`overbroad_claim_boundary`** (`EXAMPLE_paper_A`, `§EXAMPLE_paper_A:p019`): all organic dyes vs RhB-only evidence

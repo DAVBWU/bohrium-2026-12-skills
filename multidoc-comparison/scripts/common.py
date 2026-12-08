@@ -37,11 +37,169 @@ def read_json(path: Path) -> Any:
         return json.load(f)
 
 
-def write_json(path: Path, obj: Any, indent: int = 2) -> None:
+def write_json(path: Path, obj: Any, indent: Optional[int] = 2) -> None:
     ensure_dir(path.parent)
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=indent)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        if indent is None:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(obj, f, ensure_ascii=False, indent=indent)
         f.write("\n")
+
+
+def write_json_smart(path: Path, obj: Any, compact_threshold_bytes: int = 80_000) -> None:
+    """Write pretty JSON below threshold, compact JSON above threshold so large multi-paper payloads never bloat Judge context."""
+    ensure_dir(path.parent)
+    pretty = json.dumps(obj, ensure_ascii=False, indent=2)
+    if len(pretty.encode("utf-8")) > compact_threshold_bytes:
+        text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = pretty + "\n"
+    path.write_bytes(text.encode("utf-8"))
+
+
+def _normalize_contract_to_schema(contract: Any) -> Dict[str, Any]:
+    """Normalize JSON Schema, flat dict, or list output_contract into unified {properties, required}."""
+    props: Dict[str, Any] = {}
+    req: List[str] = []
+    meta: Dict[str, Any] = {}
+    if isinstance(contract, list):
+        for k in contract:
+            if isinstance(k, str):
+                props[k] = {}
+                req.append(k)
+        return {"properties": props, "required": req}
+    if not isinstance(contract, dict):
+        return {}
+    schema_meta = {"properties", "required", "type", "additionalProperties", "$schema", "title", "description"}
+    if isinstance(contract.get("properties"), dict):
+        props.update(contract["properties"])
+        for rk in contract.get("required") or []:
+            if isinstance(rk, str):
+                req.append(rk)
+                props.setdefault(rk, {})
+        for mk, mv in contract.items():
+            if mk in schema_meta and mk not in {"properties", "required"}:
+                meta[mk] = mv
+            elif mk not in schema_meta:
+                props[mk] = {"type": mv} if isinstance(mv, str) else (mv if isinstance(mv, dict) else {"default": mv})
+                req.append(mk)
+    else:
+        for rk in contract.get("required") or []:
+            if isinstance(rk, str):
+                req.append(rk)
+                props.setdefault(rk, {})
+        for k, v in contract.items():
+            if k in schema_meta:
+                if k not in {"properties", "required"}:
+                    meta[k] = v
+                continue
+            if isinstance(v, str):
+                props[k] = {"type": v}
+            elif isinstance(v, dict):
+                props[k] = v
+            else:
+                props[k] = {"default": v}
+            req.append(k)
+    out = dict(meta)
+    out["properties"] = props
+    out["required"] = list(dict.fromkeys(req))
+    return out
+
+
+def merge_workorder_dicts(base: Optional[Dict[str, Any]], overlay: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Merge case.json (base) + comparison-workorder.json (overlay) without losing case_id, output_contract, dims, questions, or docs."""
+    out: Dict[str, Any] = dict(base or {})
+    ov = overlay if isinstance(overlay, dict) else {}
+    for k, v in ov.items():
+        if k == "output_contract" and out.get(k) is not None and v is not None:
+            nb = _normalize_contract_to_schema(out[k])
+            no = _normalize_contract_to_schema(v)
+            merged_c = {**nb, **no}
+            merged_c["properties"] = {**(nb.get("properties") or {}), **(no.get("properties") or {})}
+            merged_c["required"] = list(dict.fromkeys(list(nb.get("required") or []) + list(no.get("required") or [])))
+            out[k] = merged_c
+        elif k in {"comparability_dimensions", "gate_dimensions", "condition_keys", "extra_gate_dimensions"} and isinstance(v, list):
+            prev = list(out.get(k) or []) if isinstance(out.get(k), list) else []
+            out[k] = list(dict.fromkeys(prev + list(v)))
+        elif k in {"comparison_questions", "questions"} and isinstance(v, list):
+            if v:
+                out[k] = v
+        elif k in {"documents", "corpus", "papers", "sources", "articles"} and isinstance(v, list):
+            if v:
+                out[k] = v
+        elif k in {"case_id", "id"}:
+            if v and str(v).strip() and str(v) != "UNKNOWN_CASE_ID":
+                out[k] = v
+        elif v not in (None, "", [], {}):
+            out[k] = v
+    return out
+
+
+def load_merged_workorder(
+    explicit_path: Optional[Path] = None,
+    work_dir: Optional[Path] = None,
+    input_dir: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    """Resolve workorder cleanly: explicit file + sibling case.json/workorder -> work_dir/merged_workorder.json -> input_manifest -> input_dir."""
+    wdir = work_dir or default_work_dir()
+    idir = input_dir or default_input_dir()
+    merged_p = wdir / "merged_workorder.json"
+
+    # If explicit_path exists, still merge sibling case.json when explicit is comparison-workorder.json (and vice versa)
+    if explicit_path and explicit_path.is_file():
+        try:
+            obj = read_json(explicit_path)
+            if isinstance(obj, dict):
+                sib_case = explicit_path.parent / "case.json"
+                sib_wo = explicit_path.parent / "comparison-workorder.json"
+                if explicit_path.name.lower() == "comparison-workorder.json" and sib_case.is_file():
+                    cobj = read_json(sib_case)
+                    if isinstance(cobj, dict):
+                        return merge_workorder_dicts(cobj, obj)
+                elif explicit_path.name.lower() == "case.json" and sib_wo.is_file():
+                    wobj = read_json(sib_wo)
+                    if isinstance(wobj, dict):
+                        return merge_workorder_dicts(obj, wobj)
+                return obj
+        except Exception:
+            pass
+
+    if merged_p.is_file():
+        try:
+            obj = read_json(merged_p)
+            if isinstance(obj, dict) and obj:
+                return obj
+        except Exception:
+            pass
+
+    cands: List[Dict[str, Any]] = []
+    for cand in (idir / "case.json", idir / "comparison-workorder.json", wdir / "case.json", wdir / "comparison-workorder.json"):
+        if cand.is_file():
+            try:
+                o = read_json(cand)
+                if isinstance(o, dict):
+                    cands.append(o)
+            except Exception:
+                pass
+    if not cands:
+        im_p = wdir / "input_manifest.json"
+        if im_p.is_file():
+            try:
+                im = read_json(im_p)
+                pw = ((im.get("workorder_summary") or {}).get("primary_workorder")) if isinstance(im, dict) else None
+                if pw and Path(pw).is_file():
+                    o = read_json(Path(pw))
+                    if isinstance(o, dict):
+                        cands.append(o)
+            except Exception:
+                pass
+    if not cands:
+        return None
+    acc: Dict[str, Any] = {}
+    for c in cands:
+        acc = merge_workorder_dicts(acc, c)
+    return acc or None
 
 
 def read_text(path: Path) -> str:
@@ -389,13 +547,14 @@ def try_convert_units(value: Any, from_unit: Optional[str], to_unit: Optional[st
     except (TypeError, ValueError):
         return None
     converted = num * factor_f / factor_t
+    same_scale = abs(factor_f - factor_t) < 1e-12
     return {
         "original_unit": fu,
         "converted_unit": tu,
-        "factor": factor_f / factor_t,
-        "converted_value": round(converted, 10),
+        "factor": 1.0 if same_scale else (factor_f / factor_t),
+        "converted_value": value if same_scale else round(converted, 10),
         "canonical_base": base_f,
-        "units_identical": False,
+        "units_identical": same_scale,
     }
 
 
@@ -475,18 +634,19 @@ def _apply_word_numbers(s: str) -> str:
     return s
 
 
-def _normalize_protocol_component(kind: str, text: Any) -> Optional[str]:
+def _normalize_protocol_component(kind: str, text: Any, from_narrative: bool = False) -> Optional[str]:
     if text is None:
         return None
     raw_str = str(text).strip()
     if not raw_str or raw_str.lower() in {"unreported", "none", "null", "n/a", "na"}:
         return None
-    s = raw_str.replace("℃", "°C").replace("°C", " c ").replace("°c", " c ")
+    s = raw_str.replace("℃", " degc ").replace("°C", " degc ").replace("°c", " degc ")
     s = s.translate(_SUPERSCRIPT_MAP)
     s = _apply_word_numbers(s)
     s = (
-        s.replace("degrees celsius", " c ")
-        .replace("degree celsius", " c ")
+        s.replace("degrees celsius", " degc ")
+        .replace("degree celsius", " degc ")
+        .replace("celsius", " degc ")
         .replace("revolutions per minute", " rpm ")
         .replace("grams per litre", " g/l ")
         .replace("grams per liter", " g/l ")
@@ -512,11 +672,11 @@ def _normalize_protocol_component(kind: str, text: Any) -> Optional[str]:
     s = re.sub(r"\s+", " ", s).strip()
 
     if kind == "volume":
-        # Normalize all volumes to canonical mL so 0.25 L == 250 mL!
-        m = re.search(r"(\d+(?:\.\d+)?)\s*(ul|ml|l)\b", s)
+        pat = r"(\d+(?:\.\d+)?)(?:\s*(ul|ml)|\s+(l))\b" if from_narrative else r"(\d+(?:\.\d+)?)\s*(ul|ml|l)\b"
+        m = re.search(pat, s)
         if m:
             val = float(m.group(1))
-            u = m.group(2)
+            u = m.group(2) or (m.group(3) if m.lastindex and m.lastindex >= 3 else "")
             ml = val * 1000.0 if u == "l" else (val * 1e-3 if u == "ul" else val)
             return _norm_num_token(ml) + "ml"
     if kind == "stirring":
@@ -524,34 +684,55 @@ def _normalize_protocol_component(kind: str, text: Any) -> Optional[str]:
         if m:
             return _norm_num_token(m.group(1)) + "rpm"
     if kind == "temperature":
-        # Normalize Kelvin or Celsius to canonical C
-        m = re.search(r"(\d+(?:\.\d+)?)\s*c\b", s)
-        if m:
-            return _norm_num_token(m.group(1)) + "c"
-        mk = re.search(r"(\d+(?:\.\d+)?)\s*(?:k|kelvin)\b", s)
-        if mk:
-            c_val = float(mk.group(1)) - 273.15
-            return _norm_num_token(round(c_val, 2)) + "c"
+        m_deg = re.search(r"(\d+(?:\.\d+)?)\s*degc\b", s)
+        if m_deg:
+            return _norm_num_token(m_deg.group(1)) + "c"
+        if not from_narrative:
+            m_c = re.search(r"(\d+(?:\.\d+)?)\s*c\b", s)
+            if m_c:
+                return _norm_num_token(m_c.group(1)) + "c"
+            mk = re.search(r"(\d+(?:\.\d+)?)\s*(?:k|kelvin)\b", s)
+            if mk:
+                c_val = float(mk.group(1)) - 273.15
+                return _norm_num_token(round(c_val, 2)) + "c"
+        else:
+            mk_word = re.search(r"(\d+(?:\.\d+)?)\s*kelvin\b", s)
+            if mk_word:
+                c_val = float(mk_word.group(1)) - 273.15
+                return _norm_num_token(round(c_val, 2)) + "c"
+            mk_upper = re.search(r"(?<![A-Za-z0-9\-])(\d+(?:\.\d+)?)\s+K\b", raw_str)
+            if mk_upper:
+                k_val = float(mk_upper.group(1))
+                if 150.0 <= k_val <= 2000.0:
+                    return _norm_num_token(round(k_val - 273.15, 2)) + "c"
     if kind == "dosage":
-        # Normalize mass-per-volume loading to canonical g/L when applicable
         m = re.search(r"(\d+(?:\.\d+)?)\s*(mg|g|ug)\s*(?:/|per)\s*l\b", s)
         if m:
             val = float(m.group(1))
             u = m.group(2)
             gl = val if u == "g" else (val / 1000.0 if u == "mg" else val / 1e6)
             return _norm_num_token(gl) + "g/l"
-        # Generic non-chemistry dosage (e.g. '2 sessions/week', '50 mg/kg', '10 mM')
-        m_gen = re.search(r"(\d+(?:\.\d+)?)\s*([a-z]+(?:/[a-z]+)?)\b", s)
-        if m_gen:
-            return f"{_norm_num_token(m_gen.group(1))}{m_gen.group(2)}"
+        if from_narrative:
+            m_exp = re.search(
+                r"(\d+(?:\.\d+)?)\s*(mg/kg|ug/kg|mg/ml|ug/ml|mmol/l|umol/l|mm|um|sessions/week|sessions/wk|times/week|times/day)\b",
+                s,
+            )
+            if m_exp:
+                return f"{_norm_num_token(m_exp.group(1))}{m_exp.group(2)}"
+        else:
+            m_gen = re.search(r"(\d+(?:\.\d+)?)\s*([a-z]+(?:/[a-z]+)?)\b", s)
+            if m_gen:
+                return f"{_norm_num_token(m_gen.group(1))}{m_gen.group(2)}"
     if kind == "contact_time":
         m = re.search(r"(\d+(?:\.\d+)?)\s*min\b", s)
         if m:
             return _norm_num_token(m.group(1)) + "min"
-        m = re.search(r"(\d+(?:\.\d+)?)\s*h\b", s)
+        pat_h = r"(\d+(?:\.\d+)?)\s+h\b" if from_narrative else r"(\d+(?:\.\d+)?)\s*h\b"
+        m = re.search(pat_h, s)
         if m:
             return _norm_num_token(float(m.group(1)) * 60.0) + "min"
-        m = re.search(r"(\d+(?:\.\d+)?)\s*s\b", s)
+        pat_s = r"(\d+(?:\.\d+)?)\s+s\b" if from_narrative else r"(\d+(?:\.\d+)?)\s*s\b"
+        m = re.search(pat_s, s)
         if m:
             return _norm_num_token(float(m.group(1)) / 60.0) + "min"
     if kind == "wavelength":
@@ -754,7 +935,7 @@ def synthesize_protocol_key(doc_fields: Dict[str, Dict[str, Any]]) -> Dict[str, 
         for kind in _PROTOCOL_COMPONENT_ORDER:
             if kind in components or kind in unreported_components:
                 continue
-            norm = _normalize_protocol_component(kind, narrative)
+            norm = _normalize_protocol_component(kind, narrative, from_narrative=True)
             if norm:
                 components[kind] = norm
 

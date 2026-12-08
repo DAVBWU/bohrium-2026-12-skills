@@ -28,6 +28,8 @@
       "additionalProperties": true,
       "properties": {
         "status": { "type": "string", "enum": ["success", "partial", "unknowable", "refused"] },
+        "parse_status": { "type": "string", "enum": ["ok", "partial", "failed"] },
+        "case_status": { "type": "string", "enum": ["complete", "incomplete", "blocked"] },
         "reason": { "type": "string" },
         "anomalies": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
         "human_handoff": { "type": "string" }
@@ -116,6 +118,21 @@
     "provenance_verification": {
       "type": "object",
       "description": "Summary from deterministic verify_provenance.py (ID, quote, and reported-numeric grounding rates).",
+      "additionalProperties": true
+    },
+    "verification": {
+      "type": "object",
+      "description": "7-point deterministic verification ledger audited at final assembly.",
+      "additionalProperties": true
+    },
+    "export_paths": {
+      "type": "object",
+      "description": "Rendered Markdown report and CSV matrix paths.",
+      "additionalProperties": true
+    },
+    "comparability_gates_summary": {
+      "type": "object",
+      "description": "Optional summary when both_unreported or overflow gate rows are compacted out of result.json.",
       "additionalProperties": true
     },
     "synthesis_notes": { "type": "string" },

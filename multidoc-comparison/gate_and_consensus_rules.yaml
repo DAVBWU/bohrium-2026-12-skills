@@ -120,3 +120,11 @@ claim_overbroad_audit_rule:
   rule: >
     The five consensus classes answer cross-document comparison only.
     Single-paper over-broad claims go to claim_overbroad_audit.
+
+corpus_hygiene_rules:
+  off_topic_document:
+    code: off_topic_document_excluded
+    rule: "Exclude irrelevant/off-topic papers from cross-document synthesis and log via --anomaly."
+  duplicate_paper_version:
+    code: duplicate_paper_version
+    rule: "Deduplicate preprint vs peer-reviewed versions of the same study (keep latest/peer-reviewed) so one study is never double-counted as true_agreement."

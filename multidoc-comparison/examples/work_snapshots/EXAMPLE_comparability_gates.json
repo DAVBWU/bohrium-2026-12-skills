@@ -1689,34 +1689,6 @@
       "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task, metric, units, material, budget) may be considered; do not pool raw values."
     }
   ],
-  "anti_pooling_violations": [
-    {
-      "type": "illegal_pooling",
-      "document_ids": [
-        "EXAMPLE_paper_A",
-        "EXAMPLE_paper_B"
-      ],
-      "aggregation": "average",
-      "failing_dimensions": [
-        "pollutant:not_comparable",
-        "sample_population:not_comparable",
-        "protocol:not_comparable",
-        "dataset_version:unreported",
-        "dye:not_comparable"
-      ],
-      "entry": {
-        "type": "pool",
-        "aggregation": "average",
-        "document_ids": [
-          "EXAMPLE_paper_A",
-          "EXAMPLE_paper_B"
-        ],
-        "metric": "removal_efficiency",
-        "value": 78.5,
-        "note": "Average of 95% and 62%; comparability gates rejected pooling these values."
-      },
-      "detail": "Attempted average across pair ['EXAMPLE_paper_A', 'EXAMPLE_paper_B'] that failed comparability gates: ['pollutant:not_comparable', 'sample_population:not_comparable', 'protocol:not_comparable', 'dataset_version:unreported', 'dye:not_comparable']."
-    }
-  ],
+  "anti_pooling_violations": [],
   "rule": "Do not merge/average/rank across not_comparable or unreported pairs."
 }

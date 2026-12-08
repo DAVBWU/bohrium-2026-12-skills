@@ -102,28 +102,103 @@ def _content_tokens(s: str) -> Set[str]:
     return {t for t in toks if t not in _STOPWORDS and (len(t) >= 2 or t.isdigit() or "\u4e00" <= t <= "\u9fff")}
 
 
-def _extract_numbers_from_text(text: str) -> Set[float]:
-    """Extract numeric values from paragraph text, including % -> fraction equivalents and small number words."""
-    nums: Set[float] = set()
-    clean = text.translate(_NORM_TRANS)
-    # Match numbers like 1,200.5, -3.4, 95%, 0.5
-    for m in re.finditer(r"(?<![A-Za-z0-9_])(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?)(\s*%)?", clean):
+_SUP_DIGITS = str.maketrans(
+    {
+        "⁰": "0",
+        "¹": "1",
+        "²": "2",
+        "³": "3",
+        "⁴": "4",
+        "⁵": "5",
+        "⁶": "6",
+        "⁷": "7",
+        "⁸": "8",
+        "⁹": "9",
+        "⁻": "-",
+        "⁺": "+",
+        "−": "-",
+    }
+)
+
+
+def _normalize_sci_text(text: str) -> str:
+    """Convert Unicode superscript powers of 10 (e.g. '3.5 × 10⁻⁴', '10⁵') into ASCII '10^-4'."""
+    s = text.translate(_NORM_TRANS)
+    s = re.sub(
+        r"10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)",
+        lambda m: "10^" + m.group(1).translate(_SUP_DIGITS),
+        s,
+    )
+    return s
+
+
+def _extract_number_sets(text: str) -> Tuple[Set[float], Set[float]]:
+    """Return (raw_nums, expanded_nums) including sci-notation, APA leading-dot decimals, and % <-> fraction."""
+    raw_nums: Set[float] = set()
+    expanded_nums: Set[float] = set()
+    clean = _normalize_sci_text(text)
+
+    # 1. Scientific notation: 1.2e-4, -3.5E+2, 1.2e-4M (allow trailing unit letters)
+    for m in re.finditer(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[eE]\s*([+-]?\d+)(?![0-9_])", clean):
+        try:
+            v = float(f"{m.group(1)}e{m.group(2)}")
+            raw_nums.add(v)
+            expanded_nums.add(v)
+        except ValueError:
+            continue
+
+    # 2. Explicit × 10^k OR flattened PDF × 10-4 / × 10+5 (without caret)
+    for m in re.finditer(
+        r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))(?![0-9_])",
+        clean,
+    ):
+        try:
+            exp = m.group(2) if m.group(2) is not None else m.group(3)
+            v = float(m.group(1)) * (10.0 ** int(exp))
+            raw_nums.add(v)
+            expanded_nums.add(v)
+        except (ValueError, OverflowError):
+            continue
+
+    # 3. Bare powers of ten: 10^-4, 10^5
+    for m in re.finditer(r"(?<![A-Za-z0-9_])10\s*\^\s*([+-]?\d+)(?![0-9_])", clean):
+        try:
+            v = 10.0 ** int(m.group(1))
+            raw_nums.add(v)
+            expanded_nums.add(v)
+        except (ValueError, OverflowError):
+            continue
+
+    # 4. Standard decimals/integers (1,200.5, -3.4, 95%) AND APA leading-dot decimals (p = .001, r = -.42)
+    for m in re.finditer(
+        r"(?<![A-Za-z0-9_.])(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\.\d+)(\s*%)?",
+        clean,
+    ):
         raw = m.group(1).replace(",", "")
         try:
             v = float(raw)
         except ValueError:
             continue
-        nums.add(v)
+        raw_nums.add(v)
+        expanded_nums.add(v)
         if m.group(2):
-            nums.add(round(v / 100.0, 10))
-        elif 0.0 < abs(v) <= 1.0:
-            nums.add(round(v * 100.0, 10))
-    # Small number words (e.g. "three times", "one hour")
+            expanded_nums.add(round(v / 100.0, 10))
+        elif 0.0 < abs(v) < 1.0:
+            expanded_nums.add(round(v * 100.0, 10))
+
+    # 5. Small number words (e.g. "three times", "one hour")
     low = clean.lower()
     for w, val in _WORD_TO_NUM.items():
         if re.search(rf"\b{w}\b", low):
-            nums.add(val)
-    return nums
+            raw_nums.add(val)
+            expanded_nums.add(val)
+    return raw_nums, expanded_nums
+
+
+def _extract_numbers_from_text(text: str) -> Set[float]:
+    """Extract numeric values from paragraph text (compat wrapper returning expanded set)."""
+    _, expanded = _extract_number_sets(text)
+    return expanded
 
 
 def _parse_numeric_value(val: Any) -> Optional[float]:
@@ -132,9 +207,21 @@ def _parse_numeric_value(val: Any) -> Optional[float]:
     if isinstance(val, (int, float)):
         return float(val)
     if isinstance(val, str):
-        s = val.strip().replace(",", "")
+        s = _normalize_sci_text(val).strip().replace(",", "")
         if s.endswith("%"):
             s = s[:-1].strip()
+        m_sci = re.fullmatch(r"(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10\s*\^\s*([+-]?\d+)", s)
+        if m_sci:
+            try:
+                return float(m_sci.group(1)) * (10.0 ** int(m_sci.group(2)))
+            except (ValueError, OverflowError):
+                return None
+        m_pow = re.fullmatch(r"10\s*\^\s*([+-]?\d+)", s)
+        if m_pow:
+            try:
+                return 10.0 ** int(m_pow.group(1))
+            except (ValueError, OverflowError):
+                return None
         try:
             return float(s)
         except ValueError:
@@ -142,27 +229,39 @@ def _parse_numeric_value(val: Any) -> Optional[float]:
     return None
 
 
-def _number_matches_any(target: float, candidates: Set[float], unit: Optional[str] = None) -> bool:
+def _number_matches_any(
+    target: float,
+    candidates: Set[float],
+    unit: Optional[str] = None,
+    raw_candidates: Optional[Set[float]] = None,
+) -> bool:
     targets = {target}
     u = (unit or "").strip().lower()
-    if u in {"fraction", "ratio", "proportion"} and 0.0 <= abs(target) <= 1.0:
+    if u in {"fraction", "ratio", "proportion"} and 0.0 < abs(target) < 1.0:
         targets.add(target * 100.0)
     if u in {"%", "percent", "pct"}:
         targets.add(target / 100.0)
-    # Direct match with ±1% rounding tolerance (handles 91.5 vs 91.48 or 1/3 -> 33.3%)
+
+    def _tol(t: float) -> float:
+        if abs(t) < 0.1 and t != 0.0:
+            return max(1e-9, abs(t) * 0.02)
+        return max(1e-3, abs(t) * 0.01)
+
+    # Direct match with rounding tolerance (handles 91.5 vs 91.48 and small sci-notation like 1.2e-4)
     for t in targets:
-        tol = max(1e-3, abs(t) * 0.01)
+        tol = _tol(t)
         for c in candidates:
             if abs(t - c) <= tol:
                 return True
-    # Allow simple pairwise difference of two numbers in the same paragraph (e.g. reported range/delta)
-    if 2 <= len(candidates) <= 25:
-        cand_list = list(candidates)
+    # Allow simple pairwise difference ONLY on raw source numbers (never percent-expanded ones)
+    diff_pool = raw_candidates if raw_candidates is not None else candidates
+    if 2 <= len(diff_pool) <= 20:
+        cand_list = list(diff_pool)
         for i in range(len(cand_list)):
             for j in range(i + 1, len(cand_list)):
                 diff = abs(cand_list[i] - cand_list[j])
                 for t in targets:
-                    if abs(abs(t) - diff) <= max(1e-3, abs(t) * 0.01):
+                    if abs(abs(t) - diff) <= _tol(t):
                         return True
     return False
 
@@ -171,6 +270,8 @@ def _resolve_doc_id(doc_id: Any, known_docs: Set[str]) -> Optional[str]:
     if not doc_id:
         return None
     s = str(doc_id)
+    if "#" in s:
+        s = s.split("#", 1)[0]
     if s in known_docs:
         return s
     low = s.lower()
@@ -410,8 +511,8 @@ def verify(
             num_val = _parse_numeric_value(cell.get("value"))
             if num_val is not None:
                 numeric_checked += 1
-                para_nums = _extract_numbers_from_text(para_text)
-                if _number_matches_any(num_val, para_nums, cell.get("unit")):
+                raw_nums, para_nums = _extract_number_sets(para_text)
+                if _number_matches_any(num_val, para_nums, cell.get("unit"), raw_candidates=raw_nums):
                     numeric_verified += 1
                 else:
                     issues.append(

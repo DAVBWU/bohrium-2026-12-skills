@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -22,7 +23,17 @@ from common import (
     write_json,
 )
 
-PARA_SPLIT_RE = re.compile(r"\n\s*\n+")
+PARA_SPLIT_RE = re.compile(r"(?:\r?\n[ \t]*){2,}")
+
+
+def _rel_display_path(path: Path, input_root: Optional[Path]) -> str:
+    """Store relative path when inside input_root so local absolute host paths never leak into snapshots."""
+    if input_root:
+        try:
+            return path.resolve().relative_to(input_root.resolve()).as_posix()
+        except Exception:
+            pass
+    return path.name
 
 
 def stable_doc_id(path: Path, input_root: Optional[Path] = None) -> str:
@@ -179,54 +190,99 @@ def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[
     return (paragraphs if paragraphs else None), anomalies
 
 
-def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]], Optional[str]]:
-    """Try offline PDF text extraction via preinstalled CLI/Python tools. Returns ([(page_num, text)], tool_name)."""
-    # 1) pdftotext (fast, standard Poppler tool)
-    if shutil.which("pdftotext"):
-        try:
-            proc = subprocess.run(
-                ["pdftotext", "-layout", str(path), "-"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=45,
-            )
-            if proc.returncode == 0 and proc.stdout.strip():
-                raw_pages = proc.stdout.split("\x0c")
-                pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw_pages) if pg.strip()]
-                if pages:
-                    return pages, "pdftotext"
-        except Exception:  # noqa: BLE001
-            pass
+def _pdf_pages_have_real_text(pages: List[Tuple[int, str]], total_pages: int) -> bool:
+    """Reject scanned PDFs that only contain 1-line watermarks or headers (< 200 alnum chars or < 60 chars/page)."""
+    if not pages:
+        return False
+    alnum_total = sum(len(re.findall(r"[A-Za-z0-9\u4e00-\u9fff]", t)) for _, t in pages)
+    if alnum_total < 200:
+        return False
+    if total_pages >= 2 and (alnum_total / max(1, total_pages)) < 60:
+        return False
+    return True
 
-    # 2) PyMuPDF (fitz)
+
+def _try_extract_pdf_pages(path: Path, max_pages: int = 60, time_budget_s: float = 30.0) -> Tuple[Optional[List[Tuple[int, str]]], Optional[str]]:
+    """Column-safe offline PDF text extraction with page cap, time budget, and scanned-watermark density guard."""
+    # 1) PyMuPDF (fitz) with text-only block filter (b[6] == 0) & 2-column reading-order sort
+    t0 = time.monotonic()
     try:
         import fitz  # type: ignore
 
         doc = fitz.open(str(path))
-        pages = []
+        total_pages = len(doc)
+        pages: List[Tuple[int, str]] = []
         for idx, page in enumerate(doc, start=1):
-            t = (page.get_text("text") or "").strip()
+            if idx > max_pages or (time.monotonic() - t0) > time_budget_s:
+                break
+            w = float(getattr(page.rect, "width", 612.0) or 612.0)
+            raw_blocks = [b for b in (page.get_text("blocks") or []) if len(b) >= 7 and b[6] == 0 and str(b[4]).strip()]
+            full_w = [b for b in raw_blocks if (b[2] - b[0]) > w * 0.58]
+            left_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] <= w * 0.56]
+            right_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] > w * 0.56]
+            is_two_col = (
+                len(left_col) >= 2
+                and len(right_col) >= 2
+                and any(b[0] >= w * 0.45 for b in right_col)
+                and (min(r[1] for r in right_col) < max(l[3] for l in left_col))
+            )
+            if is_two_col:
+                top_y = min(b[1] for b in (left_col + right_col))
+                headers = sorted([b for b in full_w if b[1] <= top_y], key=lambda b: (b[1], b[0]))
+                footers = sorted([b for b in full_w if b[1] > top_y], key=lambda b: (b[1], b[0]))
+                ordered = (
+                    headers
+                    + sorted(left_col, key=lambda b: (b[1], b[0]))
+                    + sorted(right_col, key=lambda b: (b[1], b[0]))
+                    + footers
+                )
+            else:
+                ordered = sorted(raw_blocks, key=lambda b: (b[1], b[0]))
+            t = "\n\n".join(str(b[4]).strip() for b in ordered).strip()
+            if not t:
+                t = (page.get_text("text") or "").strip()
             if t:
                 pages.append((idx, t))
         doc.close()
-        if pages:
+        if _pdf_pages_have_real_text(pages, total_pages):
             return pages, "pymupdf"
     except Exception:  # noqa: BLE001
         pass
 
-    # 3) pypdf / PyPDF2
+    # 2) Plain pdftotext WITHOUT -layout (avoids 2-column horizontal interleaving and huge whitespace bloat!)
+    if shutil.which("pdftotext"):
+        try:
+            proc = subprocess.run(
+                ["pdftotext", "-l", str(max_pages), str(path), "-"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=30,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                raw_pages = proc.stdout.split("\x0c")
+                pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw_pages) if pg.strip()]
+                if _pdf_pages_have_real_text(pages, len(raw_pages)):
+                    return pages, "pdftotext"
+        except Exception:  # noqa: BLE001
+            pass
+
+    # 3) pypdf / PyPDF2 with page cap and time budget
+    t1 = time.monotonic()
     for mod_name in ("pypdf", "PyPDF2"):
         try:
             mod = __import__(mod_name)
             reader = mod.PdfReader(str(path))
+            total_pages = len(reader.pages)
             pages = []
-            for idx, page in enumerate(reader.pages, start=1):
+            for idx, page in enumerate(reader.pages[:max_pages], start=1):
+                if (time.monotonic() - t1) > time_budget_s:
+                    break
                 t = (page.extract_text() or "").strip()
                 if t:
                     pages.append((idx, t))
-            if pages:
+            if _pdf_pages_have_real_text(pages, total_pages):
                 return pages, mod_name
         except Exception:  # noqa: BLE001
             pass
@@ -234,11 +290,19 @@ def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]],
     return None, None
 
 
+def _unwrap_pdf_chunk(chunk: str) -> str:
+    s = re.sub(r"([a-z])-\n([a-z])", r"\1\2", chunk or "")
+    return re.sub(r"[ \t]*\n[ \t]*", " ", s).strip()
+
+
 def segment_pdf_text_to_paragraphs(doc_id: str, pages: List[Tuple[int, str]], extractor: str) -> List[Dict[str, Any]]:
     paragraphs: List[Dict[str, Any]] = []
     seq = 0
     for page_num, text in pages:
-        for chunk in paragraphs_from_text(text):
+        for raw_chunk in paragraphs_from_text(text):
+            chunk = _unwrap_pdf_chunk(raw_chunk)
+            if not chunk:
+                continue
             seq += 1
             paragraphs.append(
                 {
@@ -429,50 +493,115 @@ def segment_file(
     ]
 
 
-def build_paragraph_map_payload(docs: List[Dict[str, Any]], all_anomalies: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Build both collision-free doc->para index AND backward-compatible flat paragraph_id_map."""
+def build_paragraph_map_payload(
+    docs: List[Dict[str, Any]],
+    all_anomalies: List[Dict[str, Any]],
+    input_root: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Store paragraph text ONCE in canonical by_document + lightweight documents metadata (eliminates 3x bloat)."""
     by_doc: Dict[str, Dict[str, Dict[str, Any]]] = {}
-    flat_counts: Dict[str, int] = {}
+    doc_meta: List[Dict[str, Any]] = []
     for d in docs:
-        sid = d["source_document_id"]
-        for para in d.get("paragraphs") or []:
-            pid = str(para["paragraph_id"])
-            flat_counts[pid] = flat_counts.get(pid, 0) + 1
-            by_doc.setdefault(sid, {})[pid] = {
+        sid = str(d["source_document_id"])
+        raw_p = Path(str(d.get("path") or sid))
+        disp_p = _rel_display_path(raw_p, input_root) if raw_p.is_absolute() else str(d.get("path") or sid)
+        paras = d.get("paragraphs") or []
+        doc_meta.append(
+            {
                 "source_document_id": sid,
-                "path": d["path"],
+                "path": disp_p,
+                "n_paragraphs": len(paras),
+                "anomalies": d.get("anomalies") or [],
+            }
+        )
+        for para in paras:
+            pid = str(para["paragraph_id"])
+            rec: Dict[str, Any] = {
+                "source_document_id": sid,
                 "text": para.get("text", ""),
                 "source": para.get("source"),
-                "page": para.get("page"),
-                "section": para.get("section"),
             }
-
-    flat_map: Dict[str, Dict[str, Any]] = {}
-    for sid, pdict in by_doc.items():
-        for pid, rec in pdict.items():
-            # Always keep collision-free composite key; also keep bare pid when unique across corpus
-            if flat_counts.get(pid, 0) == 1:
-                flat_map[pid] = rec
-            else:
-                flat_map[f"{sid}::{pid}"] = rec
+            if para.get("page") is not None:
+                rec["page"] = para.get("page")
+            if para.get("section"):
+                rec["section"] = para.get("section")
+            by_doc.setdefault(sid, {})[pid] = rec
 
     return {
-        "documents": docs,
+        "documents": doc_meta,
         "by_document": by_doc,
-        "paragraph_id_map": flat_map,
         "anomalies": all_anomalies,
     }
 
 
-def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[str, Any]:
-    """Replace placeholder paragraphs for a PDF doc with real extracted text (supports form-feed pages)."""
+def write_reader_artifacts(payload: Dict[str, Any], work_dir: Path) -> Tuple[Path, Path]:
+    """Emit tiny doc_index.json (<2KB) + per-doc indexed_docs/<doc_id>.txt so DeepSeek never opens raw paragraph_map.json."""
+    indexed_dir = ensure_dir(work_dir / "indexed_docs")
+    by_doc = payload.get("by_document") or {}
+    index_docs: List[Dict[str, Any]] = []
+    for dmeta in payload.get("documents") or []:
+        sid = str(dmeta.get("source_document_id") or "")
+        if not sid:
+            continue
+        pdict = by_doc.get(sid) or {}
+        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", sid) + ".txt"
+        txt_path = indexed_dir / safe_name
+        lines = [f"# Document: {sid} ({len(pdict)} paragraphs)", ""]
+        for pid, rec in pdict.items():
+            meta: List[str] = []
+            if rec.get("section"):
+                meta.append(str(rec["section"]))
+            if rec.get("page") is not None:
+                meta.append(f"p.{rec['page']}")
+            meta_tag = f" ({' | '.join(meta)})" if meta else ""
+            lines.append(f"[§{pid}]{meta_tag} {rec.get('text', '')}")
+        txt_path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+        pids = list(pdict.keys())
+        index_docs.append(
+            {
+                "source_document_id": sid,
+                "n_paragraphs": len(pids),
+                "indexed_text_file": f"indexed_docs/{safe_name}",
+                "sample_paragraph_ids": pids[:5],
+                "anomalies": dmeta.get("anomalies") or [],
+            }
+        )
+    idx_path = work_dir / "doc_index.json"
+    write_json(
+        idx_path,
+        {
+            "n_documents": len(index_docs),
+            "documents": index_docs,
+            "anomalies": payload.get("anomalies") or [],
+            "hint": "Read each paper via /app/work/indexed_docs/<doc_id>.txt instead of opening full paragraph_map.json.",
+        },
+    )
+    return idx_path, indexed_dir
+
+
+def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path, work_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """Replace placeholder paragraphs for a PDF doc with real extracted text and refresh doc_index + indexed_docs."""
     if map_path.exists():
         data = read_json(map_path)
-        docs = data.get("documents") or []
-        anoms = [a for a in (data.get("anomalies") or []) if doc_id not in str(a.get("detail", ""))]
+        by_doc = data.get("by_document") or {}
+        doc_metas = data.get("documents") or []
+        # Reconstruct docs list from existing by_document; anomalies will be rebuilt cleanly per doc
+        docs: List[Dict[str, Any]] = []
+        for dm in doc_metas:
+            sid = str(dm.get("source_document_id") or "")
+            if not sid:
+                continue
+            pdict = by_doc.get(sid) or {}
+            docs.append(
+                {
+                    "source_document_id": sid,
+                    "path": dm.get("path") or sid,
+                    "paragraphs": [{"paragraph_id": pid, **rec} for pid, rec in pdict.items()],
+                    "anomalies": [] if sid == doc_id else list(dm.get("anomalies") or []),
+                }
+            )
     else:
         docs = []
-        anoms = []
 
     raw = read_text(text_path)
     if "\x0c" in raw:
@@ -480,7 +609,7 @@ def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[
         paras = segment_pdf_text_to_paragraphs(doc_id, pages, "ingested_text")
     else:
         paras = [
-            {"paragraph_id": f"{doc_id}:p{i:03d}", "text": p, "source": "ingested_text"}
+            {"paragraph_id": f"{doc_id}:p{i:03d}", "text": _unwrap_pdf_chunk(p), "source": "ingested_text"}
             for i, p in enumerate(paragraphs_from_text(raw), start=1)
         ]
 
@@ -489,22 +618,22 @@ def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[
         if d.get("source_document_id") == doc_id:
             d["paragraphs"] = paras
             d["anomalies"] = []
-            d["ingested_from"] = str(text_path)
             replaced = True
             break
     if not replaced:
         docs.append(
             {
                 "source_document_id": doc_id,
-                "path": str(text_path),
+                "path": text_path.name,
                 "paragraphs": paras,
                 "anomalies": [],
-                "ingested_from": str(text_path),
             }
         )
 
+    anoms = [a for d in docs for a in (d.get("anomalies") or [])]
     payload = build_paragraph_map_payload(docs, anoms)
     write_json(map_path, payload)
+    write_reader_artifacts(payload, work_dir or map_path.parent)
     return payload
 
 
@@ -528,12 +657,13 @@ def main() -> int:
 
     if args.ingest_text:
         doc_id, txt_file = args.ingest_text
-        payload = ingest_extracted_text(out_path, doc_id, Path(txt_file))
-        n_paras = sum(len(d.get("paragraphs") or []) for d in payload["documents"])
+        payload = ingest_extracted_text(out_path, doc_id, Path(txt_file), work_dir=args.work_dir)
+        n_paras = sum(int(d.get("n_paragraphs") or 0) for d in payload["documents"])
         print(
             json.dumps(
                 {
                     "wrote": str(out_path),
+                    "doc_index": str(args.work_dir / "doc_index.json"),
                     "mode": "ingest_text",
                     "source_document_id": doc_id,
                     "n_documents": len(payload["documents"]),
@@ -545,8 +675,9 @@ def main() -> int:
         return 0
 
     manifest_path = args.manifest or (args.work_dir / "input_manifest.json")
-    path_to_auth_id: Dict[str, str] = {}
+    path_to_auth_ids: Dict[str, List[str]] = {}
     paths: List[Path] = []
+    seen_resolved: set = set()
 
     if args.paths:
         paths = [Path(p) for p in args.paths]
@@ -557,14 +688,17 @@ def main() -> int:
             rp = ad.get("resolved_path")
             sid = ad.get("source_document_id")
             if rp and sid:
-                path_to_auth_id[str(Path(rp).resolve())] = str(sid)
-                paths.append(Path(rp))
+                rkey = str(Path(rp).resolve())
+                path_to_auth_ids.setdefault(rkey, []).append(str(sid))
+                if rkey not in seen_resolved:
+                    seen_resolved.add(rkey)
+                    paths.append(Path(rp))
         # Also include any corpus files not explicitly listed in workorder
-        seen_resolved = {str(p.resolve()) for p in paths}
         for item in man.get("corpus") or []:
             p = Path(item["path"])
-            if str(p.resolve()) not in seen_resolved:
-                seen_resolved.add(str(p.resolve()))
+            rkey = str(p.resolve())
+            if rkey not in seen_resolved:
+                seen_resolved.add(rkey)
                 paths.append(p)
     else:
         if args.input_dir.exists():
@@ -578,25 +712,34 @@ def main() -> int:
                     paths.append(p)
 
     docs: List[Dict[str, Any]] = []
+    seen_doc_ids: set = set()
     all_anomalies: List[Dict[str, Any]] = []
     for p in paths:
         if is_probably_workorder(p.name) or is_probably_metadata_file(p.name):
             continue
-        override_id = path_to_auth_id.get(str(p.resolve()))
+        auth_ids = path_to_auth_ids.get(str(p.resolve())) or []
+        # Only override doc_id when a file maps to a single doc; multi-doc bundle files (material.json) keep per-doc IDs!
+        override_id = auth_ids[0] if len(auth_ids) == 1 else None
         seg_docs = segment_file(p, args.input_dir, override_doc_id=override_id, auto_pdf=not args.no_auto_pdf)
         for d in seg_docs:
+            sid = str(d.get("source_document_id") or "")
+            if sid and sid in seen_doc_ids:
+                continue
+            seen_doc_ids.add(sid)
             docs.append(d)
             all_anomalies.extend(d.get("anomalies") or [])
 
-    payload = build_paragraph_map_payload(docs, all_anomalies)
+    payload = build_paragraph_map_payload(docs, all_anomalies, input_root=args.input_dir)
     write_json(out_path, payload)
-    n_paras = sum(len(d.get("paragraphs") or []) for d in docs)
+    idx_path, _ = write_reader_artifacts(payload, args.work_dir)
+    n_paras = sum(int(d.get("n_paragraphs") or 0) for d in payload["documents"])
     print(
         json.dumps(
             {
                 "wrote": str(out_path),
-                "n_documents": len(docs),
-                "document_ids": [d["source_document_id"] for d in docs],
+                "doc_index": str(idx_path),
+                "n_documents": len(payload["documents"]),
+                "document_ids": [d["source_document_id"] for d in payload["documents"]],
                 "n_paragraphs": n_paras,
                 "anomalies": all_anomalies,
             },

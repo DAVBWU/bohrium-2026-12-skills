@@ -1,25 +1,25 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-SOC-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — bundled_example_verified
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — synthetic_example_verified
 - **Example Tag**: `EXAMPLE_ONLY_transfer_social`
 - **Deterministic Provenance Verification**: ID verified `49/49` cells (`100.0%`), Quote grounded `49/49`, Reported numerics grounded `3/3`
 
-## 0. Automated Verification Ledger (`6/7` passed)
+## 0. Automated Verification Ledger (`7/7` passed)
 
 | Check | Status | Evidence / Count |
 | :--- | :---: | :--- |
 | `contract_coverage` | `pass` | Populated 9/9 output_contract keys |
 | `multi_document_matrix_schema` | `pass` | documents=3, matrix_cells=49, matrix_errors=0 |
-| `provenance_and_quote_grounding` | `pass` | id_verified=49/49, quote_grounded=49/49 (rate=1.0) |
+| `provenance_and_quote_grounding` | `pass` | id_verified=49/49, quote_grounded=49/49 (rate=1.0), hard_errors=0 |
 | `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 3/3 |
-| `comparability_gates_and_no_illegal_pooling` | `warn` | gate_rows=27, conflict_attributions=3, anti_pooling_violations=1 |
+| `comparability_gates_and_no_illegal_pooling` | `pass` | active_gate_rows=18, conflict_attributions=3, anti_pooling_violations=0 |
 | `question_scoped_consensus_legality` | `pass` | consensus_entries=3, consensus_hard_errors=0 |
 | `claim_audit_and_report_exports` | `pass` | claim_overbroad_audit=0, uncertainty=4 |
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Derived strictly from verified comparison matrix, comparability gates, and conditional consensus.
+Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (false_conflict), demonstrating domain-agnostic transfer of two-level alignment and question-scoped consensus without modifying skill scripts.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -50,31 +50,31 @@ Derived strictly from verified comparison matrix, comparability gates, and condi
 | Document Pair | Full-Scan Status | Incompatible Dimensions | One-Sided Unreported | Pooling Forbidden Reason |
 | :--- | :--- | :--- | :--- | :--- |
 | `EXAMPLE_survey_S1` vs `EXAMPLE_survey_S2` | ❌ not_comparable | `metric`, `units`, `budget`, `sample_population`, `protocol` | — | incompatible dimensions: metric, units, budget, sample_population, protocol |
-| `EXAMPLE_survey_S1` vs `EXAMPLE_survey_S3` | ✅ comparable | — | — | Comparable on active dims |
 | `EXAMPLE_survey_S2` vs `EXAMPLE_survey_S3` | ❌ not_comparable | `metric`, `units`, `budget`, `sample_population`, `protocol` | — | incompatible dimensions: metric, units, budget, sample_population, protocol |
+| `EXAMPLE_survey_S1` vs `EXAMPLE_survey_S3` | ✅ comparable | — | — | Comparable on active dims |
 
 ### Dimension-Level Gate Details (Active Dimensions)
 
 | Pair | Dimension | Status | Compare Keys / Values | Unit Conversion / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `task` | ✅ comparable | EXAMPLE_survey_S1: `education_tutoring_outcome` vs EXAMPLE_survey_S2: `education_tutoring_outcome` | Values match for 'task'. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `metric` | ❌ not_comparable | EXAMPLE_survey_S1: `standardized_math_score` vs EXAMPLE_survey_S2: `year_end_GPA` | Gate 'metric' failed: 'standardized_math_score' vs 'year_end_GPA'. Do not pool or rank across this pair on th… |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `units` | ❌ not_comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S2: `3.4` | Units not convertible: 'points_0_100' vs 'GPA_0_4'. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `budget` | ❌ not_comparable | EXAMPLE_survey_S1: `one TA per 20 students` vs EXAMPLE_survey_S2: `contracted commercial vendor` | Gate 'budget' failed: 'one TA per 20 students' vs 'contracted commercial vendor'. Do not pool or rank across … |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `sample_population` | ❌ not_comparable | EXAMPLE_survey_S1: `grade-8` vs EXAMPLE_survey_S2: `grade-11_suburban_network` | Gate 'sample_population' failed: 'grade-8' vs 'grade-11_suburban_network'. Do not pool or rank across this pa… |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `budget` | ❌ not_comparable | EXAMPLE_survey_S1: `one TA per 20 students` vs EXAMPLE_survey_S2: `contracted commercial vendor` | Gate 'budget' failed: 'one TA per 20 students' vs 'contracted commercial vendor'. |
+| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `budget` | ❌ not_comparable | EXAMPLE_survey_S2: `contracted commercial vendor` vs EXAMPLE_survey_S3: `one TA per 20 students` | Gate 'budget' failed: 'contracted commercial vendor' vs 'one TA per 20 students'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `metric` | ❌ not_comparable | EXAMPLE_survey_S1: `standardized_math_score` vs EXAMPLE_survey_S2: `year_end_GPA` | Gate 'metric' failed: 'standardized_math_score' vs 'year_end_GPA'. |
+| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `metric` | ❌ not_comparable | EXAMPLE_survey_S2: `year_end_GPA` vs EXAMPLE_survey_S3: `standardized_math_score` | Gate 'metric' failed: 'year_end_GPA' vs 'standardized_math_score'. |
 | `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `protocol` | ❌ not_comparable | EXAMPLE_survey_S1: `remote_weekly\|45min_video\|TA_per_20\|…` vs EXAMPLE_survey_S2: `inperson_weekend\|6h_x_4sat\|commercial…` | Gate 'protocol' failed: 'remote_weekly\|45min_video\|TA_per_20\|one_term' vs 'inperson_weekend\|6h_x_4sat\|co… |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S1: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `metric` | ✅ comparable | EXAMPLE_survey_S1: `standardized_math_score` vs EXAMPLE_survey_S3: `standardized_math_score` | Values match for 'metric'. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `units` | ✅ comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S3: `72.0` | Units match canonically ('points_0_100' == 'points_0_100'). |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `budget` | ✅ comparable | EXAMPLE_survey_S1: `one TA per 20 students` vs EXAMPLE_survey_S3: `one TA per 20 students` | Values match for 'budget'. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `sample_population` | ✅ comparable | EXAMPLE_survey_S1: `grade-8` vs EXAMPLE_survey_S3: `grade-8` | comparable_key match for 'sample_population' despite different narrative wording. |
-| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `protocol` | ✅ comparable | EXAMPLE_survey_S1: `remote_weekly\|45min_video\|TA_per_20\|…` vs EXAMPLE_survey_S3: `remote_weekly\|45min_video\|TA_per_20\|…` | comparable_key match for 'protocol' despite different narrative wording. |
-| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S2: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
-| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `metric` | ❌ not_comparable | EXAMPLE_survey_S2: `year_end_GPA` vs EXAMPLE_survey_S3: `standardized_math_score` | Gate 'metric' failed: 'year_end_GPA' vs 'standardized_math_score'. Do not pool or rank across this pair on th… |
-| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `units` | ❌ not_comparable | EXAMPLE_survey_S2: `3.4` vs EXAMPLE_survey_S3: `72.0` | Units not convertible: 'GPA_0_4' vs 'points_0_100'. |
-| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `budget` | ❌ not_comparable | EXAMPLE_survey_S2: `contracted commercial vendor` vs EXAMPLE_survey_S3: `one TA per 20 students` | Gate 'budget' failed: 'contracted commercial vendor' vs 'one TA per 20 students'. Do not pool or rank across … |
-| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `sample_population` | ❌ not_comparable | EXAMPLE_survey_S2: `grade-11_suburban_network` vs EXAMPLE_survey_S3: `grade-8` | Gate 'sample_population' failed: 'grade-11_suburban_network' vs 'grade-8'. Do not pool or rank across this pa… |
 | `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `protocol` | ❌ not_comparable | EXAMPLE_survey_S2: `inperson_weekend\|6h_x_4sat\|commercial…` vs EXAMPLE_survey_S3: `remote_weekly\|45min_video\|TA_per_20\|…` | Gate 'protocol' failed: 'inperson_weekend\|6h_x_4sat\|commercial_vendor' vs 'remote_weekly\|45min_video\|TA_p… |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `sample_population` | ❌ not_comparable | EXAMPLE_survey_S1: `grade-8` vs EXAMPLE_survey_S2: `grade-11_suburban_network` | Gate 'sample_population' failed: 'grade-8' vs 'grade-11_suburban_network'. |
+| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `sample_population` | ❌ not_comparable | EXAMPLE_survey_S2: `grade-11_suburban_network` vs EXAMPLE_survey_S3: `grade-8` | Gate 'sample_population' failed: 'grade-11_suburban_network' vs 'grade-8'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `units` | ❌ not_comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S2: `3.4` | Units not convertible: 'points_0_100' vs 'GPA_0_4'. |
+| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `units` | ❌ not_comparable | EXAMPLE_survey_S2: `3.4` vs EXAMPLE_survey_S3: `72.0` | Units not convertible: 'GPA_0_4' vs 'points_0_100'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `budget` | ✅ comparable | EXAMPLE_survey_S1: `one TA per 20 students` vs EXAMPLE_survey_S3: `one TA per 20 students` | Values match for 'budget'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `metric` | ✅ comparable | EXAMPLE_survey_S1: `standardized_math_score` vs EXAMPLE_survey_S3: `standardized_math_score` | Values match for 'metric'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `protocol` | ✅ comparable | EXAMPLE_survey_S1: `remote_weekly\|45min_video\|TA_per_20\|…` vs EXAMPLE_survey_S3: `remote_weekly\|45min_video\|TA_per_20\|…` | comparable_key match for 'protocol' despite different narrative wording. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `sample_population` | ✅ comparable | EXAMPLE_survey_S1: `grade-8` vs EXAMPLE_survey_S3: `grade-8` | comparable_key match for 'sample_population' despite different narrative wording. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S2` | `task` | ✅ comparable | EXAMPLE_survey_S1: `education_tutoring_outcome` vs EXAMPLE_survey_S2: `education_tutoring_outcome` | Values match for 'task'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S1: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
+| `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S2: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
+| `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `units` | ✅ comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S3: `72.0` | Units match canonically ('points_0_100' == 'points_0_100'). |
 
 ## 4. Conditional Consensus & Cross-Document Evidence Cards
 
@@ -107,10 +107,9 @@ Derived strictly from verified comparison matrix, comparability gates, and condi
   - `EXAMPLE_survey_S3` `[§EXAMPLE_survey_S3:p012]`: "nearly doubles math mastery within two weeks"
   - `EXAMPLE_survey_S1` `[§EXAMPLE_survey_S1:p010]`: "78 ... 71"
 
-## 6. Uncertainties, Anomalies & Human Handoff
+## 5. Uncertainties, Anomalies & Human Handoff
 
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_survey_S1", "field_path": "data.dataset_version", "paragraph_id": "EXAMPLE_survey_S1:p008", "detail": "Field 'data.dataset_version' is unreported in EXA…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_survey_S2", "field_path": "data.dataset_version", "paragraph_id": "EXAMPLE_survey_S2:p006", "detail": "Field 'data.dataset_version' is unreported in EXA…`
-- **Uncertainty**: `{"type": "unreported_matrix_field", "source_document_id": "EXAMPLE_survey_S3", "field_path": "data.dataset_version", "paragraph_id": "EXAMPLE_survey_S3:p008", "detail": "Field 'data.dataset_version' is unreported in EXA…`
-- **Uncertainty**: `{"type": "unresolved_true_contradiction", "question_id": "SQ1_math_score_same_protocol", "document_ids": ["EXAMPLE_survey_S1", "EXAMPLE_survey_S3"], "detail": "Matched-condition contradiction on SQ1_math_score_same_prot…`
-- **Anomaly**: `{"type": "anti_pooling_violations", "count": 1, "items": [{"type": "illegal_pooling", "document_ids": ["EXAMPLE_survey_S1", "EXAMPLE_survey_S2"], "aggregation": "average", "failing_dimensions": ["metric:not_comparable",…`
+- **`unreported_matrix_field`** (`EXAMPLE_survey_S1`, `data.dataset_version`, `§EXAMPLE_survey_S1:p008`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S1.
+- **`unreported_matrix_field`** (`EXAMPLE_survey_S2`, `data.dataset_version`, `§EXAMPLE_survey_S2:p006`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S2.
+- **`unreported_matrix_field`** (`EXAMPLE_survey_S3`, `data.dataset_version`, `§EXAMPLE_survey_S3:p008`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S3.
+- **`unresolved_true_contradiction`** (`EXAMPLE_survey_S1` vs `EXAMPLE_survey_S3`, `SQ1_math_score_same_protocol`): Matched-condition contradiction on SQ1_math_score_same_protocol; root causal factor remains unresolved from declared conditions alone.

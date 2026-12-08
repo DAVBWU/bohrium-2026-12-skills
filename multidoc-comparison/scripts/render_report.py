@@ -40,6 +40,47 @@ def _md_escape(val: Any, max_len: int = 120) -> str:
     return s or "—"
 
 
+_MAX_REPORT_GATE_ROWS = 80
+_MAX_REPORT_ATTRIBUTIONS = 60
+_REPORT_GATE_PRIORITY = {
+    "not_comparable": 0,
+    "unreported": 1,
+    "comparable_in_subset": 2,
+    "comparable": 3,
+}
+
+
+def _format_bullet_item(item: Any, fallback_label: str) -> str:
+    if not isinstance(item, dict):
+        return f"- **{fallback_label}**: {_md_escape(item, 220)}"
+    tag = item.get("type") or item.get("code") or fallback_label
+    ctx_parts: List[str] = []
+    if item.get("source_document_id"):
+        ctx_parts.append(f"`{item['source_document_id']}`")
+    if item.get("document_ids"):
+        ctx_parts.append(" vs ".join(f"`{d}`" for d in item["document_ids"]))
+    if item.get("question_id"):
+        ctx_parts.append(f"`{item['question_id']}`")
+    if item.get("field_path"):
+        ctx_parts.append(f"`{item['field_path']}`")
+    if item.get("dimension"):
+        ctx_parts.append(f"dim=`{item['dimension']}`")
+    if item.get("paragraph_id"):
+        ctx_parts.append(f"`§{item['paragraph_id']}`")
+    ctx = f" ({', '.join(ctx_parts)})" if ctx_parts else ""
+    detail = item.get("detail") or item.get("reason") or item.get("message")
+    if not detail:
+        if item.get("count") is not None:
+            detail = f"count={item['count']}"
+        elif item.get("errors"):
+            detail = f"{len(item['errors'])} validation item(s)"
+        else:
+            detail = _md_escape(item, 180)
+    else:
+        detail = _md_escape(detail, 220)
+    return f"- **`{tag}`**{ctx}: {detail}"
+
+
 def render_markdown_report(result: Dict[str, Any]) -> str:
     lines: List[str] = []
     case_id = result.get("case_id") or "UNKNOWN_CASE_ID"
@@ -87,19 +128,43 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
     lines.append("## 2. Level-1 Common-Field Comparison Matrix")
     lines.append("")
     if matrix:
-        entities: List[str] = []
-        fields: List[str] = []
-        grid: Dict[tuple, Dict[str, Any]] = {}
+        # Discover which docs have named arms so shared arm_id='default' cells backfill into arm columns cleanly
+        doc_named_arms: Dict[str, List[str]] = {}
         for cell in matrix:
             doc = cell.get("source_document_id") or "?"
             arm = cell.get("arm_id") or cell.get("record_group")
-            ent = f"{doc}#{arm}" if arm and arm != "default" else doc
+            if arm and arm != "default":
+                arms = doc_named_arms.setdefault(doc, [])
+                if arm not in arms:
+                    arms.append(arm)
+
+        entities: List[str] = []
+        fields: List[str] = []
+        grid: Dict[tuple, Dict[str, Any]] = {}
+        shared_by_doc: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for cell in matrix:
+            doc = cell.get("source_document_id") or "?"
+            arm = cell.get("arm_id") or cell.get("record_group")
             fp = cell.get("field_path") or "?"
-            if ent not in entities:
-                entities.append(ent)
             if fp not in fields:
                 fields.append(fp)
+            if doc in doc_named_arms and (not arm or arm == "default"):
+                shared_by_doc.setdefault(doc, {})[fp] = cell
+                for named_arm in doc_named_arms[doc]:
+                    ent_arm = f"{doc}#{named_arm}"
+                    if ent_arm not in entities:
+                        entities.append(ent_arm)
+                continue
+            ent = f"{doc}#{arm}" if arm and arm != "default" else doc
+            if ent not in entities:
+                entities.append(ent)
             grid[(fp, ent)] = cell
+
+        for doc, fp_map in shared_by_doc.items():
+            for named_arm in doc_named_arms.get(doc, []):
+                ent_arm = f"{doc}#{named_arm}"
+                for fp, cell in fp_map.items():
+                    grid.setdefault((fp, ent_arm), cell)
 
         header = "| Field | " + " | ".join(f"`{e}`" for e in entities) + " |"
         sep = "| :--- | " + " | ".join(":---" for _ in entities) + " |"
@@ -131,33 +196,61 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
     lines.append("")
     attributions = result.get("conflict_attributions") or []
     if attributions:
+        att_sorted = sorted(
+            attributions,
+            key=lambda a: (
+                _REPORT_GATE_PRIORITY.get(str(a.get("overall_status") or ""), 4),
+                -len(a.get("attributable_conflict_dimensions") or []),
+            ),
+        )
+        shown_att = att_sorted[:_MAX_REPORT_ATTRIBUTIONS]
         lines.append("### Pairwise Conflict Attribution Summary")
         lines.append("")
         lines.append("| Document Pair | Full-Scan Status | Incompatible Dimensions | One-Sided Unreported | Pooling Forbidden Reason |")
         lines.append("| :--- | :--- | :--- | :--- | :--- |")
-        for a in attributions:
+        for a in shown_att:
             pair = " vs ".join(f"`{d}`" for d in (a.get("document_ids") or []))
             st = _STATUS_BADGE.get(a.get("overall_status", ""), str(a.get("overall_status", "")))
             diffs = ", ".join(f"`{d['dimension']}`" for d in (a.get("attributable_conflict_dimensions") or [])) or "—"
             gaps = ", ".join(f"`{d['dimension']}`" for d in (a.get("unreported_gap_dimensions") or [])) or "—"
             pfr = _md_escape(a.get("pooling_forbidden_reason") or "Comparable on active dims", 100)
             lines.append(f"| {pair} | {st} | {diffs} | {gaps} | {pfr} |")
+        if len(att_sorted) > _MAX_REPORT_ATTRIBUTIONS:
+            lines.append("")
+            lines.append(
+                f"_Showing top {_MAX_REPORT_ATTRIBUTIONS} of {len(att_sorted)} pairwise conflict attributions "
+                "(prioritizing incompatible and unreported pairs)._"
+            )
         lines.append("")
 
-    if gates:
+    active_gates = [g for g in gates if g.get("status") != "both_unreported"]
+    if active_gates:
+        active_gates_sorted = sorted(
+            active_gates,
+            key=lambda g: (
+                _REPORT_GATE_PRIORITY.get(str(g.get("status") or ""), 4),
+                0 if g.get("unit_conversion") else 1,
+                str(g.get("dimension") or ""),
+            ),
+        )
+        shown = active_gates_sorted[:_MAX_REPORT_GATE_ROWS]
         lines.append("### Dimension-Level Gate Details (Active Dimensions)")
         lines.append("")
         lines.append("| Pair | Dimension | Status | Compare Keys / Values | Unit Conversion / Notes |")
         lines.append("| :--- | :--- | :--- | :--- | :--- |")
-        for g in gates:
-            if g.get("status") == "both_unreported":
-                continue
+        for g in shown:
             pair = " vs ".join(g.get("document_ids") or [])
             st = _STATUS_BADGE.get(g.get("status", ""), str(g.get("status", "")))
             vals = g.get("compare_keys") or g.get("values") or {}
             v_str = " vs ".join(f"{k}: `{_md_escape(v, 40)}`" for k, v in vals.items())
             note = _md_escape(g.get("notes") or "", 110)
             lines.append(f"| `{pair}` | `{g.get('dimension')}` | {st} | {v_str} | {note} |")
+        if len(active_gates_sorted) > _MAX_REPORT_GATE_ROWS:
+            lines.append("")
+            lines.append(
+                f"_Showing top {_MAX_REPORT_GATE_ROWS} of {len(active_gates_sorted)} active gate rows "
+                "(prioritizing incompatible, unreported, and unit-converted dimensions)._"
+            )
         lines.append("")
 
     # Section 4: Conditional Consensus & Evidence Cards
@@ -193,10 +286,11 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
         lines.append("_No conditional consensus entries recorded._")
         lines.append("")
 
-    # Section 5: Claim Overbroad Audit
+    # Section 5/6: Claim Overbroad Audit + Uncertainties, Anomalies & Handoff (no skipped section numbers)
     audits = result.get("claim_overbroad_audit") or []
+    next_sec = 5
     if audits:
-        lines.append("## 5. Author Claim Over-Broadness Audit (`claim_overbroad_audit`)")
+        lines.append(f"## {next_sec}. Author Claim Over-Broadness Audit (`claim_overbroad_audit`)")
         lines.append("")
         for a in audits:
             lines.append(f"- **`{a.get('audit_id', 'audit')}`** (`{a.get('source_document_id')}` `[§{a.get('paragraph_id')}]`):")
@@ -206,20 +300,20 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
                 lines.append(f"  - *Evidence-backed claim*: {_md_escape(a['evidence_backed_claim'], 200)}")
             lines.append(f"  - *Reason*: {_md_escape(a.get('reason'), 200)}")
         lines.append("")
+        next_sec += 1
 
-    # Section 6: Uncertainties, Anomalies & Handoff
     unc = result.get("uncertainty") or []
     anoms = rs.get("anomalies") or []
-    lines.append("## 6. Uncertainties, Anomalies & Human Handoff")
+    lines.append(f"## {next_sec}. Uncertainties, Anomalies & Human Handoff")
     lines.append("")
     if unc:
         for u in unc:
-            lines.append(f"- **Uncertainty**: `{_md_escape(u, 220)}`")
+            lines.append(_format_bullet_item(u, "Uncertainty"))
     else:
         lines.append("- No unresolved uncertainties logged.")
     if anoms:
         for an in anoms:
-            lines.append(f"- **Anomaly**: `{_md_escape(an, 220)}`")
+            lines.append(_format_bullet_item(an, "Anomaly"))
     if rs.get("human_handoff"):
         lines.append(f"- **Human Handoff**: {rs['human_handoff']}")
     lines.append("")
@@ -263,7 +357,8 @@ def render_outputs(result: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
     md_path = output_dir / "comparison_report.md"
     csv_path = output_dir / "comparison_matrix.csv"
     md_text = render_markdown_report(result)
-    md_path.write_text(md_text, encoding="utf-8")
+    with md_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(md_text)
     n_rows = export_matrix_csv(result, csv_path)
     return {"report_md": str(md_path), "matrix_csv": str(csv_path), "n_csv_rows": n_rows}
 

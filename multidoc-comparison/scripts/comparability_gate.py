@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from itertools import combinations
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -14,6 +15,7 @@ from common import (
     default_work_dir,
     ensure_dir,
     load_extractions,
+    load_merged_workorder,
     normalize_str,
     read_json,
     skill_root,
@@ -175,7 +177,7 @@ def index_extractions(
             )
         bucket[fp] = r
         last = fp.split(".")[-1]
-        bucket[last] = r  # Keep last-segment lookup consistent with full path
+        bucket.setdefault(last, r)  # Keep first-seen last-segment lookup; exact full path always wins
 
     # Backfill shared doc-level fields into each named arm of that doc
     for doc, shared_fields in doc_shared.items():
@@ -201,11 +203,63 @@ def lookup_cell(doc_fields: Dict[str, Dict[str, Any]], gate: str) -> Optional[Di
         for fp, cell in doc_fields.items():
             if fp == cand or fp.endswith("." + cand):
                 return cell
+    # Fallback for units: if metric.unit was not emitted separately, read unit attached to metric.metric_value or metric.*
+    if gate == "units":
+        for cand in ("metric.metric_value", "metric_value", "metric.value"):
+            cell = doc_fields.get(cand)
+            if isinstance(cell, dict) and cell.get("confidence") != "unreported" and cell.get("unit") not in (None, "", "unreported"):
+                return cell
+        for fp, cell in doc_fields.items():
+            if fp.startswith("metric.") and isinstance(cell, dict) and cell.get("confidence") != "unreported" and cell.get("unit") not in (None, "", "unreported"):
+                return cell
     return None
 
 
+def _norm_compare_token(v: Any) -> str:
+    s = normalize_str(v)
+    if not s:
+        return ""
+    return re.sub(r"[_\-\s]+", " ", s).strip()
+
+
 def values_equal(a: Any, b: Any) -> bool:
-    return normalize_str(a) == normalize_str(b) and normalize_str(a) != ""
+    na = _norm_compare_token(a)
+    nb = _norm_compare_token(b)
+    return na == nb and na != ""
+
+
+_SHORT_PHRASE_PUNCT_RE = re.compile(r"[,;:.!?()\[\]\n]")
+_NUM_UNIT_RE = re.compile(r"^\s*(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*([A-Za-z%][A-Za-z0-9/\- %]*)\s*$")
+
+
+def _short_phrase_slug(val: Any) -> Optional[str]:
+    """Allow short, crisp categorical labels (<=48 chars, <=6 words, no sentence punctuation) as fallback slug."""
+    if not isinstance(val, str):
+        return None
+    s = re.sub(r"\s+", " ", val).strip()
+    if not s or len(s) > 48 or len(s.split()) > 6 or _SHORT_PHRASE_PUNCT_RE.search(s):
+        return None
+    slug = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "_", s.lower()).strip("_")
+    return slug or None
+
+
+def _parse_quantity_and_unit(cell: Optional[Dict[str, Any]]) -> Optional[Tuple[float, str]]:
+    if not isinstance(cell, dict):
+        return None
+    u = cell.get("unit")
+    if u not in (None, "", "unreported"):
+        n = _coercible_number(cell)
+        if n is not None:
+            return n, str(u).strip()
+    val = cell.get("value")
+    if isinstance(val, str):
+        m = _NUM_UNIT_RE.match(val)
+        if m:
+            try:
+                return float(m.group(1).replace(",", "")), m.group(2).strip()
+            except ValueError:
+                return None
+    return None
 
 
 def gate_compare_payload(cell: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -282,11 +336,13 @@ def lookup_measured_quantity(
     return None
 
 
-def _cell_unreported(cell: Optional[Dict[str, Any]]) -> bool:
+def _cell_unreported(cell: Optional[Dict[str, Any]], dim: Optional[str] = None) -> bool:
     if cell is None:
         return True
     if cell.get("confidence") == "unreported":
         return True
+    if dim == "units" and cell.get("unit") not in (None, "", "unreported"):
+        return False
     payload = gate_compare_payload(cell)
     return payload.get("key") in (None, "", "unreported")
 
@@ -335,8 +391,8 @@ def gate_pair(
         if arm_a or arm_b:
             entry["arm_ids"] = {ent_a: arm_a, ent_b: arm_b}
 
-        a_unrep = _cell_unreported(ca)
-        b_unrep = _cell_unreported(cb)
+        a_unrep = _cell_unreported(ca, dim)
+        b_unrep = _cell_unreported(cb, dim)
 
         # Protocol may still be synthesizable from structured subfields even without a condition.protocol cell
         if dim == "protocol" and (a_unrep or b_unrep):
@@ -373,6 +429,8 @@ def gate_pair(
             qb = lookup_measured_quantity(fb, cb, ub)
             entry["values"][ent_a] = qa if qa is not None else (None if not ca else ca.get("value"))
             entry["values"][ent_b] = qb if qb is not None else (None if not cb else cb.get("value"))
+            entry["units"][ent_a] = ua
+            entry["units"][ent_b] = ub
             cua = canonicalize_unit_string(ua)
             cub = canonicalize_unit_string(ub)
             if cua and cub and cua == cub:
@@ -421,6 +479,29 @@ def gate_pair(
                         entry["notes"] = f"Units not convertible: {ua!r} vs {ub!r}."
             results.append(entry)
             continue
+
+        if dim == "budget":
+            qa_ua = _parse_quantity_and_unit(ca)
+            qb_ub = _parse_quantity_and_unit(cb)
+            if qa_ua and qb_ub:
+                qa, ua = qa_ua
+                qb, ub = qb_ub
+                conv = convert_value_for_compare(qa, ua, ub)
+                if conv:
+                    cv = conv.get("converted_value")
+                    if not conv.get("units_identical"):
+                        rec = dict(conv)
+                        rec["original_value"] = qa
+                        entry["unit_conversion"] = rec
+                    if isinstance(cv, (int, float)) and abs(float(cv) - qb) <= max(1e-6, abs(qb) * 1e-3):
+                        entry["status"] = "comparable"
+                        entry["notes"] = f"Budget matches ({qa} {ua} == {qb} {ub})."
+                    else:
+                        entry["status"] = "not_comparable"
+                        entry["failing_gates"] = ["budget"]
+                        entry["notes"] = f"Budget differs after unit alignment ({qa} {ua} = {cv} {ub} vs {qb} {ub})."
+                    results.append(entry)
+                    continue
 
         pa = gate_compare_payload(ca)
         pb = gate_compare_payload(cb)
@@ -475,14 +556,24 @@ def gate_pair(
                 continue
 
         if dim in KEY_COMPARE_DIMENSIONS and (not pa["has_key"] or not pb["has_key"]):
-            entry["status"] = "unreported"
-            entry["failing_gates"] = [dim]
-            entry["warnings"] = [
-                f"Dimension '{dim}' lacks comparable_key on one or both sides; provide normalized keys or structured subfields."
-            ]
-            entry["notes"] = f"Dimension '{dim}' missing comparable_key; gates never fall back to raw prose equality."
-            results.append(entry)
-            continue
+            slug_a = pa.get("key") if pa["has_key"] else _short_phrase_slug(pa.get("raw_value"))
+            slug_b = pb.get("key") if pb["has_key"] else _short_phrase_slug(pb.get("raw_value"))
+            if slug_a and slug_b:
+                pa = dict(pa, key=slug_a, has_key=True)
+                pb = dict(pb, key=slug_b, has_key=True)
+                entry["compare_keys"] = {ent_a: slug_a, ent_b: slug_b}
+                entry["warnings"] = [
+                    f"Dimension '{dim}' omitted comparable_key; fell back to short-phrase slug comparison."
+                ]
+            else:
+                entry["status"] = "unreported"
+                entry["failing_gates"] = [dim]
+                entry["warnings"] = [
+                    f"Dimension '{dim}' lacks comparable_key on one or both sides; provide normalized keys or structured subfields."
+                ]
+                entry["notes"] = f"Dimension '{dim}' missing comparable_key; gates never fall back to raw prose equality."
+                results.append(entry)
+                continue
 
         if values_equal(pa.get("key"), pb.get("key")):
             entry["status"] = "comparable"
@@ -658,6 +749,66 @@ def detect_illegal_pooling(
     return bad
 
 
+def compact_gate_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Slim a comparability_gate row for result.json (drops narratives/key_sources/key_components/boilerplate)."""
+    notes = str(row.get("notes") or "")
+    notes = notes.replace(" Do not pool or rank across this pair on this dimension.", "").strip()
+    if len(notes) > 180:
+        notes = notes[:177] + "..."
+    out: Dict[str, Any] = {
+        "dimension": row.get("dimension"),
+        "document_ids": row.get("document_ids"),
+        "status": row.get("status"),
+    }
+    if row.get("failing_gates"):
+        out["failing_gates"] = row["failing_gates"]
+    if row.get("subset_condition"):
+        out["subset_condition"] = row["subset_condition"]
+    if row.get("values"):
+        out["values"] = row["values"]
+    units = row.get("units")
+    if isinstance(units, dict) and any(v not in (None, "") for v in units.values()):
+        out["units"] = units
+    ck = row.get("compare_keys")
+    if isinstance(ck, dict) and any(v not in (None, "") for v in ck.values()) and ck != row.get("values"):
+        out["compare_keys"] = ck
+    if row.get("unit_conversion"):
+        out["unit_conversion"] = row["unit_conversion"]
+    prov = row.get("provenance")
+    if isinstance(prov, dict):
+        compact_prov = {}
+        for k, v in prov.items():
+            if isinstance(v, dict):
+                compact_prov[k] = {"paragraph_id": v.get("paragraph_id"), "confidence": v.get("confidence")}
+            elif v is not None:
+                compact_prov[k] = v
+        if compact_prov:
+            out["provenance"] = compact_prov
+    if notes:
+        out["notes"] = notes
+    if row.get("warnings"):
+        out["warnings"] = row["warnings"]
+    return out
+
+
+def compact_conflict_attribution(att: Dict[str, Any]) -> Dict[str, Any]:
+    """Slim a conflict_attribution entry for result.json without losing diagnostic fields."""
+    out: Dict[str, Any] = {
+        "document_ids": att.get("document_ids"),
+        "overall_status": att.get("overall_status"),
+        "pooling_allowed_full_scan": att.get("pooling_allowed_full_scan"),
+        "attributable_conflict_dimensions": att.get("attributable_conflict_dimensions") or [],
+        "unreported_gap_dimensions": att.get("unreported_gap_dimensions") or [],
+        "matched_dimensions": att.get("matched_dimensions") or [],
+        "both_unreported_dimensions": att.get("both_unreported_dimensions") or [],
+    }
+    if att.get("pooling_forbidden_reason"):
+        out["pooling_forbidden_reason"] = att["pooling_forbidden_reason"]
+    if att.get("comparable_subset_hint"):
+        out["comparable_subset_hint"] = att["comparable_subset_hint"]
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run deterministic comparability gates on extractions")
     ap.add_argument(
@@ -678,7 +829,7 @@ def main() -> int:
     ensure_dir(args.work_dir)
 
     records = load_extractions(args.extractions)
-    workorder = read_json(args.workorder) if args.workorder and args.workorder.exists() else None
+    workorder = load_merged_workorder(args.workorder, args.work_dir)
     dimensions, workorder_explicit_dims = merge_gate_dimensions(workorder)
 
     idx, index_warnings = index_extractions(records)
@@ -721,10 +872,25 @@ def main() -> int:
     }
     out_path = args.work_dir / "comparability_gates.json"
     write_json(out_path, out)
+    # Compact reader summary so LLM agents never have to open a multi-MB comparability_gates.json
+    summary_path = args.work_dir / "gates_summary.json"
+    summary_out = {
+        "gate_dimensions_used": dimensions,
+        "workorder_explicit_dimensions": sorted(workorder_explicit_dims),
+        "entities_compared": entity_ids,
+        "n_pairs": len(pair_summaries),
+        "index_warnings": index_warnings,
+        "anti_pooling_violations": illegal,
+        "pair_summaries": pair_summaries,
+        "conflict_attributions": [compact_conflict_attribution(a) for a in conflict_attributions[:80]],
+        "conflict_attributions_truncated": len(conflict_attributions) > 80,
+    }
+    write_json(summary_path, summary_out)
     print(
         json.dumps(
             {
                 "wrote": str(out_path),
+                "gates_summary": str(summary_path),
                 "n_entities": len(entity_ids),
                 "n_gate_rows": len(gate_rows),
                 "n_pairs": len(pair_summaries),

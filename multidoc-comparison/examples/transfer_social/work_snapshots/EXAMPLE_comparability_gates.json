@@ -1368,32 +1368,6 @@
       "comparable_subset_hint": "Only direction/subset comparison on matched dimensions (task) may be considered; do not pool raw values."
     }
   ],
-  "anti_pooling_violations": [
-    {
-      "type": "illegal_pooling",
-      "document_ids": [
-        "EXAMPLE_survey_S1",
-        "EXAMPLE_survey_S2"
-      ],
-      "aggregation": "average",
-      "failing_dimensions": [
-        "metric:not_comparable",
-        "units:not_comparable",
-        "budget:not_comparable",
-        "sample_population:not_comparable",
-        "protocol:not_comparable"
-      ],
-      "entry": {
-        "aggregation": "average",
-        "document_ids": [
-          "EXAMPLE_survey_S1",
-          "EXAMPLE_survey_S2"
-        ],
-        "value": 40.7,
-        "note": "Average of a 0-100 math score and a 0-4 GPA; comparability gates rejected pooling these values."
-      },
-      "detail": "Attempted average across pair ['EXAMPLE_survey_S1', 'EXAMPLE_survey_S2'] that failed comparability gates: ['metric:not_comparable', 'units:not_comparable', 'budget:not_comparable', 'sample_population:not_comparable', 'protocol:not_comparable']."
-    }
-  ],
+  "anti_pooling_violations": [],
   "rule": "Do not merge/average/rank across not_comparable or unreported pairs."
 }

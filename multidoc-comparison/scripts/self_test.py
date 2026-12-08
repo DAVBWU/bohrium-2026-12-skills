@@ -638,6 +638,323 @@ class TestMultiDocSkill(unittest.TestCase):
             rep_md = (out_dir / "comparison_report.md").read_text(encoding="utf-8")
             self.assertIn("Automated Verification Ledger (`7/7` passed)", rep_md)
 
+    def test_12_pass1_p0_bloat_merge_dual_workorder_arms_and_scinot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            in_dir = root / "input"
+            work_dir = root / "work"
+            out_dir = root / "output"
+            in_dir.mkdir()
+
+            # Dual workorder: case.json holds case_id + extra dim; comparison-workorder.json holds output_contract + questions
+            common.write_json(
+                in_dir / "case.json",
+                {
+                    "case_id": "CASE_DUAL_P0_01",
+                    "comparability_dimensions": ["budget"],
+                },
+            )
+            common.write_json(
+                in_dir / "comparison-workorder.json",
+                {
+                    "documents": [
+                        {"source_document_id": "PA", "path": "PA.txt"},
+                        {"source_document_id": "PB", "path": "PB.txt"},
+                    ],
+                    "comparison_questions": [
+                        {"question_id": "Q1", "question": "Do PA and PB agree on rate constant and budget?"},
+                    ],
+                    "output_contract": {
+                        "properties": {
+                            "status": {"type": "string"},
+                            "consensus": {"type": "array"},
+                            "exports": {"type": "array"},
+                            "anomalies": {"type": "array"},
+                            "summary": {"type": "string"},
+                        },
+                        "required": ["status", "consensus", "exports", "anomalies", "summary"],
+                    },
+                },
+            )
+            (in_dir / "PA.txt").write_text(
+                "We achieved k = 3.5 × 10⁻⁴ s^-1 (p = .001) on adult outpatients under a 24 gpu-h compute budget.\n",
+                encoding="utf-8",
+            )
+            (in_dir / "PB.txt").write_text(
+                "We measured k = 0.00035 s^-1 (1.2e-4 baseline) on adult outpatients under a 1 gpu-days compute budget.\n",
+                encoding="utf-8",
+            )
+
+            # Step 1: Discover + segment + early stub (populates status='partial' and empty aliases)
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+
+            # Verify lean single-copy paragraph_map.json + doc_index.json + indexed_docs/
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            self.assertNotIn("paragraph_id_map", pmap)
+            self.assertIn("by_document", pmap)
+            for doc_meta in pmap["documents"]:
+                self.assertNotIn("paragraphs", doc_meta)
+            self.assertTrue((work_dir / "doc_index.json").is_file())
+            self.assertTrue((work_dir / "indexed_docs" / "PA.txt").is_file())
+            self.assertIn("[§PA:p001]", (work_dir / "indexed_docs" / "PA.txt").read_text(encoding="utf-8"))
+
+            # Step 1 early stub
+            p_stub = _run_script(
+                "assemble_result.py",
+                ["--partial", "--reason", "init", "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--no-render"],
+            )
+            self.assertEqual(p_stub.returncode, 0, p_stub.stderr)
+            stub_res = common.read_json(out_dir / "result.json")
+            self.assertEqual(stub_res["case_id"], "CASE_DUAL_P0_01")
+            self.assertEqual(stub_res["status"], "partial")
+
+            # Extractions: NO metric.unit cell (unit only on metric.metric_value!), sci-notation + APA decimal,
+            # budget 24 gpu-h vs 1 gpu-days, short-phrase sample_population without comparable_key, single named arm
+            ext_p = work_dir / "extractions.json"
+            common.write_json(
+                ext_p,
+                [
+                    {"source_document_id": "PA", "arm_id": "main", "field_path": "metric.metric_value", "value": "3.5 × 10⁻⁴", "unit": "s^-1", "paragraph_id": "PA:p001", "quote_or_locator": "k = 3.5 × 10⁻⁴ s^-1", "confidence": "reported"},
+                    {"source_document_id": "PA", "arm_id": "main", "field_path": "metric.p_value", "value": ".001", "paragraph_id": "PA:p001", "quote_or_locator": "p = .001", "confidence": "reported"},
+                    {"source_document_id": "PA", "arm_id": "main", "field_path": "condition.budget", "value": "24 gpu-h", "paragraph_id": "PA:p001", "quote_or_locator": "24 gpu-h compute budget", "confidence": "reported"},
+                    {"source_document_id": "PA", "arm_id": "main", "field_path": "data.sample_population", "value": "adult outpatients", "paragraph_id": "PA:p001", "quote_or_locator": "adult outpatients", "confidence": "reported"},
+                    {"source_document_id": "PB", "arm_id": "main", "field_path": "metric.metric_value", "value": 0.00035, "unit": "s^-1", "paragraph_id": "PB:p001", "quote_or_locator": "k = 0.00035 s^-1", "confidence": "reported"},
+                    {"source_document_id": "PB", "arm_id": "main", "field_path": "condition.budget", "value": "1 gpu-days", "paragraph_id": "PB:p001", "quote_or_locator": "1 gpu-days compute budget", "confidence": "reported"},
+                    {"source_document_id": "PB", "arm_id": "main", "field_path": "data.sample_population", "value": "adult outpatients", "paragraph_id": "PB:p001", "quote_or_locator": "adult outpatients", "confidence": "reported"},
+                ],
+            )
+            cons_p = work_dir / "consensus.json"
+            common.write_json(
+                cons_p,
+                {
+                    "conditional_consensus": [
+                        {
+                            "question_id": "Q1",
+                            "classification": "true_agreement",
+                            "gate_status": "comparable",
+                            "required_gate_dimensions": ["units", "budget", "sample_population"],
+                            "document_ids": ["PA", "PB"],  # bare doc IDs resolved unambiguously to PA#main vs PB#main!
+                            "author_claim_layer": "Both report identical rate constant 3.5e-4 s^-1.",
+                            "evidence_backed_layer": "Units, compute budget (24 gpu-h == 1 gpu-days), and population match.",
+                            "explanation": "Matched rate constant and aligned budget across PA and PB.",
+                            "evidence": [
+                                {"source_document_id": "PA", "paragraph_id": "PA:p001", "quote_or_locator": "k = 3.5 × 10⁻⁴ s^-1"},
+                                {"source_document_id": "PB", "paragraph_id": "PB:p001", "quote_or_locator": "k = 0.00035 s^-1"},
+                            ],
+                        }
+                    ]
+                },
+            )
+
+            # Step 4: run_checks.py with --merge-existing over the Step 1 partial stub
+            p4 = _run_script(
+                "run_checks.py",
+                [
+                    "--extractions", str(ext_p),
+                    "--consensus", str(cons_p),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--status", "success",
+                    "--reason", "all_verified",
+                    "--synthesis-notes", "PA and PB agree at 3.5e-4 s^-1 under aligned 24 gpu-h / 1 gpu-days budgets.",
+                    "--anomaly", "off_topic_document_excluded:PZ",
+                ],
+            )
+            self.assertEqual(p4.returncode, 0, f"{p4.stdout}\n{p4.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            # Merged case_id + refreshed aliases (no stale 'partial' or empty consensus!)
+            self.assertEqual(res["case_id"], "CASE_DUAL_P0_01")
+            self.assertEqual(res["status"], "success")
+            self.assertEqual(len(res["consensus"]), 1)
+            self.assertIsInstance(res["exports"], list)
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            # Compact gates: zero both_unreported rows in result.json, preserved in conflict_attributions
+            self.assertTrue(all(g["status"] != "both_unreported" for g in res["comparability_gates"]))
+            self.assertTrue(res["conflict_attributions"][0]["both_unreported_dimensions"])
+            # Units + budget + short-phrase sample_population all passed as comparable!
+            gate_by_dim = {g["dimension"]: g["status"] for g in res["comparability_gates"]}
+            self.assertEqual(gate_by_dim["units"], "comparable")
+            self.assertEqual(gate_by_dim["budget"], "comparable")
+            self.assertEqual(gate_by_dim["sample_population"], "comparable")
+            # Provenance: sci-notation + APA .001 verified with 0 errors
+            self.assertEqual(res["provenance_verification"]["summary"]["n_errors"], 0)
+            self.assertTrue(res["verification"]["overall_pass"])
+            self.assertEqual(res["verification"]["passed_count"], 7)
+            # Clean base doc IDs in sources + custom anomaly recorded + report section numbering intact
+            self.assertEqual([s["source_document_id"] for s in res["sources"]], ["PA", "PB"])
+            self.assertTrue(any(a.get("type") == "off_topic_document_excluded" for a in res["run_status"]["anomalies"]))
+            rep_md = (out_dir / "comparison_report.md").read_text(encoding="utf-8")
+            self.assertIn("## 5. Uncertainties, Anomalies & Human Handoff", rep_md)
+            self.assertNotIn("## 6.", rep_md)
+
+    def test_13_pass2_cold_audit_regressions(self):
+        # P0-2: indexed_docs puts section/page OUTSIDE [§pid]
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            payload = {
+                "documents": [{"source_document_id": "Doc1", "anomalies": []}],
+                "by_document": {
+                    "Doc1": {
+                        "sec2_p4": {"text": "Rate was 3.5 × 10-4 s^-1 at 1.2e-4M.", "section": "Results", "page": 3}
+                    }
+                },
+                "anomalies": [],
+            }
+            segment_paragraphs.write_reader_artifacts(payload, root)
+            idx_txt = (root / "indexed_docs" / "Doc1.txt").read_text(encoding="utf-8")
+            self.assertIn("[§sec2_p4] (Results | p.3)", idx_txt)
+            self.assertNotIn("[§sec2_p4 |", idx_txt)
+
+            # P1-2: Flattened PDF sci-notation (3.5 × 10-4, 1.2e-4M) passes verify_provenance
+            rep = verify_provenance.verify(
+                [
+                    {"source_document_id": "Doc1", "field_path": "metric.k", "value": 0.00035, "paragraph_id": "sec2_p4", "confidence": "reported"},
+                    {"source_document_id": "Doc1", "field_path": "metric.c", "value": 0.00012, "paragraph_id": "sec2_p4", "confidence": "reported"},
+                ],
+                payload,
+            )
+            self.assertTrue(rep["ok"], rep)
+            self.assertEqual(rep["summary"]["numeric_verified_cells"], 2)
+
+        # P0-3: Non-chemistry ML protocol narratives must NOT synthesize fake temperature/dosage keys
+        syn_a = common.synthesize_protocol_key(
+            {"condition.protocol": {"field_path": "condition.protocol", "value": "2024 protocol: 5-fold CV on ImageNet-1k with AdamW (Figure 2c, 1990s baseline)", "confidence": "reported"}}
+        )
+        self.assertFalse(syn_a["has_key"], f"False protocol synthesis on ML prose: {syn_a}")
+
+        # P1-1: merge_workorder_dicts preserves keys when mixing JSON Schema + flat output_contract
+        merged_wo = common.merge_workorder_dicts(
+            {"case_id": "C1", "output_contract": {"properties": {"case_id": {"type": "string"}}, "required": ["case_id"]}},
+            {"output_contract": {"custom_table": "array"}},
+        )
+        self.assertIn("case_id", merged_wo["output_contract"]["properties"])
+        self.assertIn("custom_table", merged_wo["output_contract"]["properties"])
+
+        # P1-3: collect_claim_overbroad_audit unwraps dict value and falls back to definition_or_operationalization
+        audits = assemble_result.collect_claim_overbroad_audit(
+            [
+                {
+                    "source_document_id": "D1",
+                    "paragraph_id": "p1",
+                    "field_path": "claim.claim_overbroad",
+                    "value": "yes",
+                    "definition_or_operationalization": "all dyes claimed from RhB-only test",
+                    "confidence": "inferred",
+                },
+                {
+                    "source_document_id": "D2",
+                    "paragraph_id": "p2",
+                    "field_path": "claim.claim_overbroad",
+                    "value": {"claim_overbroad": "yes", "reason": "dict-wrapped overbroad reason"},
+                    "confidence": "inferred",
+                },
+            ],
+            [],
+        )
+        self.assertEqual(len(audits), 2)
+        self.assertEqual(audits[0]["reason"], "all dyes claimed from RhB-only test")
+        self.assertEqual(audits[1]["reason"], "dict-wrapped overbroad reason")
+
+        # P1-5: units gate preserves entry['units'] when metric.unit stores value='mg/g', unit=None
+        idx_u, _ = comparability_gate.index_extractions(
+            [
+                {"source_document_id": "U1", "field_path": "metric.unit", "value": "mg/g", "unit": None, "paragraph_id": "p1", "confidence": "reported"},
+                {"source_document_id": "U2", "field_path": "metric.unit", "value": "g/kg", "unit": None, "paragraph_id": "p1", "confidence": "reported"},
+            ]
+        )
+        u_rows = comparability_gate.gate_pair("U1", "U2", idx_u, ["units"])
+        self.assertEqual(u_rows[0]["units"]["U1"], "mg/g")
+        self.assertEqual(u_rows[0]["units"]["U2"], "g/kg")
+
+        # P1-6: missing required_gate_dimensions cannot bypass failed gate; same-doc arms rejected in citation_distortion
+        gates_mock = {
+            "comparability_gates": [
+                {"dimension": "pollutant", "document_ids": ["X1", "X2"], "status": "not_comparable", "failing_gates": ["pollutant"]}
+            ],
+            "pair_summaries": [{"document_ids": ["X1", "X2"], "overall_status": "not_comparable"}],
+        }
+        errs = validate_consensus.validate_entries(
+            [
+                {
+                    "question_id": "Q_bypass",
+                    "classification": "true_contradiction",
+                    "gate_status": "comparable",
+                    "document_ids": ["X1", "X2"],
+                    "explanation": "Trying to bypass without required_gate_dimensions",
+                    "evidence": [{"source_document_id": "X1", "paragraph_id": "p1"}, {"source_document_id": "X2", "paragraph_id": "p1"}],
+                },
+                {
+                    "question_id": "Q_same_doc_arms",
+                    "classification": "citation_distortion",
+                    "gate_status": "comparable",
+                    "required_gate_dimensions": ["pollutant"],
+                    "document_ids": ["X1", "X2"],
+                    "explanation": "Bad single-doc arm evidence",
+                    "evidence": [{"source_document_id": "X1#arm1", "paragraph_id": "p1"}, {"source_document_id": "X1#arm2", "paragraph_id": "p2"}],
+                },
+            ],
+            gates_mock,
+        )
+        err_types = {e["type"] for e in errs if e.get("severity") == "error"}
+        self.assertIn("contradiction_or_agreement_on_incomparable", err_types)
+        self.assertIn("citation_distortion_missing_dual_locators", err_types)
+
+        # P0-4 & P0-5: run_checks.py returns exit 1 on --status success when hard numeric provenance error occurs,
+        # and comparability_gate.py writes gates_summary.json
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            in_dir = root / "in"
+            w_dir = root / "work"
+            o_dir = root / "out"
+            in_dir.mkdir()
+            (in_dir / "A.txt").write_text("Measured 42% efficiency on RhB.\n", encoding="utf-8")
+            (in_dir / "B.txt").write_text("Measured 45% efficiency on RhB.\n", encoding="utf-8")
+            common.write_json(in_dir / "case.json", {"case_id": "CASE_P04"})
+            _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)])
+            _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)])
+            ext_p = w_dir / "ext.json"
+            common.write_json(
+                ext_p,
+                [
+                    {"source_document_id": "A", "field_path": "metric.metric_value", "value": 99.9, "unit": "%", "paragraph_id": "A:p001", "confidence": "reported"},
+                    {"source_document_id": "B", "field_path": "metric.metric_value", "value": 45, "unit": "%", "paragraph_id": "B:p001", "confidence": "reported"},
+                ],
+            )
+            cons_p = w_dir / "cons.json"
+            common.write_json(
+                cons_p,
+                {
+                    "conditional_consensus": [
+                        {
+                            "question_id": "Q1",
+                            "classification": "true_agreement",
+                            "gate_status": "comparable",
+                            "required_gate_dimensions": ["units"],
+                            "document_ids": ["A", "B"],
+                            "explanation": "Units match.",
+                            "evidence": [{"source_document_id": "A", "paragraph_id": "A:p001"}, {"source_document_id": "B", "paragraph_id": "B:p001"}],
+                        }
+                    ]
+                },
+            )
+            rc = _run_script(
+                "run_checks.py",
+                [
+                    "--extractions", str(ext_p),
+                    "--consensus", str(cons_p),
+                    "--work-dir", str(w_dir),
+                    "--output-dir", str(o_dir),
+                    "--status", "success",
+                    "--reason", "testing_strict_gate",
+                ],
+            )
+            self.assertEqual(rc.returncode, 1, f"Expected exit 1 on fabricated reported numeric: {rc.stdout}")
+            self.assertIn("provenance_errors=1", rc.stdout)
+            self.assertTrue((w_dir / "gates_summary.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
