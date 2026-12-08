@@ -12,15 +12,24 @@ from typing import Any, Dict, List
 from common import default_output_dir, default_work_dir, ensure_dir, skill_root
 
 
-def _run_py(script_name: str, argv: List[str]) -> Dict[str, Any]:
+def _run_py(script_name: str, argv: List[str], timeout_sec: int = 60) -> Dict[str, Any]:
     script = skill_root() / "scripts" / script_name
-    proc = subprocess.run(
-        [sys.executable, "-B", str(script), *argv],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-B", str(script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout_sec,
+        )
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "script": script_name,
+            "returncode": 124,
+            "stdout": None,
+            "stderr": f"Subprocess timed out after {timeout_sec}s: {exc}",
+        }
     out_text = (proc.stdout or "").strip()
     parsed: Any = None
     if out_text:
@@ -65,6 +74,7 @@ def main() -> int:
             nanopubs_input = draft_fallback
 
     # 0. Expand compact notes OR run universal draft normalization & source/locator auto-hydration
+    # Never abort early before assemble_result.py so result.json is always written with honest status!
     if args.notes and args.notes.exists():
         aa_args = ["--notes", str(args.notes), "--work-dir", str(args.work_dir)]
         if args.case:
@@ -73,10 +83,9 @@ def main() -> int:
             aa_args.extend(["--case-id", args.case_id])
         st0 = _run_py("assist_authoring.py", aa_args)
         stages.append(st0)
-        if st0["returncode"] != 0:
-            print(json.dumps({"ok": False, "aborted_at": "assist_authoring.py", "stages": stages}, ensure_ascii=False, indent=2))
-            return 1
-        nanopubs_input = args.work_dir / "nanopubs_draft.json"
+        draft_p = args.work_dir / "nanopubs_draft.json"
+        if st0["returncode"] == 0 and draft_p.exists():
+            nanopubs_input = draft_p
     elif nanopubs_input and nanopubs_input.exists():
         aa_args = ["--normalize", str(nanopubs_input), "--work-dir", str(args.work_dir), "--out-name", "nanopubs_normalized.json"]
         if args.case:
@@ -85,20 +94,15 @@ def main() -> int:
             aa_args.extend(["--case-id", args.case_id])
         st0 = _run_py("assist_authoring.py", aa_args)
         stages.append(st0)
-        if st0["returncode"] != 0:
-            print(json.dumps({"ok": False, "aborted_at": "assist_authoring.py", "stages": stages}, ensure_ascii=False, indent=2))
-            return 1
         norm_p = args.work_dir / "nanopubs_normalized.json"
-        if norm_p.exists():
+        if st0["returncode"] == 0 and norm_p.exists():
             nanopubs_input = norm_p
 
     # 1. Nine independent quality checks + epistemic_profile + content_hash
-    st1 = _run_py("quality_check.py", ["--nanopubs", str(nanopubs_input), "--work-dir", str(args.work_dir)])
-    stages.append(st1)
-    if st1["returncode"] != 0:
-        print(json.dumps({"ok": False, "aborted_at": "quality_check.py", "stages": stages}, ensure_ascii=False, indent=2))
-        return 1
     checked_path = args.work_dir / "nanopubs_quality_checked.json"
+    if nanopubs_input and nanopubs_input.exists():
+        st1 = _run_py("quality_check.py", ["--nanopubs", str(nanopubs_input), "--work-dir", str(args.work_dir)])
+        stages.append(st1)
 
     # 2. Provenance verification + char_span + Methods anchors + trust_tier
     pmap = args.paragraph_map or (args.work_dir / "paragraph_map.json")

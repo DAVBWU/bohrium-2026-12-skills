@@ -31,41 +31,49 @@ python3 -B /skills/weekly-skill/scripts/assemble_result.py \
 ```
 
 Inspect `/app/work/contract_checklist.json`, `/app/work/corpus_outline.md`, `/app/work/document_sources.json`, and `/input/task.md`:
-- Record `case_id`, every key in `output_contract_details`, `authoritative_source_ids`, and whether any PDF reported `pdf_needs_parse` / `pdf_no_text_layer`. Also check `/app/work/document_sources.json`; if `paper` or `authors` is still `"unreported"` for a document, include a top-level `"source"` object in `/app/work/nanopubs_draft.json` (or per-item `"source"`).
-- Use `/app/work/corpus_outline.md` to locate Results, Methods, Limitations, Abstract, and Discussion paragraph IDs quickly before reading full paragraph text from `/app/work/paragraph_map.json`.
+- Record `case_id`, every key in `output_contract_details`, `authoritative_source_ids`, and whether any PDF reported `pdf_needs_parse` / `pdf_no_text_layer`. Also check `/app/work/document_sources.json`; if `paper`, `authors`, `year`, or `identifier` is still `"unreported"`, supply a complete top-level `"source"` object in `/app/work/nanopubs_draft.json` (or per-item `"source"`).
+- Use `/app/work/corpus_outline.md` to locate Results, Methods, Limitations, Abstract, and Discussion paragraph IDs, and read full paper text from clean `/app/work/indexed_docs/<doc_id>.txt` (each paragraph prefixed with `[§<paragraph_id>]`; never dump raw `/app/work/paragraph_map.json`).
 - If a PDF reports `pdf_needs_parse`, extract text via environment `pdf-text`, `pdf-render` (for figures/tables), or `ocr` (if scanned), save to `/app/work/<doc_id>.txt`, and ingest with `segment_paragraphs.py --work-dir /app/work --ingest-text <doc_id> /app/work/<doc_id>.txt`.
 
-### Step 2 — Extract atomic nanopublications (compact auto-hydrated schema)
+### Step 2 — Extract atomic nanopublications
 
 Read every supplied paper thoroughly (Results, Methods, Limitations, Abstract, Discussion). **One nanopub = one independently verifiable finding.** Split compound sentences (`and`, `but`, `whereas`, `therefore`) into separate nanopubs; keep exact experimental conditions, sample sizes, statistical non-survival (`did not survive FDR`, `p = 0.27`), negations, and narrow boundaries (`in vitro`, `pilot`, `single-center`).
 
-Write atomic nanopubs to `/app/work/nanopubs_draft.json` (or for long papers, shard 10–15 items per file under `/app/work/nanopubs/sec01.json`, `sec02.json`, ... to stay well within the 16k token cap). You only need to author the compact core fields — `run_checks.py` automatically hydrates `source` (from `document_sources.json` per `source_document_id`), `locator.page`, `relation_direction`, `claim_overbroad`, `confidence_rationale`, `epistemic_profile`, `ontology_alignment`, `discourse_role`, `assertion_paradigm`, and `content_hash`:
+Write atomic nanopubs to `/app/work/nanopubs_draft.json` (or for long papers, shard 10–15 items per file under `/app/work/nanopubs/sec01.json`, `sec02.json`, ... to stay well within the 16k token cap). Authoring `author_claim`, `evidence_backed_claim`, `claim_overbroad`, `confidence_rationale`, and `source` explicitly ensures rich, paper-grounded quality (while `run_checks.py` auto-hydrates any missing defaults plus `locator.page`, `relation_direction`, `epistemic_profile`, `ontology_alignment`, `discourse_role`, `assertion_paradigm`, and `content_hash`):
 
 ```json
 {
+  "source": {
+    "paper": "<exact paper title>",
+    "authors": "<authors>",
+    "year": "<year>",
+    "version": "<journal/preprint version or unreported>",
+    "identifier": "<DOI/PMID/arXiv or unreported>"
+  },
   "nanopubs": [
     {
       "nanopub_id": "<case_id>:np001",
       "author_claim": "<author wording, preserving hedges/negations>",
       "evidence_backed_claim": "<strictly what minimal_evidence supports>",
       "claim_scope": "<population/sample, method, metric, boundary>",
+      "claim_overbroad": { "value": "no", "reason": "<why author wording fits or exceeds cited evidence>" },
       "subject": "<concise subject entity/intervention>",
       "relation_type": "<one of the 35 controlled predicates below>",
       "object": "<concise object outcome/metric>",
       "minimal_evidence": "<verbatim excerpt <= 350 chars copied from paragraph_id>",
       "source_document_id": "<exact authoritative doc id>",
-      "paragraph_id": "<exact native/JATS/PDF paragraph_id>",
+      "paragraph_id": "<exact native/JATS/PDF paragraph_id from [§...]>",
       "statement_type": "own_finding",
       "evidence_type": "direct_evidence",
-      "confidence": "reported"
+      "confidence": "reported",
+      "confidence_rationale": "<specific statistical/experimental justification grounded in cited paragraph>"
     }
   ]
 }
 ```
 
-Optional fields to add whenever relevant:
-- `claim_overbroad`: `{"value": "yes" | "no" | "unknowable", "reason": "..."}` (always set `"yes"` when author wording generalizes beyond the cited evidence).
-- `source`: `{"paper": "...", "authors": "...", "year": "...", "version": "...", "identifier": "DOI/PMID/arXiv"}` (include when `document_sources.json` missed or truncated a field).
+Additional fields whenever relevant:
+- Per-item `source` (required when a corpus contains multiple papers so each item binds its exact paper metadata).
 - `figure_or_table`, `formula_or_equation`, `page`, `links` (`[{"target_nanopub_id": "...", "link_type": "supported_by|contradicts|limits"}]`), `premise`, `interpretive_frame`.
 
 **Controlled 35-predicate `relation_type` list** (pick directly; common verb synonyms like `reduces`/`enhances`/`shows` are also auto-canonicalized while preserving `raw_relation_type`):
@@ -85,8 +93,8 @@ Extraction rules:
 ### Step 3 — Populate task-specific `output_contract` fields
 
 Inspect `output_contract_details` in `/app/work/contract_checklist.json`.
-- Structural container keys (`nanopublications`, `assertions`, `claims`, `evidence`, `quality_checks`, `dedup`, `graph`, `conflicts`, `summary`, `status`, `verification`, `uncertainties`, `exports`) are automatically populated by `assemble_result.py`.
-- **Task-specific keys** (such as `answer`, `conclusion`, `synthesis`, `comparison_table`, or domain-specific fields asked by `/input/case.json` or `/input/task.md`) are **NOT** auto-mirrored. Write grounded, evidence-cited values for every such key into `/app/work/contract_fields.json`.
+- Always write grounded, evidence-cited values for **task-specific keys** (such as `answer`, `conclusion`, `synthesis`, `comparison_table`, or domain-specific fields asked by `/input/case.json` or `/input/task.md`) into `/app/work/contract_fields.json`.
+- Structural container keys (`nanopublications`, `assertions`, `claims`, `evidence`, `quality_checks`, `dedup`, `graph`, `conflicts`, `summary`, `status`, `verification`, `uncertainties`, `exports`) are automatically populated by `assemble_result.py` (which also falls back to evidence-grounded claims for `answer`/`conclusion`/`synthesis` if omitted, so no contract key is ever left `null`).
 
 ### Step 4 — Run full deterministic normalization, verification, graph, assembly, and 5 exports
 

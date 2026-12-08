@@ -217,22 +217,40 @@ def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]],
     """
     total_pages = 0
     try:
+        import time
         import fitz  # type: ignore
 
+        t0 = time.monotonic()
         doc = fitz.open(str(path))
         total_pages = len(doc)
         pages = []
         for i, pg in enumerate(doc):
-            # Filter text blocks ONLY (b[6] == 0 prevents '<image: ...>' dumps) and sort in 2-column reading order
+            if i >= 60 or (time.monotonic() - t0) > 30.0:
+                break
+            # Filter text blocks ONLY (b[6] == 0 prevents '<image: ...>' dumps); only 2-column sort on real 2-col pages
             w = float(getattr(pg.rect, "width", 612.0) or 612.0)
             raw_blocks = [b for b in (pg.get_text("blocks") or []) if len(b) >= 7 and b[6] == 0 and str(b[4]).strip()]
             full_w = [b for b in raw_blocks if (b[2] - b[0]) > w * 0.58]
             left_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] <= w * 0.56]
             right_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] > w * 0.56]
-            top_y = min((b[1] for b in (left_col + right_col)), default=1e9)
-            headers = sorted([b for b in full_w if b[1] <= top_y], key=lambda b: (b[1], b[0]))
-            footers = sorted([b for b in full_w if b[1] > top_y], key=lambda b: (b[1], b[0]))
-            ordered = headers + sorted(left_col, key=lambda b: (b[1], b[0])) + sorted(right_col, key=lambda b: (b[1], b[0])) + footers
+            is_two_col = (
+                len(left_col) >= 2
+                and len(right_col) >= 2
+                and any(b[0] >= w * 0.45 for b in right_col)
+                and (min(r[1] for r in right_col) < max(l[3] for l in left_col))
+            )
+            if is_two_col:
+                top_y = min(b[1] for b in (left_col + right_col))
+                headers = sorted([b for b in full_w if b[1] <= top_y], key=lambda b: (b[1], b[0]))
+                footers = sorted([b for b in full_w if b[1] > top_y], key=lambda b: (b[1], b[0]))
+                ordered = (
+                    headers
+                    + sorted(left_col, key=lambda b: (b[1], b[0]))
+                    + sorted(right_col, key=lambda b: (b[1], b[0]))
+                    + footers
+                )
+            else:
+                ordered = sorted(raw_blocks, key=lambda b: (b[1], b[0]))
             t = "\n\n".join(str(b[4]).strip() for b in ordered).strip()
             if not t:
                 t = (pg.get_text("text") or "").strip()
@@ -604,11 +622,38 @@ def build_map_payload(
     }
 
 
+def write_indexed_docs(documents: Dict[str, Any], work_dir: Path) -> Path:
+    """Emit clean per-doc indexed_docs/<doc_id>.txt with exact [§pid] tags (section/page outside brackets)."""
+    idx_dir = ensure_dir(work_dir / "indexed_docs")
+    for doc_id, rec in documents.items():
+        paras = rec.get("paragraphs") or []
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", str(doc_id)) + ".txt"
+        lines = [f"# Document: {doc_id} ({len(paras)} paragraphs)", ""]
+        for p in paras:
+            pid = str(p.get("paragraph_id") or "")
+            meta: List[str] = []
+            sec = p.get("section")
+            if sec and str(sec).lower() != "unreported":
+                meta.append(str(sec))
+            pg = p.get("page")
+            if pg not in (None, "", "unreported"):
+                meta.append(f"p.{pg}")
+            meta_tag = f" ({' | '.join(meta)})" if meta else ""
+            lines.append(f"[§{pid}]{meta_tag} {p.get('text', '')}")
+        (idx_dir / safe).write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    return idx_dir
+
+
 def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[str, Any]:
     if map_path.exists():
         data = read_json(map_path)
         documents = data.get("documents") or {}
-        anoms = [a for a in (data.get("anomalies") or []) if doc_id not in str(a.get("detail", ""))]
+        anoms = [
+            a
+            for a in (data.get("anomalies") or [])
+            if str(a.get("source_document_id") or "") != doc_id
+            and not re.search(rf"\b{re.escape(doc_id)}\b", str(a.get("detail", "")))
+        ]
         input_dir = Path(data.get("input_dir") or ".")
     else:
         documents = {}
@@ -668,6 +713,7 @@ def main() -> int:
         write_json(ds_path, doc_sources)
         outline_path = args.work_dir / "corpus_outline.md"
         outline_path.write_text(_build_corpus_outline(payload["documents"], doc_sources), encoding="utf-8")
+        write_indexed_docs(payload["documents"], args.work_dir)
         print(
             json.dumps(
                 {
@@ -771,6 +817,7 @@ def main() -> int:
     write_json(args.work_dir / "document_sources.json", doc_sources)
     outline_path = args.work_dir / "corpus_outline.md"
     outline_path.write_text(_build_corpus_outline(documents, doc_sources), encoding="utf-8")
+    write_indexed_docs(documents, args.work_dir)
 
     print(
         json.dumps(

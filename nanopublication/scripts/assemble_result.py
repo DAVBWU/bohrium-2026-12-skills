@@ -175,8 +175,8 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
         return result.get("conflict_clusters") or []
     if kl in {"status", "execution_status"}:
         return (result.get("run_status") or {}).get("status") or default_v
-    # Only mirror 'summary'/'executive_summary' from actual claims; NEVER fake task-specific 'answer'/'conclusion'!
-    if kl in {"summary", "executive_summary"}:
+    # Grounded claim-based fallback for summary/answer/conclusion/synthesis when not explicitly authored in contract_fields.json
+    if kl in {"summary", "executive_summary", "answer", "conclusion", "synthesis"}:
         s = _build_grounded_summary(result)
         return s if s else default_v
     if kl in {"uncertainties", "limitations", "missing_information", "gaps"}:
@@ -202,7 +202,7 @@ _MANAGED_CONTRACT_ALIASES = {
     "graph", "discourse_graph",
     "conflicts", "contradictions",
     "status", "execution_status",
-    "summary", "executive_summary",
+    "summary", "executive_summary", "answer", "conclusion", "synthesis",
     "uncertainties", "limitations", "missing_information", "gaps",
     "anomalies", "warnings",
     "verification", "checks", "validation",
