@@ -21,7 +21,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "Fig. 2",
         "formula_or_equation": "unreported"
@@ -75,8 +75,33 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_b055f1c2d363ed21a55c039b",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01",
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np002",
@@ -96,7 +121,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -150,8 +175,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_7f6f14f266559ff42e69283f",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.004"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "Δ = 0.13"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np003",
@@ -171,7 +219,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -225,8 +273,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_afe9eab04092ee1a6bd76170",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "negated",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np004",
@@ -246,7 +315,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -300,8 +369,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_127b086ea5540352adde3f05",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "did not survive FDR"
+        ],
+        "evidence_hedges": [
+          "did not survive FDR"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np005",
@@ -321,7 +413,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -339,7 +431,7 @@
         {
           "code": "overbroad",
           "hit": true,
-          "reason": "claim_overbroad=yes: Author claim uses 'eliminates' and 'every bilingual reader' while Results still show an object-relative cost in one bilingual group.; author_claim booster/absolute wording 'every' vs scoped evidence/claim_scope"
+          "reason": "claim_overbroad=yes: Author claim uses 'eliminates' and 'every bilingual reader' while Results still show an object-relative cost in one bilingual group.; author_claim uses overbroad wording 'every' without a limiting condition in the claim; author_claim booster/absolute wording 'every' vs scoped evidence/claim_scope"
         },
         {
           "code": "insufficient_evidence",
@@ -375,8 +467,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_4da62c3c3c07a9150893ca1a",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np006",
@@ -396,7 +507,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -450,8 +561,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_8a149a33844324a855c83c40",
+      "discourse_role": "prior_claim",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np007",
@@ -471,7 +601,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -525,8 +655,31 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_1bb9dd3784fdb977fd2f89a4",
+      "discourse_role": "limitation",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "tentative",
+        "claim_hedges": [
+          "may"
+        ],
+        "evidence_hedges": [
+          "may"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np008",
@@ -546,7 +699,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p009",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -600,8 +753,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_a7352aea35c9d890b2d263af",
+      "discourse_role": "inference",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np009",
@@ -621,7 +793,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p012",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p008",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -676,8 +848,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_cc49dcba82372c9125d0aaec",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np010",
@@ -697,7 +888,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -751,8 +942,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_dfad1f54b2d3d1bde15df888",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np011",
@@ -772,7 +982,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "Fig. 2",
         "formula_or_equation": "unreported"
@@ -805,7 +1015,7 @@
         {
           "code": "subject_mixup",
           "hit": true,
-          "reason": "subject 'Spanish monolingual controls' not found in minimal_evidence/evidence_backed_claim (possible subject_mixup)"
+          "reason": "subject 'Spanish monolingual controls' conflicts with evidence entity 'Mandarin–English bilinguals'"
         },
         {
           "code": "missing_source",
@@ -826,8 +1036,32 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_7c86403474e0696be1443c2e",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np012",
@@ -901,8 +1135,32 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_48be36ead8f242d245113692",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.001"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": [
+            "+86 ms",
+            "Cohen’s d = 0.49"
+          ]
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np013",
@@ -922,7 +1180,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p002",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -940,7 +1198,7 @@
         {
           "code": "overbroad",
           "hit": true,
-          "reason": "claim_overbroad=yes: Joins a universal bilingual claim with an unmeasured neural cause.; author_claim booster/absolute wording 'every' vs scoped evidence/claim_scope; author_claim asserts a cause/mechanism while evidence states the corresponding measurements were not collected/tested"
+          "reason": "claim_overbroad=yes: Joins a universal bilingual claim with an unmeasured neural cause.; author_claim uses overbroad wording 'every' without a limiting condition in the claim; author_claim booster/absolute wording 'every' vs scoped evidence/claim_scope; author_claim uses overbroad/curative/global wording while evidence/backed states the population was not enrolled or the outcome was not tested/reported; author_claim asserts a cause/mechanism while evidence states the corresponding measurements were not collected/tested"
         },
         {
           "code": "insufficient_evidence",
@@ -976,8 +1234,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_c11c12ce9a4a3e367230afcf",
+      "discourse_role": "inference",
+      "assertion_paradigm": "theoretical_proposition",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "suggest"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np014",
@@ -997,7 +1276,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p002",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -1051,8 +1330,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_d3087bc9e4c524cfcc9d80f1",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p < 0.01"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np015",
@@ -1072,7 +1372,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -1125,9 +1425,30 @@
         {
           "code": "claim_evidence_conflict",
           "hit": true,
-          "reason": "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result"
+          "reason": "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result (p = 0.27)"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_a925129122b64febc4b8a200",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.27"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np016",
@@ -1147,7 +1468,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -1201,8 +1522,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_ecabc7cd5c3acf81ae233872",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [
+          "may"
+        ],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np017",
@@ -1222,7 +1564,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -1276,8 +1618,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_133f76fc4a8af99143b030af",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np018",
@@ -1297,7 +1658,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -1330,7 +1691,7 @@
         {
           "code": "subject_mixup",
           "hit": true,
-          "reason": "subject 'participant sample' not found in minimal_evidence/evidence_backed_claim (possible subject_mixup)"
+          "reason": "subject 'participant sample' conflicts with evidence entity 'Mandarin–English bilinguals'"
         },
         {
           "code": "missing_source",
@@ -1351,8 +1712,27 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
+      ],
+      "content_hash": "np_sha256_add535c9fa4e70056431ed0d",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np019",
@@ -1369,6 +1749,100 @@
       "relation_type": "measures",
       "relation_direction": "subject_to_object",
       "minimal_evidence": "completed a gaze-contingent silent-reading task (EyeLink 1000 Plus; 1000 Hz).",
+      "evidence_type": "direct_evidence",
+      "locator": {
+        "source_document_id": "EXAMPLE_paper_synth_01",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+        "page": "unreported",
+        "figure_or_table": "unreported",
+        "formula_or_equation": "unreported"
+      },
+      "source": {
+        "paper": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
+        "authors": "L. Example; M. Proxy; N. Sample",
+        "year": "2025",
+        "version": "v1-EXAMPLE",
+        "identifier": "10.0000/EXAMPLE.nanopub.eye.0002"
+      },
+      "confidence": "reported",
+      "confidence_rationale": "Stated in the paper fragment.",
+      "quality_flags": [
+        {
+          "code": "overbroad",
+          "hit": false,
+          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
+        },
+        {
+          "code": "insufficient_evidence",
+          "hit": false,
+          "reason": "minimal_evidence present and does not state that required measurements are missing"
+        },
+        {
+          "code": "wrong_relation",
+          "hit": false,
+          "reason": "relation_type/direction consistent with vocab and evidence verbs"
+        },
+        {
+          "code": "subject_mixup",
+          "hit": false,
+          "reason": "subject appears consistent with evidence/evidence_backed_claim"
+        },
+        {
+          "code": "missing_source",
+          "hit": false,
+          "reason": "locator and source metadata present or explicitly partially filled"
+        },
+        {
+          "code": "compound_not_split",
+          "hit": false,
+          "reason": "assertion appears atomic (single verifiable finding)"
+        },
+        {
+          "code": "evidence_not_minimal",
+          "hit": false,
+          "reason": "minimal_evidence length and content look minimal"
+        },
+        {
+          "code": "claim_evidence_conflict",
+          "hit": false,
+          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
+        }
+      ],
+      "content_hash": "np_sha256_056370aa16ed649305a7771f",
+      "discourse_role": "method_design",
+      "assertion_paradigm": "methodological_claim",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [],
+          "confidence_intervals": [],
+          "effect_sizes": []
+        }
+      }
+    },
+    {
+      "nanopub_id": "EXAMPLE-nanopub-002:np020",
+      "author_claim": "LexTALE scores correlated weakly with the go-past penalty (r = −.21, p = .15).",
+      "evidence_backed_claim": "LexTALE correlated with the go-past penalty at r = −.21, p = .15",
+      "claim_scope": "reported sample / methods detail",
+      "claim_overbroad": {
+        "value": "no",
+        "reason": "Matches reported text."
+      },
+      "statement_type": "own_finding",
+      "subject": "LexTALE scores",
+      "object": "go-past penalty (r = −.21, p = .15)",
+      "relation_type": "correlates_with",
+      "relation_direction": "bidirectional",
+      "minimal_evidence": "LexTALE scores correlated weakly with the go-past penalty (r = −.21, p = .15).",
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
@@ -1426,83 +1900,29 @@
           "code": "claim_evidence_conflict",
           "hit": false,
           "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+        },
+        {
+          "code": "hedge_or_context_lost",
+          "hit": false,
+          "reason": "hedging and key context qualifiers are preserved"
         }
-      ]
-    },
-    {
-      "nanopub_id": "EXAMPLE-nanopub-002:np020",
-      "author_claim": "LexTALE scores correlated weakly with the go-past penalty (r = −.21, p = .15).",
-      "evidence_backed_claim": "LexTALE correlated with the go-past penalty at r = −.21, p = .15",
-      "claim_scope": "reported sample / methods detail",
-      "claim_overbroad": {
-        "value": "no",
-        "reason": "Matches reported text."
-      },
-      "statement_type": "own_finding",
-      "subject": "LexTALE scores",
-      "object": "go-past penalty (r = −.21, p = .15)",
-      "relation_type": "correlates_with",
-      "relation_direction": "bidirectional",
-      "minimal_evidence": "LexTALE scores correlated weakly with the go-past penalty (r = −.21, p = .15).",
-      "evidence_type": "direct_evidence",
-      "locator": {
-        "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p009",
-        "page": "unreported",
-        "figure_or_table": "unreported",
-        "formula_or_equation": "unreported"
-      },
-      "source": {
-        "paper": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
-        "authors": "L. Example; M. Proxy; N. Sample",
-        "year": "2025",
-        "version": "v1-EXAMPLE",
-        "identifier": "10.0000/EXAMPLE.nanopub.eye.0002"
-      },
-      "confidence": "reported",
-      "confidence_rationale": "Stated in the paper fragment.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
+      ],
+      "content_hash": "np_sha256_5f05487f394a230a98d8f7c3",
+      "discourse_role": "empirical_finding",
+      "assertion_paradigm": "empirical_triple",
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "claim_hedges": [],
+        "evidence_hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": [
+            "p = 0.15"
+          ],
+          "confidence_intervals": [],
+          "effect_sizes": []
         }
-      ]
+      }
     }
   ],
   "quality_summary": {
@@ -1516,7 +1936,8 @@
       "missing_source": 1,
       "compound_not_split": 1,
       "evidence_not_minimal": 1,
-      "claim_evidence_conflict": 1
+      "claim_evidence_conflict": 1,
+      "hedge_or_context_lost": 0
     }
   }
 }

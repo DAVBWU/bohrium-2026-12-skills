@@ -80,6 +80,12 @@ def _extract_contract_details(contract: Any) -> List[Dict[str, Any]]:
     if isinstance(contract, list):
         return [{"key": str(k), "expected_type": "any", "required": True, "description": ""} for k in contract if isinstance(k, str)]
     if isinstance(contract, dict):
+        if isinstance(contract.get("schema"), dict) and isinstance(contract["schema"].get("properties"), dict):
+            return _extract_contract_details(contract["schema"])
+        if isinstance(contract.get("fields"), dict) and "properties" not in contract:
+            return _extract_contract_details(contract["fields"])
+        if isinstance(contract.get("required_fields"), list) and "properties" not in contract:
+            return [{"key": str(k), "expected_type": "any", "required": True, "description": ""} for k in contract["required_fields"] if isinstance(k, str)]
         req_set = {str(x) for x in (contract.get("required") or []) if isinstance(x, str)}
         props = contract.get("properties")
         if isinstance(props, dict):

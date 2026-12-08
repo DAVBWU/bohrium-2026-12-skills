@@ -100,7 +100,7 @@ def gate_pair_conditions(
         statuses = {d["status"] for d in details if d["dimension"] in failing}
         status = "unreported" if statuses <= {"unreported"} else "not_comparable"
     else:
-        status = "comparable" if active > 0 else "comparable_in_subset"
+        status = "comparable" if active > 0 else "unreported"
     return {
         "document_ids": [doc_a, doc_b],
         "status": status,
@@ -128,7 +128,6 @@ def _extract_node_profile(n: Dict[str, Any]) -> Dict[str, Any]:
     if et == "material" and label:
         prof.setdefault("material", label)
     if et == "method" and label:
-        prof.setdefault("protocol", label)
         prof.setdefault("method", label)
     if et == "task" and label:
         prof.setdefault("task", label)
@@ -139,15 +138,32 @@ def _extract_node_profile(n: Dict[str, Any]) -> Dict[str, Any]:
     return prof
 
 
+def _extract_node_scope_only(n: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract only explicit claim_scope conditions (without promoting unrelated entity labels into paper-level defaults)."""
+    prof: Dict[str, Any] = {}
+    scope = n.get("claim_scope")
+    if isinstance(scope, dict):
+        for k in ("material", "method", "metric", "units", "task", "budget", "sample", "sample_population", "electrode", "electrolyte", "protocol", "dataset_version", "conditions"):
+            if k in scope and not empty(scope.get(k)):
+                if k == "conditions" and isinstance(scope[k], dict):
+                    for ck, cv in scope[k].items():
+                        if not empty(cv):
+                            prof[str(ck)] = cv
+                else:
+                    key = "sample_population" if k == "sample" else k
+                    prof[key] = scope[k]
+    return prof
+
+
 def collect_condition_profiles(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    """Build per-source fallback condition profiles from nodes & edges."""
+    """Build per-source fallback condition profiles strictly from explicit claim_scope & applicable_conditions."""
     profiles: Dict[str, Dict[str, Any]] = {}
     for n in nodes:
         sid = n.get("source_id")
         if not sid:
             continue
         prof = profiles.setdefault(str(sid), {})
-        for k, v in _extract_node_profile(n).items():
+        for k, v in _extract_node_scope_only(n).items():
             if not empty(v):
                 prof.setdefault(k, v)
     for e in edges:
@@ -236,9 +252,28 @@ def main() -> int:
     work_dir = args.work_dir or default_work_dir()
     ensure_dir(work_dir)
 
-    nodes_path = args.nodes or (work_dir / "nodes" if (work_dir / "nodes").is_dir() else work_dir / "nodes_draft.json")
-    edges_path = args.edges or (work_dir / "edges" if (work_dir / "edges").is_dir() else work_dir / "edges_draft.json")
-    case_path = args.case or (work_dir / "case.json")
+    # Prefer resolved nodes_draft.json / edges_draft.json (produced by resolve_entities.py); only fall back to non-empty shard dirs
+    def _pick(explicit: Optional[Path], draft: Path, shard_dir: Path) -> Path:
+        if explicit is not None:
+            return explicit
+        if draft.exists():
+            return draft
+        if shard_dir.is_dir() and any(shard_dir.glob("*.json")):
+            return shard_dir
+        return draft
+
+    nodes_path = _pick(args.nodes, work_dir / "nodes_draft.json", work_dir / "nodes")
+    edges_path = _pick(args.edges, work_dir / "edges_draft.json", work_dir / "edges")
+    case_path = args.case
+    if case_path is None or not case_path.is_file():
+        im_p = work_dir / "input_manifest.json"
+        if im_p.exists():
+            im = read_json(im_p)
+            cp = ((im.get("case_summary") or {}).get("case_path")) if isinstance(im, dict) else None
+            if cp and Path(cp).is_file():
+                case_path = Path(cp)
+    if case_path is None or not case_path.is_file():
+        case_path = work_dir / "case.json"
 
     nodes, _ = load_list_any(nodes_path, "nodes")
     edges, _ = load_list_any(edges_path, "edges")
@@ -246,7 +281,23 @@ def main() -> int:
     dimensions = merge_gate_dimensions(case_obj if isinstance(case_obj, dict) else {})
     node_by_id = {str(n.get("node_id")): n for n in nodes if n.get("node_id")}
     profiles = collect_condition_profiles(nodes, edges)
-    gate_rows = evaluate_candidate_edges(edges, profiles, dimensions, node_by_id)
+    all_gate_rows = evaluate_candidate_edges(edges, profiles, dimensions, node_by_id)
+
+    # Keep result.json compact: store full rows for gated edges (stripping inactive both_unreported bloat) + count of non-gated edges
+    compact_gates: List[Dict[str, Any]] = []
+    n_non_gated = 0
+    for row in all_gate_rows:
+        if not row.get("needs_gate"):
+            n_non_gated += 1
+            continue
+        clean_row = dict(row)
+        if isinstance(clean_row.get("dimension_details"), list):
+            active_dims = [d for d in clean_row["dimension_details"] if d.get("status") != "both_unreported_inactive"]
+            inactive_dims = [d.get("dimension") for d in clean_row["dimension_details"] if d.get("status") == "both_unreported_inactive"]
+            clean_row["dimension_details"] = active_dims
+            if inactive_dims:
+                clean_row["inactive_dimensions"] = inactive_dims
+        compact_gates.append(clean_row)
 
     kept, rejected = [], []
     for e in edges:
@@ -260,12 +311,16 @@ def main() -> int:
         work_dir / "gate_table.json",
         {
             "dimensions": dimensions,
-            "gates": gate_rows,
+            "gates": compact_gates,
+            "n_gated_edges": len(compact_gates),
+            "n_non_gated_edges": n_non_gated,
             "n_illegal_rejected": len(rejected),
             "rejected_edges": [
                 {
                     "edge_id": e.get("edge_id"),
                     "relation_type": e.get("relation_type"),
+                    "subject_id": e.get("subject_id"),
+                    "object_id": e.get("object_id"),
                     "reason": e.get("explanation") or e.get("note") or e.get("_gate_rejection"),
                     "explanation": e.get("explanation") or e.get("note"),
                     "gate_status": e.get("gate_status"),
@@ -276,7 +331,7 @@ def main() -> int:
         },
     )
     write_json(work_dir / "edges_gated.json", {"edges": kept, "rejected_edges": rejected})
-    print(json.dumps({"n_gates": len(gate_rows), "kept": len(kept), "rejected": len(rejected)}, ensure_ascii=False))
+    print(json.dumps({"n_gates": len(compact_gates), "n_non_gated": n_non_gated, "kept": len(kept), "rejected": len(rejected)}, ensure_ascii=False))
     return 0
 
 

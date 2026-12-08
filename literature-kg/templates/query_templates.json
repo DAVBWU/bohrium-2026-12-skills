@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Reusable domain-agnostic reader query templates for Literature Knowledge Graph evaluation & verification",
+  "templates": [
+    {
+      "template_id": "T1_alias_identity",
+      "intent": "alias",
+      "question_pattern": "In this corpus, does '{term_a}' refer to the same research object as '{term_b}', and what verbatim evidence supports merging or separating them?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "evidence", "supporting_paths"]
+    },
+    {
+      "template_id": "T2_cross_paper_condition_identity",
+      "intent": "same_sample",
+      "question_pattern": "When both papers discuss '{shared_term}', do they use the same physical sample, dataset version, protocol, or experimental conditions?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "evidence", "unknowns"]
+    },
+    {
+      "template_id": "T3_comparability_gated_outperforms",
+      "intent": "outperforms",
+      "question_pattern": "Can we conclude that '{method_a}' in the first paper outperforms '{method_b}' in the second paper under comparable conditions?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "supporting_paths", "unknowns"]
+    },
+    {
+      "template_id": "T4_multihop_method_to_conclusion",
+      "intent": "general",
+      "question_pattern": "Through what verified method → metric → conclusion chain does '{source_id}' support its main finding on '{topic}'?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "subgraph_edge_ids", "supporting_paths", "evidence"]
+    },
+    {
+      "template_id": "T5_own_vs_cited_attribution",
+      "intent": "general",
+      "question_pattern": "Which claims about '{topic}' are direct experimental findings of the authors versus cited prior work or speculation?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "evidence"]
+    },
+    {
+      "template_id": "T6_unreported_data_boundary",
+      "intent": "boundary",
+      "question_pattern": "What raw figure values, supplementary datasets, or experimental conditions are missing or unreported and therefore cannot be determined from the supplied text?",
+      "expected_fields": ["result_status", "answer_summary", "unknowns", "evidence"]
+    },
+    {
+      "template_id": "T7_source_internal_conflict_or_overclaim",
+      "intent": "general",
+      "question_pattern": "Are there any author claims that exceed the evidence-backed scope or any within-source tensions across sections/tables?",
+      "expected_fields": ["result_status", "answer_summary", "subgraph_node_ids", "evidence", "unknowns"]
+    }
+  ]
+}

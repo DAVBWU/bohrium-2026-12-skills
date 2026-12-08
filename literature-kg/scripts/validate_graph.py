@@ -41,11 +41,18 @@ def _node_conds(n: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
+def _norm_authors(v: Any) -> str:
+    if isinstance(v, list):
+        return normalize_str("; ".join(str(x) for x in v if x))
+    return normalize_str(v)
+
+
 def validate(
     nodes: List[Dict[str, Any]],
     edges: List[Dict[str, Any]],
     alignment_log: List[Dict[str, Any]],
     primary_meta: Dict[str, Any],
+    has_pdf: Any = None,
 ) -> Dict[str, Any]:
     errors: List[Dict[str, Any]] = []
     warnings: List[Dict[str, Any]] = []
@@ -57,7 +64,7 @@ def validate(
 
     primary_doi = normalize_str(primary_meta.get("doi") or primary_meta.get("identifier") or "")
     primary_title = normalize_str(primary_meta.get("title") or primary_meta.get("paper") or "")
-    primary_authors = normalize_str(primary_meta.get("authors") or "")
+    primary_authors = _norm_authors(primary_meta.get("authors") or "")
     primary_source = primary_meta.get("source_id") or primary_meta.get("primary_source_id")
 
     for i, n in enumerate(nodes):
@@ -92,7 +99,7 @@ def validate(
         if primary_source and sid and sid != primary_source and isinstance(sm, dict):
             sm_doi = normalize_str(sm.get("identifier") or sm.get("doi") or "")
             sm_title = normalize_str(sm.get("paper") or sm.get("title") or "")
-            sm_authors = normalize_str(sm.get("authors") or "")
+            sm_authors = _norm_authors(sm.get("authors") or "")
             if primary_doi and sm_doi and sm_doi == primary_doi:
                 errors.append({"type": "primary_metadata_on_secondary", "node_id": nid, "field": "doi"})
             if primary_title and sm_title and sm_title == primary_title and len(primary_title) > 12:
@@ -102,7 +109,9 @@ def validate(
 
         if normalize_str(n.get("confidence")) == "reported" and normalize_str(n.get("evidence_type")) == "inferred":
             errors.append({"type": "inferred_as_reported", "node_id": nid})
-        if n.get("page") and str(n.get("page")).strip() in {"1", "page 1", "p.1"}:
+        if has_pdf is False and not emptyish(n.get("page")):
+            warnings.append({"type": "invented_page_without_pdf", "node_id": nid, "page": n.get("page")})
+        elif has_pdf is None and n.get("page") and str(n.get("page")).strip() in {"1", "page 1", "p.1"}:
             warnings.append({"type": "suspicious_page_without_pdf", "node_id": nid, "page": n.get("page")})
 
     for i, e in enumerate(edges):
@@ -212,8 +221,10 @@ def main() -> int:
     edges, _ = load_list_any(edges_path, "edges")
     alignment, _ = load_list_any(align_path, "alignment_log")
     primary_meta = read_json(meta_path) if meta_path.exists() else {}
+    im_p = work_dir / "input_manifest.json"
+    has_pdf = read_json(im_p).get("has_pdf") if im_p.exists() else None
 
-    report = validate(nodes, edges, alignment, primary_meta if isinstance(primary_meta, dict) else {})
+    report = validate(nodes, edges, alignment, primary_meta if isinstance(primary_meta, dict) else {}, has_pdf=has_pdf)
     out = work_dir / "graph_validation.json"
     write_json(out, report)
     print(json.dumps({"wrote": str(out), "ok": report["ok"], "n_errors": report["n_errors"], "n_warnings": report["n_warnings"]}, ensure_ascii=False))

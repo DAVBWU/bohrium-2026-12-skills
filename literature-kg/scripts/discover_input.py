@@ -47,8 +47,10 @@ def pdf_has_extractable_text(path: Path) -> bool:
                 blobs.append(dec)
             break
     joined = b" ".join(blobs)
+    # Count ASCII letters plus UTF-8/CIDFont text operators (Tj/TJ) so CJK PDFs are not falsely flagged as scanned
     letters = sum(1 for c in joined if 65 <= c <= 90 or 97 <= c <= 122)
-    return letters >= 12
+    text_ops = len(re.findall(rb"\b(?:Tj|TJ)\b", joined))
+    return letters >= 12 or text_ops >= 4
 
 
 def detect_pdf_tools() -> Dict[str, bool]:

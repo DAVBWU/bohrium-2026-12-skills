@@ -87,10 +87,19 @@ def _content_tokens(s: str) -> Set[str]:
     return {t for t in toks if t not in _STOPWORDS and (len(t) >= 2 or t.isdigit() or "\u4e00" <= t <= "\u9fff")}
 
 
-def _extract_numbers(text: str) -> Set[float]:
+_CLAIM_SKIP_ID_RE = re.compile(
+    r"\b(?:fig(?:ure)?\.?|table|tab\.?|eq(?:uation)?\.?|section|sec\.?|ref\.?|p\.?|"
+    r"covid|sars[- ]cov|il|tnf|ifn|cd|mmp|tgf|vegf|her|brca|tp|mir|cyp|hla|igg|"
+    r"phase|stage|type|grade|tier|level|step|model|version|v)\s*[- ]?\s*\d+[a-z]?\b|\b[234][dD]\b",
+    re.I,
+)
+
+
+def _extract_numbers(text: str, *, expand_percent: bool = True, include_words: bool = True) -> Set[float]:
     nums: Set[float] = set()
-    clean = text.translate(_NORM_TRANS)
-    for m in re.finditer(r"(?<![A-Za-z0-9_])([+-]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[+-]?\d+(?:\.\d+)?)(\s*%)?", clean):
+    clean = (text or "").translate(_NORM_TRANS)
+    # Supports APA leading-dot decimals (p = .001, r = -.21) and skips hyphen-attached identifiers (COVID-19, IL-6)
+    for m in re.finditer(r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)([+-]?(?:\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+))(\s*%)?", clean):
         raw = m.group(1).replace(",", "").lstrip("+")
         try:
             v = float(raw)
@@ -98,17 +107,19 @@ def _extract_numbers(text: str) -> Set[float]:
             continue
         nums.add(v)
         nums.add(abs(v))
-        if m.group(2):
-            nums.add(round(v / 100.0, 10))
-            nums.add(round(abs(v) / 100.0, 10))
-        elif 0.0 < abs(v) <= 1.0:
-            nums.add(round(abs(v) * 100.0, 10))
-    low = clean.lower()
-    for m in _COMPOUND_WORD_NUM_RE.finditer(low):
-        val = _TENS[m.group(1)] + (_ONES[m.group(2)] if m.group(2) else 0)
-        nums.add(float(val))
-    for m in _SINGLE_WORD_NUM_RE.finditer(low):
-        nums.add(float(_ONES[m.group(1)]))
+        if expand_percent:
+            if m.group(2):
+                nums.add(round(v / 100.0, 10))
+                nums.add(round(abs(v) / 100.0, 10))
+            elif 0.0 < abs(v) < 1.0:
+                nums.add(round(abs(v) * 100.0, 10))
+    if include_words:
+        low = clean.lower()
+        for m in _COMPOUND_WORD_NUM_RE.finditer(low):
+            val = _TENS[m.group(1)] + (_ONES[m.group(2)] if m.group(2) else 0)
+            nums.add(float(val))
+        for m in _SINGLE_WORD_NUM_RE.finditer(low):
+            nums.add(float(_ONES[m.group(1)]))
     return nums
 
 
@@ -118,7 +129,7 @@ def _num_in_set(target: float, pool: Set[float]) -> bool:
 
 
 def _find_char_span(evidence: str, para_text: str) -> Optional[List[int]]:
-    """Locate exact character offsets [start, end] of minimal_evidence (or first meaningful chunk) in paragraph."""
+    """Locate exact character offsets [start, end] of minimal_evidence (whitespace-flexible for PDF wraps)."""
     if not evidence or not para_text:
         return None
     idx = para_text.find(evidence)
@@ -129,6 +140,13 @@ def _find_char_span(evidence: str, para_text: str) -> Optional[List[int]]:
     idx = low_p.find(low_e)
     if idx != -1:
         return [idx, idx + len(evidence)]
+    # Whitespace-flexible match handles PDF intra-paragraph line wraps cleanly
+    e_toks = [t for t in re.split(r"\s+", evidence.strip()) if t]
+    if 2 <= len(e_toks) <= 80:
+        pat = r"\s+".join(re.escape(t) for t in e_toks)
+        m = re.search(pat, para_text, re.I)
+        if m:
+            return [m.start(), m.end()]
     # Check longest chunk split on ellipsis
     chunks = sorted([c.strip() for c in re.split(r"\.{2,}|…", evidence) if len(c.strip()) >= 12], key=len, reverse=True)
     for ch in chunks:
@@ -406,39 +424,74 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
             conf = normalize_str(np.get("confidence"))
             if conf == "reported" and "claim_evidence_conflict" not in hits and "insufficient_evidence" not in hits:
                 backed = str(np.get("evidence_backed_claim") or "")
-                claim_nums = {x for x in _extract_numbers(backed) if abs(x) >= 2 or (0 < abs(x) < 1)}
+                backed_clean = _CLAIM_SKIP_ID_RE.sub(" ", backed)
+                claim_nums = {
+                    x for x in _extract_numbers(backed_clean, expand_percent=False, include_words=False)
+                    if (0 < abs(x) < 1) or (2 <= abs(x) < 1900) or abs(x) > 2099
+                }
                 if claim_nums:
                     numeric_checked += 1
-                    source_nums = _extract_numbers(para_text + " " + evid)
-                    # Also allow simple pairwise differences (e.g. +86 ms from 498 - 412)
-                    s_list = sorted(source_nums)[:30]
-                    derived = {abs(a - b) for a in s_list for b in s_list}
+                    source_nums = _extract_numbers(para_text + " " + evid, expand_percent=True, include_words=True)
+                    raw_s_list = sorted(_extract_numbers(para_text + " " + evid, expand_percent=False, include_words=False))[:60]
+                    derived = {abs(a - b) for a in raw_s_list for b in raw_s_list}
                     pool = source_nums | derived
                     missing_nums = [x for x in sorted(claim_nums) if not _num_in_set(x, pool)]
                     if not missing_nums:
                         numeric_verified += 1
                     else:
-                        item_has_error = True
-                        issues.append(
-                            {
-                                "index": idx,
-                                "nanopub_id": nid,
-                                "source_document_id": doc_id,
-                                "paragraph_id": pid,
-                                "type": "reported_numeric_not_in_paragraph",
-                                "severity": "error",
-                                "missing_numbers": missing_nums,
-                                "detail": (
-                                    f"evidence_backed_claim (confidence=reported) contains numbers {missing_nums} "
-                                    f"not present in minimal_evidence or paragraph {pid!r}."
-                                ),
-                            }
-                        )
+                        # Check whether missing numbers (e.g., Methods n=48) exist elsewhere in the SAME document before raising hard error
+                        doc_nums: Set[float] = set()
+                        matched_pids: List[str] = []
+                        for other_pid, other_rec in by_doc.get(doc_id, {}).items():
+                            if other_pid == pid:
+                                continue
+                            o_nums = _extract_numbers(str(other_rec.get("text") or ""))
+                            if any(_num_in_set(mn, o_nums) for mn in missing_nums):
+                                matched_pids.append(other_pid)
+                            doc_nums |= o_nums
+                        still_missing = [x for x in missing_nums if not _num_in_set(x, doc_nums)]
+                        if not still_missing:
+                            numeric_verified += 1
+                            issues.append(
+                                {
+                                    "index": idx,
+                                    "nanopub_id": nid,
+                                    "source_document_id": doc_id,
+                                    "paragraph_id": pid,
+                                    "type": "numeric_from_other_paragraph",
+                                    "severity": "warning",
+                                    "numbers": missing_nums,
+                                    "matched_paragraphs": matched_pids[:4],
+                                    "detail": (
+                                        f"Numbers {missing_nums} in evidence_backed_claim appear elsewhere in {doc_id} "
+                                        f"({matched_pids[:4]}), not directly in {pid!r}."
+                                    ),
+                                }
+                            )
+                        else:
+                            item_has_error = True
+                            issues.append(
+                                {
+                                    "index": idx,
+                                    "nanopub_id": nid,
+                                    "source_document_id": doc_id,
+                                    "paragraph_id": pid,
+                                    "type": "reported_numeric_not_in_paragraph",
+                                    "severity": "error",
+                                    "missing_numbers": still_missing,
+                                    "detail": (
+                                        f"evidence_backed_claim (confidence=reported) contains numbers {still_missing} "
+                                        f"not present in minimal_evidence, paragraph {pid!r}, or document {doc_id!r}."
+                                    ),
+                                }
+                            )
 
         tier = compute_trust_tier(np, id_verified=True, evidence_grounded=ev_grounded, has_prov_error=item_has_error)
         tier_counts[tier] += 1
         # Filter out self-anchor if cited paragraph itself is a method paragraph
-        m_anchors = [a for a in doc_method_anchors.get(doc_id, []) if a["paragraph_id"] != pid][:2]
+        doc_anchors = doc_method_anchors.get(doc_id, [])
+        is_self_method = any(a["paragraph_id"] == pid for a in doc_anchors)
+        m_anchors = [a for a in doc_anchors if a["paragraph_id"] != pid][:2]
         by_nanopub_id[nid] = {
             "trust_tier": tier,
             "provenance_detail": {
@@ -446,6 +499,7 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                 "evidence_grounded": ev_grounded,
                 "char_span": char_span,
                 "section": para_rec.get("section"),
+                "cited_paragraph_is_method": is_self_method,
                 "method_anchors": m_anchors,
             },
         }

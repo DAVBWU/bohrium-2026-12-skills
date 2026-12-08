@@ -149,13 +149,19 @@ def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[
                             }
                         )
             return
+        if tag == "abstract":
+            for ch in node:
+                _walk(ch, section="Abstract")
+            return
         if tag == "sec":
             sec_title = None
             for ch in node:
                 if _strip_ns(ch.tag).lower() == "title":
                     sec_title = _xml_text(ch)
                     break
-            next_sec = sec_title or node.attrib.get("id") or section
+            raw_sec = sec_title or node.attrib.get("id") or section
+            # Keep Abstract prefix on structured Abstract subsections (e.g. Abstract — Methods) so method_anchors skips them
+            next_sec = f"Abstract — {raw_sec}" if (section == "Abstract" and raw_sec and not str(raw_sec).lower().startswith("abstract")) else raw_sec
             for ch in node:
                 if _strip_ns(ch.tag).lower() == "title":
                     continue
@@ -205,63 +211,117 @@ def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[
     return (paragraphs if paragraphs else None), anomalies
 
 
-def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]], Optional[str]]:
-    if shutil.which("pdftotext"):
-        try:
-            proc = subprocess.run(
-                ["pdftotext", "-layout", str(path), "-"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=45,
-            )
-            if proc.returncode == 0 and proc.stdout.strip():
-                pages = [(i + 1, pg.strip()) for i, pg in enumerate(proc.stdout.split("\x0c")) if pg.strip()]
-                if pages:
-                    return pages, "pdftotext"
-        except Exception:  # noqa: BLE001
-            pass
+def _try_extract_pdf_pages(path: Path) -> Tuple[Optional[List[Tuple[int, str]]], Optional[str], int]:
+    """Column-safe PDF text extraction (fitz reading-order -> plain pdftotext -> pdf-text -> pdfplumber -> pypdf).
+    Returns (pages_with_text, tool_name, total_page_count).
+    """
+    total_pages = 0
     try:
         import fitz  # type: ignore
 
         doc = fitz.open(str(path))
-        pages = [(i + 1, (pg.get_text("text") or "").strip()) for i, pg in enumerate(doc)]
+        total_pages = len(doc)
+        pages = []
+        for i, pg in enumerate(doc):
+            # Filter text blocks ONLY (b[6] == 0 prevents '<image: ...>' dumps) and sort in 2-column reading order
+            w = float(getattr(pg.rect, "width", 612.0) or 612.0)
+            raw_blocks = [b for b in (pg.get_text("blocks") or []) if len(b) >= 7 and b[6] == 0 and str(b[4]).strip()]
+            full_w = [b for b in raw_blocks if (b[2] - b[0]) > w * 0.58]
+            left_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] <= w * 0.56]
+            right_col = [b for b in raw_blocks if (b[2] - b[0]) <= w * 0.58 and b[2] > w * 0.56]
+            top_y = min((b[1] for b in (left_col + right_col)), default=1e9)
+            headers = sorted([b for b in full_w if b[1] <= top_y], key=lambda b: (b[1], b[0]))
+            footers = sorted([b for b in full_w if b[1] > top_y], key=lambda b: (b[1], b[0]))
+            ordered = headers + sorted(left_col, key=lambda b: (b[1], b[0])) + sorted(right_col, key=lambda b: (b[1], b[0])) + footers
+            t = "\n\n".join(str(b[4]).strip() for b in ordered).strip()
+            if not t:
+                t = (pg.get_text("text") or "").strip()
+            if len(t) >= 30:
+                pages.append((i + 1, t))
         doc.close()
-        pages = [(n, t) for n, t in pages if t]
         if pages:
-            return pages, "pymupdf"
+            return pages, "pymupdf", total_pages
     except Exception:  # noqa: BLE001
         pass
+
+    # Prefer plain pdftotext WITHOUT -layout so 2-column academic PDFs do not interleave horizontally!
+    for cli in ("pdftotext", "pdf-text", "pdf-text-tool"):
+        if shutil.which(cli):
+            try:
+                cmd = [cli, str(path), "-"] if cli == "pdftotext" else [cli, str(path)]
+                proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45)
+                if proc.returncode == 0 and proc.stdout.strip():
+                    raw_pages = proc.stdout.split("\x0c")
+                    total_pages = max(total_pages, len(raw_pages))
+                    pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw_pages) if len(pg.strip()) >= 30]
+                    if pages:
+                        return pages, cli, total_pages
+            except Exception:  # noqa: BLE001
+                pass
+
+    try:
+        import pdfplumber  # type: ignore
+
+        with pdfplumber.open(str(path)) as pdf:
+            total_pages = max(total_pages, len(pdf.pages))
+            pages = [(i + 1, (pg.extract_text() or "").strip()) for i, pg in enumerate(pdf.pages)]
+        pages = [(n, t) for n, t in pages if len(t) >= 30]
+        if pages:
+            return pages, "pdfplumber", total_pages
+    except Exception:  # noqa: BLE001
+        pass
+
     for mod_name in ("pypdf", "PyPDF2"):
         try:
             mod = __import__(mod_name)
             reader = mod.PdfReader(str(path))
+            total_pages = max(total_pages, len(reader.pages))
             pages = [(i + 1, (pg.extract_text() or "").strip()) for i, pg in enumerate(reader.pages)]
-            pages = [(n, t) for n, t in pages if t]
+            pages = [(n, t) for n, t in pages if len(t) >= 30]
             if pages:
-                return pages, mod_name
+                return pages, mod_name, total_pages
         except Exception:  # noqa: BLE001
             pass
-    return None, None
+    return None, None, total_pages
+
+
+def _unwrap_pdf_paragraph(chunk: str) -> str:
+    """Unwrap PDF soft hyphenation and intra-paragraph line breaks so verbatim quotes match char_span."""
+    s = re.sub(r"([a-z])-\n([a-z])", r"\1\2", chunk or "")
+    return re.sub(r"[ \t]*\n[ \t]*", " ", s).strip()
+
+
+_PDF_SEC_HEADING_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?(abstract|introduction|background|methods?|materials?\s+and\s+methods?|"
+    r"patients?\s+and\s+methods?|results?|discussion|limitations?|conclusions?|acknowledgements?|references?)\b",
+    re.I,
+)
 
 
 def _pages_to_paragraphs(doc_id: str, pages: List[Tuple[int, str]], source_path: str, extractor: str) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     seq = 0
+    cur_sec = ""
     for page_num, txt in pages:
-        for chunk in split_paragraphs(txt):
+        for raw_chunk in split_paragraphs(txt):
+            chunk = _unwrap_pdf_paragraph(raw_chunk)
+            if not chunk:
+                continue
+            if len(chunk) <= 80 and _PDF_SEC_HEADING_RE.match(chunk):
+                cur_sec = chunk
+                continue
             seq += 1
-            out.append(
-                {
-                    "paragraph_id": f"{doc_id}:page{page_num}_p{seq:03d}",
-                    "text": chunk,
-                    "page": str(page_num),
-                    "figure_or_table": "unreported",
-                    "source_path": source_path,
-                    "source": f"pdf_{extractor}",
-                }
-            )
+            rec = {
+                "paragraph_id": f"{doc_id}:page{page_num}_p{seq:03d}",
+                "text": chunk,
+                "page": str(page_num),
+                "figure_or_table": "unreported",
+                "source_path": source_path,
+                "source": f"pdf_{extractor}",
+            }
+            if cur_sec:
+                rec["section"] = cur_sec
+            out.append(rec)
     return out
 
 
@@ -277,9 +337,17 @@ def segment_file(
 
     if suf == ".pdf":
         if auto_pdf:
-            pages, tool = _try_extract_pdf_pages(path)
+            pages, tool, total_pgs = _try_extract_pdf_pages(path)
             if pages and tool:
                 return [(doc_id, _pages_to_paragraphs(doc_id, pages, str(path), tool))], anomalies
+            if total_pgs > 0:
+                anomalies.append(
+                    {
+                        "type": "pdf_no_text_layer",
+                        "path": str(path),
+                        "detail": f"PDF {path.name} has {total_pgs} page(s) with no extractable text layer; run ocr / pdf-render then --ingest-text {doc_id}.",
+                    }
+                )
         anomalies.append(
             {
                 "type": "pdf_needs_parse",
@@ -373,18 +441,145 @@ def segment_file(
     else:
         return [], anomalies
 
-    paras = [
-        {
-            "paragraph_id": f"{doc_id}:p{i:03d}",
-            "text": p,
+    # Track Markdown/plain-text headings as section metadata so Methods anchors work on MD/TXT papers
+    paras: List[Dict[str, Any]] = []
+    cur_sec: Optional[str] = None
+    seq = 0
+    for chunk in split_paragraphs(text):
+        first_line = chunk.splitlines()[0].strip()
+        m_h = re.match(r"^#{1,4}\s+(.+)$", first_line)
+        if m_h:
+            cur_sec = m_h.group(1).strip()
+            if len(chunk.splitlines()) == 1:
+                continue
+        seq += 1
+        rec_p: Dict[str, Any] = {
+            "paragraph_id": f"{doc_id}:p{seq:03d}",
+            "text": chunk,
             "page": "unreported",
             "figure_or_table": "unreported",
             "source_path": str(path),
             "source": "generated_stable_split",
         }
-        for i, p in enumerate(split_paragraphs(text), start=1)
-    ]
+        if cur_sec:
+            rec_p["section"] = cur_sec
+        paras.append(rec_p)
     return [(doc_id, paras)], anomalies
+
+
+def _extract_doc_bibliographic_meta(doc_id: str, doc_rec: Dict[str, Any]) -> Dict[str, str]:
+    """Auto-extract best-effort paper/authors/year/DOI from XML/JSON/Markdown/PDF text for zero-boilerplate source hydration."""
+    meta = {"paper": "unreported", "authors": "unreported", "year": "unreported", "version": "unreported", "identifier": "unreported"}
+    sp = Path(str(doc_rec.get("source_path") or ""))
+    if sp.is_file() and sp.suffix.lower() == ".json":
+        try:
+            obj = read_json(sp)
+            if isinstance(obj, dict):
+                for k, tk in (("title", "paper"), ("paper", "paper"), ("authors", "authors"), ("year", "year"), ("version", "version"), ("doi", "identifier"), ("identifier", "identifier")):
+                    if obj.get(k) and meta[tk] == "unreported":
+                        meta[tk] = str(obj[k]) if not isinstance(obj[k], list) else "; ".join(str(x) for x in obj[k])
+        except Exception:
+            pass
+    elif sp.is_file() and sp.suffix.lower() == ".xml":
+        try:
+            root = ET.parse(sp).getroot()
+            xml_authors: List[str] = []
+            pub_year = ""
+            fallback_year = ""
+            for el in root.iter():
+                lt = _strip_ns(el.tag).lower()
+                if lt == "article-title" and meta["paper"] == "unreported":
+                    meta["paper"] = _xml_text(el)
+                elif lt == "article-id" and el.attrib.get("pub-id-type") == "doi" and meta["identifier"] == "unreported":
+                    meta["identifier"] = _xml_text(el)
+                elif lt == "contrib" and el.attrib.get("contrib-type", "author") == "author":
+                    sur = ""
+                    giv = ""
+                    for sub in el.iter():
+                        slt = _strip_ns(sub.tag).lower()
+                        if slt == "surname":
+                            sur = _xml_text(sub)
+                        elif slt == "given-names":
+                            giv = _xml_text(sub)
+                    full = f"{giv} {sur}".strip() if (giv or sur) else ""
+                    if full:
+                        xml_authors.append(full)
+                elif lt == "pub-date" and not pub_year:
+                    for sub in el:
+                        if _strip_ns(sub.tag).lower() == "year":
+                            yr = _xml_text(sub)
+                            if re.match(r"^(19|20)\d{2}$", yr):
+                                pub_year = yr
+                                break
+                elif lt in {"copyright-year", "year"} and not fallback_year:
+                    yr = _xml_text(el)
+                    if re.match(r"^(19|20)\d{2}$", yr):
+                        fallback_year = yr
+            if xml_authors and meta["authors"] == "unreported":
+                meta["authors"] = "; ".join(xml_authors[:12])
+            if meta["year"] == "unreported" and (pub_year or fallback_year):
+                meta["year"] = pub_year or fallback_year
+        except Exception:
+            pass
+    elif sp.is_file() and sp.suffix.lower() in {".md", ".markdown", ".txt"}:
+        try:
+            raw_head = read_text(sp)[:2000]
+            m_t = re.search(r"(?m)^\s*\*{0,2}Title(?:\s*\([^)]*\))?:\*{0,2}\s*(.+)$", raw_head, re.I)
+            if m_t:
+                meta["paper"] = m_t.group(1).strip()
+            else:
+                m_h1 = re.search(r"(?m)^#\s+(.+)$", raw_head)
+                if m_h1 and "EXAMPLE ONLY" not in m_h1.group(1).upper():
+                    meta["paper"] = m_h1.group(1).strip()
+            m_a = re.search(r"(?m)^\s*\*{0,2}Authors?(?:\s*\([^)]*\))?:\*{0,2}\s*(.+)$", raw_head, re.I)
+            if m_a:
+                meta["authors"] = re.sub(r"\s*\((?:19|20)\d{2}\).*$", "", m_a.group(1)).strip()
+            m_v = re.search(r"(?m)^\s*\*{0,2}Version(?:\s*\([^)]*\))?:\*{0,2}\s*(.+)$", raw_head, re.I)
+            if m_v:
+                meta["version"] = m_v.group(1).strip()
+        except Exception:
+            pass
+    # Fallback header scan from first 3 paragraphs (covers PDFs & plain text too)
+    first_paras = [str(p.get("text") or "").strip() for p in (doc_rec.get("paragraphs") or [])[:3] if str(p.get("text") or "").strip()]
+    first_txt = "\n".join(first_paras)
+    if meta["paper"] == "unreported" and first_paras:
+        p0 = first_paras[0]
+        if 15 <= len(p0) <= 220 and not re.match(r"^(abstract|introduction|methods|results)\b", p0, re.I):
+            meta["paper"] = p0
+    if meta["authors"] == "unreported":
+        m_a2 = re.search(r"(?i)\bAuthors?\s*:\s*([^\n]+)", first_txt)
+        if m_a2:
+            meta["authors"] = re.sub(r"\s*(?:\((?:19|20)\d{2}\)|DOI\s*:).*$", "", m_a2.group(1)).strip()
+    if meta["identifier"] == "unreported":
+        m_id = re.search(r"\b(10\.\d{4,9}/[^\s,;)\"']+|PMC\d{5,}|PMID:\s*\d{6,}|arXiv:\d{4}\.\d{4,5}(?:v\d+)?|NCT\d{8})\b", first_txt, re.I)
+        if m_id:
+            meta["identifier"] = m_id.group(1).rstrip(".")
+    if meta["year"] == "unreported":
+        m_yr = re.search(r"\b(20[0-2]\d|19[89]\d)\b", first_txt)
+        if m_yr:
+            meta["year"] = m_yr.group(1)
+    return meta
+
+
+def _build_corpus_outline(documents: Dict[str, Any], doc_sources: Dict[str, Dict[str, str]]) -> str:
+    lines = ["# Corpus Reading Outline (Compact Index for Atomic Nanopub Extraction)", ""]
+    for doc_id, rec in documents.items():
+        sm = doc_sources.get(doc_id) or {}
+        lines.append(
+            f"## Document `{doc_id}` ({rec.get('n_paragraphs', 0)} paragraphs) — "
+            f"Paper: {sm.get('paper', 'unreported')} | Year: {sm.get('year', 'unreported')} | ID: `{sm.get('identifier', 'unreported')}`"
+        )
+        lines.append("")
+        for p in rec.get("paragraphs") or []:
+            pid = p.get("paragraph_id")
+            sec = p.get("section") or ""
+            pg = p.get("page") or "unreported"
+            txt = re.sub(r"\s+", " ", str(p.get("text") or "")).strip()
+            prev = (txt[:220] + "…") if len(txt) > 220 else txt
+            tag = f"`{pid}`" + (f" [{sec}]" if sec else "") + (f" (p.{pg})" if pg != "unreported" else "")
+            lines.append(f"- {tag}: {prev}")
+        lines.append("")
+    return "\n".join(lines)
 
 
 def build_map_payload(
@@ -462,10 +657,23 @@ def main() -> int:
     if args.ingest_text:
         doc_id, txt_file = args.ingest_text
         payload = ingest_extracted_text(out_path, doc_id, Path(txt_file))
+        # Also refresh document_sources.json and corpus_outline.md after ingesting OCR/pdf-text!
+        ds_path = args.work_dir / "document_sources.json"
+        doc_sources = read_json(ds_path) if ds_path.exists() else {}
+        if not isinstance(doc_sources, dict):
+            doc_sources = {}
+        for did, rec in (payload.get("documents") or {}).items():
+            if did == doc_id or did not in doc_sources:
+                doc_sources[did] = _extract_doc_bibliographic_meta(did, rec)
+        write_json(ds_path, doc_sources)
+        outline_path = args.work_dir / "corpus_outline.md"
+        outline_path.write_text(_build_corpus_outline(payload["documents"], doc_sources), encoding="utf-8")
         print(
             json.dumps(
                 {
                     "wrote": str(out_path),
+                    "corpus_outline": str(outline_path),
+                    "document_sources": str(ds_path),
                     "mode": "ingest_text",
                     "source_document_id": doc_id,
                     "n_documents": len(payload["documents"]),
@@ -527,10 +735,49 @@ def main() -> int:
 
     payload = build_map_payload(args.input_dir, documents, anomalies)
     write_json(out_path, payload)
+
+    # Auto-extract per-document bibliographic metadata for zero-boilerplate source hydration + compact corpus_outline.md
+    doc_sources: Dict[str, Dict[str, str]] = {}
+    for doc_id, rec in documents.items():
+        doc_sources[doc_id] = _extract_doc_bibliographic_meta(doc_id, rec)
+    # Overlay authoritative metadata from discovered case/manifest paths (plus standard fallbacks)
+    meta_cands: List[Path] = [args.input_dir / "corpus-manifest.json", args.input_dir / "case.json"]
+    if manifest_path.exists():
+        try:
+            m_disc = read_json(manifest_path)
+            cp = (m_disc.get("case_summary") or {}).get("case_path")
+            if cp:
+                meta_cands.append(Path(cp))
+            for mp in (m_disc.get("metadata_files") or []):
+                if isinstance(mp, dict) and mp.get("path"):
+                    meta_cands.append(Path(mp["path"]))
+        except Exception:
+            pass
+    for meta_cand in dict.fromkeys(meta_cands):
+        if meta_cand.exists():
+            try:
+                mobj = read_json(meta_cand)
+            except Exception:
+                continue
+            if isinstance(mobj, dict):
+                for d in mobj.get("documents") or mobj.get("sources") or mobj.get("papers") or []:
+                    if not isinstance(d, dict):
+                        continue
+                    sid = str(d.get("source_document_id") or d.get("source_id") or d.get("id") or "")
+                    if sid and sid in doc_sources:
+                        for k, tk in (("title", "paper"), ("paper", "paper"), ("authors", "authors"), ("year", "year"), ("version", "version"), ("doi", "identifier"), ("identifier", "identifier")):
+                            if d.get(k):
+                                doc_sources[sid][tk] = str(d[k]) if not isinstance(d[k], list) else "; ".join(str(x) for x in d[k])
+    write_json(args.work_dir / "document_sources.json", doc_sources)
+    outline_path = args.work_dir / "corpus_outline.md"
+    outline_path.write_text(_build_corpus_outline(documents, doc_sources), encoding="utf-8")
+
     print(
         json.dumps(
             {
                 "wrote": str(out_path),
+                "corpus_outline": str(outline_path),
+                "document_sources": str(args.work_dir / "document_sources.json"),
                 "n_documents": len(documents),
                 "document_ids": sorted(documents.keys()),
                 "n_paragraphs": sum(d["n_paragraphs"] for d in documents.values()),

@@ -221,17 +221,23 @@ def _build_scoped_mermaid(nodes: List[Dict[str, Any]], edges: List[Dict[str, Any
     for e in edges[:30]:
         sid, oid = str(e.get("subject_id") or ""), str(e.get("object_id") or "")
         if sid in shown_nids and oid in shown_nids:
-            rel = str(e.get("relation_type") or "rel")
+            rel = re.sub(r'[|"\r\n]+', " ", str(e.get("relation_type") or "rel")).strip()
             arrow = "-.->" if normalize_str(e.get("evidence_strength")) == "inferred" else "-->"
             lines.append(f"  {mid_by_nid[sid]} {arrow}|{rel}| {mid_by_nid[oid]}")
 
     for a in (alignment_log or [])[:10]:
         lid, rid = str(a.get("left_node_id") or ""), str(a.get("right_node_id") or "")
         if lid in shown_nids and rid in shown_nids and lid != rid:
-            dec = str(a.get("decision") or "not_merged")
+            dec = re.sub(r'[|"\r\n]+', " ", str(a.get("decision") or "not_merged")).strip()
             lines.append(f"  {mid_by_nid[lid]} -.-|{dec}| {mid_by_nid[rid]}")
 
     return "\n".join(lines)
+
+
+def _format_authors(val: Any) -> str:
+    if isinstance(val, list):
+        return "; ".join(str(x).strip() for x in val if str(x).strip()) or "unreported"
+    return str(val or "unreported")
 
 
 def _build_zotero_blocks(sources: List[Dict[str, Any]]) -> tuple[str, str]:
@@ -239,10 +245,12 @@ def _build_zotero_blocks(sources: List[Dict[str, Any]]) -> tuple[str, str]:
     csl_items: List[Dict[str, Any]] = []
     for idx, s in enumerate(sources or [], start=1):
         title = str(s.get("title") or s.get("paper") or "Unreported Title")
-        authors_raw = str(s.get("authors") or "Unknown")
+        authors_raw = _format_authors(s.get("authors") or "Unknown")
         year = str(s.get("year") or "n.d.")
         ident = str(s.get("doi") or s.get("identifier") or "")
-        citekey = _slug(f"{authors_raw.split(';')[0].split(',')[0].split()[-1]}_{year}_{idx}")
+        first_toks = authors_raw.split(";")[0].split(",")[0].split()
+        lead_surname = first_toks[-1] if first_toks else "Unknown"
+        citekey = _slug(f"{lead_surname}_{year}_{idx}")
         bib_authors = " and ".join(a.strip() for a in re.split(r"[;]", authors_raw) if a.strip()) or "Unknown"
         bib = [f"@article{{{citekey},", f"  title = {{{title}}},", f"  author = {{{bib_authors}}},", f"  year = {{{year}}},"]
         if ident and ident.lower() != "unreported":
@@ -303,17 +311,43 @@ def build_kg_report(result: Dict[str, Any]) -> str:
             lines.append(f"| `{chk.get('id')}` | `{chk.get('status')}` | {_md_esc(chk.get('detail'), 140)} |")
         lines.append("")
 
-    # 1. Anti-Hairball Scoped Subgraph
-    lines.append("## 1. Paper-Scoped Knowledge Graph View")
+    # 1. Corpus Sources & Metadata Isolation (+ XML Cross-Check)
+    sources = result.get("sources") or []
+    if sources:
+        lines.append("## 1. Corpus Sources & Metadata Isolation")
+        lines.append("")
+        lines.append("| Source ID | Title | Authors | Year | DOI / Identifier | License |")
+        lines.append("| :--- | :--- | :--- | :---: | :--- | :--- |")
+        for s in sources:
+            if isinstance(s, dict):
+                lines.append(
+                    f"| `{s.get('source_id') or s.get('id') or '?'}` | {_md_esc(s.get('title') or s.get('paper'), 65)} | "
+                    f"{_md_esc(_format_authors(s.get('authors')), 45)} | {s.get('year') or 'unreported'} | "
+                    f"`{s.get('doi') or s.get('identifier') or 'unreported'}` | {_md_esc(s.get('license'), 24)} |"
+                )
+        lines.append("")
+    xml_cc = result.get("xml_crosscheck_report")
+    if isinstance(xml_cc, dict) and xml_cc.get("files"):
+        lines.append("### JATS XML Formula / Subscript & Multimodal Cross-Check")
+        lines.append("")
+        for xf in xml_cc["files"]:
+            lines.append(
+                f"- **`{xf.get('source_id')}`**: `{len(xf.get('formula_or_script_items') or [])}` formula/sub/sup markup items, "
+                f"`{len(xf.get('tables_and_figures') or [])}` table/figure captions verified against original XML."
+            )
+        lines.append("")
+
+    # 2. Anti-Hairball Scoped Subgraph
+    lines.append("## 2. Paper-Scoped Knowledge Graph View")
     lines.append("")
     lines.append("```mermaid")
     lines.append(_build_scoped_mermaid(nodes, edges, alignment))
     lines.append("```")
     lines.append("")
 
-    # 2. Reader Queries & Evidence Paths
+    # 3. Reader Queries & Multi-Hop Evidence Paths
     if queries:
-        lines.append("## 2. Reader Queries & Multi-Hop Evidence Paths")
+        lines.append("## 3. Reader Queries & Multi-Hop Evidence Paths")
         lines.append("")
         for q in queries:
             lines.append(f"### `{q.get('query_id')}` — {q.get('question')}")
@@ -322,14 +356,57 @@ def build_kg_report(result: Dict[str, Any]) -> str:
             if q.get("supporting_paths"):
                 lines.append("- **Supporting Graph Paths**:")
                 for sp in q["supporting_paths"][:5]:
-                    lines.append(f"  - `{sp.get('path_text')}` (`{sp.get('source_id')}` §`{sp.get('paragraph_id')}`)")
+                    hops = sp.get("hops", 1)
+                    hop_evs = sp.get("hop_evidence") or []
+                    locs = list(
+                        dict.fromkeys(
+                            f"`{h.get('source_id')}` §`{h.get('paragraph_id')}`"
+                            for h in hop_evs
+                            if isinstance(h, dict) and h.get("source_id")
+                        )
+                    ) or [f"`{sp.get('source_id')}` §`{sp.get('paragraph_id')}`"]
+                    lines.append(f"  - ({hops}-hop) `{sp.get('path_text')}` ({'; '.join(locs)})")
             if q.get("unknowns"):
                 lines.append(f"- **Unknowns / Gaps**: {'; '.join(str(u) for u in q['unknowns'])}")
             lines.append("")
 
-    # 3. Entity Alignment & Concept Drift Audit
+    # 4. Conditional Claim Nodes & Own-vs-Cited Attribution Table
+    if nodes:
+        lines.append("## 4. Conditional Claim Nodes & Attribution Table")
+        lines.append("")
+        lines.append("| Node ID | Type | Source §Para | Attribution | Tier | Evidence-Backed Claim | Verbatim Quote |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        for n in nodes[:40]:
+            loc = f"`{n.get('source_id')}` §`{n.get('paragraph_id')}`"
+            st = str(n.get("statement_type") or "own_finding")
+            tier = _TIER_BADGE.get(str(n.get("trust_tier") or ""), "Tier 2")
+            claim = _md_esc(n.get("evidence_backed_claim") or n.get("author_claim") or n.get("normalized_label"), 95)
+            quote = _md_esc(n.get("quote"), 85)
+            lines.append(f"| `{n.get('node_id')}` | `{n.get('entity_type')}` | {loc} | `{st}` | {tier} | {claim} | \"{quote}\" |")
+        if len(nodes) > 40:
+            lines.append(f"\n*(Showing 40 of {len(nodes)} nodes; full set in `result.json` and `graph_export.json`.)*")
+        lines.append("")
+
+    # 5. Verified Relations, Citation Stance & Comparability Gates
+    if edges:
+        lines.append("## 5. Verified Relations & Citation Stance")
+        lines.append("")
+        lines.append("| Edge ID | Subject → Predicate → Object | Stance | Strength | Gate | Source §Para | Quote |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        for e in edges[:40]:
+            triple = f"`{e.get('subject_id')}` → **`{e.get('relation_type')}`** → `{e.get('object_id')}`"
+            lines.append(
+                f"| `{e.get('edge_id')}` | {triple} | `{e.get('citation_stance', 'own_primary_relation')}` | "
+                f"`{e.get('evidence_strength', 'direct_evidence')}` | `{e.get('gate_status', 'gate_not_required')}` | "
+                f"`{e.get('source_id')}` §`{e.get('paragraph_id')}` | \"{_md_esc(e.get('quote'), 75)}\" |"
+            )
+        if len(edges) > 40:
+            lines.append(f"\n*(Showing 40 of {len(edges)} edges; full set in `result.json` and `graph_export.json`.)*")
+        lines.append("")
+
+    # 6. Entity Alignment & Concept Drift Audit
     if alignment:
-        lines.append("## 3. Entity Resolution & Concept Drift Log")
+        lines.append("## 6. Entity Resolution, Deduplication & Concept Drift Log")
         lines.append("")
         lines.append("| Alignment ID | Decision | Kind | Left ↔ Right | Rationale |")
         lines.append("| :--- | :--- | :--- | :--- | :--- |")
@@ -338,10 +415,10 @@ def build_kg_report(result: Dict[str, Any]) -> str:
             lines.append(f"| `{a.get('alignment_id')}` | `{a.get('decision')}` | `{a.get('conflict_kind') or 'explicit'}` | {pair} | {_md_esc(a.get('rationale'), 110)} |")
         lines.append("")
 
-    # 4. Comparability Gates, Conflicts & Citation Stance
+    # 7. Comparability Gates, Rejected Edges & Conflict Clusters
     gated = [g for g in gates if isinstance(g, dict) and g.get("needs_gate")]
-    if gated or conflicts:
-        lines.append("## 4. Comparability Gates & Conflict Clusters")
+    if gated or rejected or conflicts:
+        lines.append("## 7. Comparability Gates, Rejected Edges & Conflict Clusters")
         lines.append("")
         if gated:
             lines.append("| Edge ID | Relation | Gate Status | Failing Dimensions | Rejected? |")
@@ -358,27 +435,40 @@ def build_kg_report(result: Dict[str, Any]) -> str:
                 lines.append(f"- **`{c.get('cluster_id')}`** (`{c.get('conflict_type')}`): {m_txt} — {c.get('resolution_summary')}")
             lines.append("")
 
-    # 5. Citation Stance Breakdown
-    stance_counts: Dict[str, int] = {}
-    for e in edges:
-        st = str(e.get("citation_stance") or "own_primary_relation")
-        stance_counts[st] = stance_counts.get(st, 0) + 1
-    if stance_counts:
-        lines.append("## 5. Citation Stance Distribution")
+    # 8. Incremental Update & ID Preservation Log
+    inc = result.get("incremental_update_log")
+    if isinstance(inc, dict) and inc:
+        lines.append("## 8. Incremental Update & ID Preservation Log")
         lines.append("")
-        lines.append("| Citation Stance | Edges |")
-        lines.append("| :--- | :---: |")
-        for k, v in sorted(stance_counts.items()):
-            lines.append(f"| `{k}` | {v} |")
+        lines.append(
+            f"- **Base sources**: `{', '.join(inc.get('base_source_ids') or ['base'])}` "
+            f"(preserved `{inc.get('preserved_existing_node_count', 0)}` nodes / `{inc.get('preserved_existing_edge_count', 0)}` edges unchanged)"
+        )
+        lines.append(
+            f"- **Added sources**: `{', '.join(inc.get('added_source_ids') or [inc.get('batch_label', 'delta')])}` "
+            f"(added `{len(inc.get('added_node_ids') or [])}` nodes / `{len(inc.get('added_edge_ids') or [])}` edges)"
+        )
+        was = inc.get("within_paper_alignment_summary")
+        if isinstance(was, dict):
+            lines.append(f"- **Within-paper alignments**: merged `{was.get('merged', 0)}`, not_merged `{was.get('not_merged', 0)}`, deferred `{was.get('deferred', 0)}`")
+        cas = inc.get("cross_paper_alignment_summary")
+        if isinstance(cas, dict):
+            lines.append(f"- **Cross-paper alignments**: merged `{cas.get('merged', 0)}`, not_merged `{cas.get('not_merged', 0)}`, deferred `{cas.get('deferred', 0)}`")
         lines.append("")
 
-    # 6. Retraction Propagation Alerts
+    # 9. Uncertainties, Missing Data & Retraction Alerts
+    unc = result.get("uncertainty") or []
     retrs = result.get("retraction_alerts") or []
-    if retrs:
-        lines.append("## 6. Retraction Propagation Alerts")
+    if unc or retrs:
+        lines.append("## 9. Uncertainties, Data Boundaries & Alerts")
         lines.append("")
+        for u in unc[:25]:
+            if isinstance(u, dict):
+                lines.append(f"- **`{u.get('type', 'uncertainty')}`**: {_md_esc(u.get('detail') or u, 180)}")
+            else:
+                lines.append(f"- {_md_esc(u, 180)}")
         for r in retrs:
-            lines.append(f"- Retracted `{r.get('retracted_origin')}` impacts `{r.get('impacted_node_id')}` via `{r.get('via_edge_id')}` (`{r.get('relation_type')}`)")
+            lines.append(f"- **Retraction Alert**: `{r.get('retracted_origin')}` impacts `{r.get('impacted_node_id')}` via `{r.get('via_edge_id')}` (`{r.get('relation_type')}`)")
         lines.append("")
 
     return "\n".join(lines)
@@ -401,9 +491,9 @@ def build_obsidian_note(result: Dict[str, Any]) -> str:
         "  - knowledge-graph",
         f"n_nodes: {len(nodes)}",
         f"n_edges: {len(edges)}",
-        f"tier1_verified: {tts.get('tier1_verified_direct', 0)}",
-        f"tier2_scoped: {tts.get('tier2_scoped_or_inferred', 0)}",
-        f"tier3_flagged: {tts.get('tier3_flagged_review', 0)}",
+        f"tier1_verified_items: {tts.get('tier1_verified_direct', 0)}",
+        f"tier2_scoped_items: {tts.get('tier2_scoped_or_inferred', 0)}",
+        f"tier3_flagged_items: {tts.get('tier3_flagged_review', 0)}",
         "---",
         "",
         f"# Literature Knowledge Graph Note — {case_id}",

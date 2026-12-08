@@ -7,7 +7,7 @@
     "xsd": "http://www.w3.org/2001/XMLSchema#"
   },
   "@id": "urn:literature-kg:EXAMPLE-kg-sei-operando-001",
-  "prov:generatedAtTime": "2026-12-08T00:51:12.649452+00:00",
+  "prov:generatedAtTime": "2026-12-08T14:56:33.348466+00:00",
   "kg:caseId": "EXAMPLE-kg-sei-operando-001",
   "kg:alignmentLog": [
     {
@@ -115,8 +115,7 @@
       "failing_dimensions": [
         "electrode",
         "electrolyte",
-        "protocol",
-        "task"
+        "protocol"
       ],
       "members": [
         {
@@ -138,7 +137,7 @@
           "evidence_weight": 0.6
         }
       ],
-      "resolution_summary": "Apparent disagreement explained by differing conditions (['electrode', 'electrolyte', 'protocol', 'task']); not a true contradiction."
+      "resolution_summary": "Apparent disagreement explained by differing conditions (['electrode', 'electrolyte', 'protocol']); not a true contradiction."
     },
     {
       "cluster_id": "kg-conflict-002",
@@ -150,8 +149,7 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
       "members": [
         {
@@ -173,7 +171,7 @@
           "evidence_weight": 2.4
         }
       ],
-      "resolution_summary": "Rejected outperforms: comparability gate failed (not_comparable; failing=['electrode', 'electrolyte', 'protocol', 'metric', 'task']). Retain both sides without ranking."
+      "resolution_summary": "Rejected outperforms: comparability gate failed (not_comparable; failing=['electrode', 'electrolyte', 'protocol', 'metric']). Retain both sides without ranking."
     }
   ],
   "@graph": [
@@ -378,7 +376,7 @@
         "kg:sourceId": "EXAMPLE-paper-primary",
         "kg:paragraphId": "p-method-002",
         "kg:page": "unreported",
-        "kg:evidenceModality": "text",
+        "kg:evidenceModality": "figure_caption",
         "kg:charSpan": [
           58,
           144
@@ -842,6 +840,78 @@
       }
     },
     {
+      "@id": "urn:literature-kg:EXAMPLE-kg-sei-operando-001:node:EXAMPLE-n-p1-concept-mosaic-model",
+      "@type": "kg:concept_or_theory",
+      "kg:nodeId": "EXAMPLE-n-p1-concept-mosaic-model",
+      "rdfs:label": "prior mosaic SEI model",
+      "kg:surfaceForm": "mosaic model",
+      "kg:entityType": "concept_or_theory",
+      "kg:nodeParadigm": "empirical_entity",
+      "kg:authorClaim": "The observed SEI composition is consistent with the well-known mosaic model (4, 6), though no abrupt grain boundaries between microphases are seen.",
+      "kg:evidenceBackedClaim": "Primary authors cite the prior mosaic model (refs 4, 6) as matching SEI composition while contrasting its sharp-tile morphology against their operando STEM-EELS observations.",
+      "kg:claimScope": {
+        "boundary": "cited prior literature model (refs 4, 6); composition matches but abrupt microphase grain boundaries not observed"
+      },
+      "kg:epistemicProfile": {
+        "modality_strength": "strong",
+        "hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": []
+        }
+      },
+      "kg:trustTier": "tier2_scoped_or_inferred",
+      "kg:retractionStatus": "active",
+      "prov:wasDerivedFrom": {
+        "kg:sourceId": "EXAMPLE-paper-primary",
+        "kg:paragraphId": "p-result-002",
+        "kg:page": "unreported",
+        "kg:evidenceModality": "text",
+        "kg:charSpan": [
+          323,
+          449
+        ],
+        "kg:quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model (4, 6).",
+        "dcterms:identifier": "10.1126/sciadv.adg5135"
+      }
+    },
+    {
+      "@id": "urn:literature-kg:EXAMPLE-kg-sei-operando-001:node:EXAMPLE-n-p1-speculation-eels-libraries",
+      "@type": "kg:conclusion",
+      "kg:nodeId": "EXAMPLE-n-p1-speculation-eels-libraries",
+      "rdfs:label": "expanded EELS fingerprint libraries outlook",
+      "kg:surfaceForm": "expanded libraries of EELS fingerprints",
+      "kg:entityType": "conclusion",
+      "kg:nodeParadigm": "empirical_entity",
+      "kg:authorClaim": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI without adding experimental complexity.",
+      "kg:evidenceBackedClaim": "Prospective outlook: current operando STEM-EELS only detects well-known suspect compounds; expanded EELS libraries are proposed for future completeness.",
+      "kg:claimScope": {
+        "boundary": "prospective outlook; current study only maps well-known SEI suspect compounds"
+      },
+      "kg:epistemicProfile": {
+        "modality_strength": "strong",
+        "hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": []
+        }
+      },
+      "kg:trustTier": "tier2_scoped_or_inferred",
+      "kg:retractionStatus": "active",
+      "prov:wasDerivedFrom": {
+        "kg:sourceId": "EXAMPLE-paper-primary",
+        "kg:paragraphId": "p-concl-001",
+        "kg:page": "unreported",
+        "kg:evidenceModality": "text",
+        "kg:charSpan": [
+          619,
+          796
+        ],
+        "kg:quote": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI, without adding experimental complexity.",
+        "dcterms:identifier": "10.1126/sciadv.adg5135"
+      }
+    },
+    {
       "@id": "urn:literature-kg:EXAMPLE-kg-sei-operando-001:edge:EXAMPLE-e-p1-uses-stem-eels",
       "@type": "kg:QualifiedRelation",
       "kg:edgeId": "EXAMPLE-e-p1-uses-stem-eels",
@@ -1186,8 +1256,7 @@
       "kg:gateFailingDimensions": [
         "electrode",
         "electrolyte",
-        "protocol",
-        "task"
+        "protocol"
       ],
       "kg:evidenceStrength": "insufficient",
       "kg:trustTier": "tier2_scoped_or_inferred",
@@ -1232,11 +1301,10 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
       "kg:evidenceStrength": "unreported",
-      "kg:trustTier": "tier3_flagged_review",
+      "kg:trustTier": "tier2_scoped_or_inferred",
       "prov:wasDerivedFrom": {
         "kg:sourceId": "EXAMPLE-paper-primary",
         "kg:paragraphId": "p-result-002",

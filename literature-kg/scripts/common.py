@@ -61,12 +61,20 @@ def normalize_str(v: Any) -> str:
 
 
 def canonical_term(v: Any) -> str:
-    """Normalize surface forms, hyphenation, and linearized chemical subscript spaces (e.g. 'LiClO 4' -> 'liclo4')."""
-    s = normalize_str(v)
-    if not s:
+    """Normalize surface forms, hyphenation, and linearized chemical subscript spaces (e.g. 'LiClO 4' -> 'liclo4', 'Si 3 N 4' -> 'si3n4')."""
+    if v is None:
         return ""
-    s = s.replace("–", "-").replace("—", "-").replace("−", "-")
-    # Collapse linearized chemical formula spacing: LiClO 4 -> LiClO4, LiPF 6 -> LiPF6, CO 2 -> CO2
+    raw = str(v).strip()
+    if not raw:
+        return ""
+    raw = raw.replace("–", "-").replace("—", "-").replace("−", "-")
+    # Case-sensitive chemical formula spacing collapse BEFORE lowercasing:
+    # e.g. "LiClO 4" -> "LiClO4", "Si 3 N 4" -> "Si3N4", "Li 2 CO 3" -> "Li2CO3", "Li 2 O" -> "Li2O"
+    raw = re.sub(r"\b([A-Z][A-Za-z]{0,5})\s+(\d{1,2})\b", r"\1\2", raw)
+    for _ in range(3):
+        raw = re.sub(r"\b([A-Z][a-z]?\d{1,2})\s+([A-Z][A-Za-z]?\d{0,2})\b", r"\1\2", raw)
+    s = normalize_str(raw)
+    # Catch already-lowercased simple formula patterns like "liclo 4" -> "liclo4"
     s = re.sub(r"\b([a-z]{1,6})\s+(\d{1,2})\b", r"\1\2", s)
     # Normalize hyphen vs space for compound terms (solid-electrolyte == solid electrolyte)
     s = re.sub(r"[-/]+", " ", s)
@@ -221,10 +229,12 @@ def canonicalize_relation(raw_rel: Any) -> Tuple[str, Optional[str]]:
     _, aliases = load_relation_defaults_and_aliases()
     if norm in aliases and aliases[norm] in core_ids:
         return aliases[norm], raw
-    # Fuzzy prefix/phrase fallback
-    for alias, target in aliases.items():
-        if alias in norm and target in core_ids:
-            return target, raw
+    # Token-boundary fuzzy fallback (never invert negated predicates or match substrings like "cites" in "excites")
+    has_neg = bool(re.search(r"(?:^|_)(?:not|non|no|never|fail|fails|failed|cannot|cant|without)(?:_|$)", norm))
+    if not has_neg:
+        for alias, target in sorted(aliases.items(), key=lambda kv: -len(kv[0])):
+            if target in core_ids and re.search(rf"(?:^|_){re.escape(alias)}(?:_|$)", norm):
+                return target, raw
     return raw, None
 
 

@@ -6,7 +6,7 @@
     "status": "success",
     "parse_status": "ok",
     "case_status": "complete",
-    "reason": "bundled_example_verified",
+    "reason": "regenerated_worked_example_v4_pass2",
     "anomalies": [],
     "human_handoff": ""
   },
@@ -276,9 +276,9 @@
           144
         ],
         "section": "results",
-        "modality": "text"
+        "modality": "figure_caption"
       },
-      "evidence_modality": "text"
+      "evidence_modality": "figure_caption"
     },
     {
       "node_id": "EXAMPLE-n-p1-task-sei-imaging",
@@ -862,6 +862,98 @@
         "modality": "text"
       },
       "evidence_modality": "text"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-concept-mosaic-model",
+      "entity_type": "concept_or_theory",
+      "surface_form": "mosaic model",
+      "normalized_label": "prior mosaic SEI model",
+      "claim_scope": {
+        "boundary": "cited prior literature model (refs 4, 6); composition matches but abrupt microphase grain boundaries not observed"
+      },
+      "author_claim": "The observed SEI composition is consistent with the well-known mosaic model (4, 6), though no abrupt grain boundaries between microphases are seen.",
+      "evidence_backed_claim": "Primary authors cite the prior mosaic model (refs 4, 6) as matching SEI composition while contrasting its sharp-tile morphology against their operando STEM-EELS observations.",
+      "statement_type": "citation_of_others",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-result-002",
+      "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model (4, 6).",
+      "page": "unreported",
+      "confidence": "reported",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": []
+        }
+      },
+      "content_hash": "kg_sha256_4089ef007d6e276c8702",
+      "retraction_status": "active",
+      "trust_tier": "tier2_scoped_or_inferred",
+      "provenance_detail": {
+        "id_verified": true,
+        "quote_grounded": true,
+        "char_span": [
+          323,
+          449
+        ],
+        "section": "discussion",
+        "modality": "text"
+      },
+      "evidence_modality": "text"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-speculation-eels-libraries",
+      "entity_type": "conclusion",
+      "surface_form": "expanded libraries of EELS fingerprints",
+      "normalized_label": "expanded EELS fingerprint libraries outlook",
+      "claim_scope": {
+        "boundary": "prospective outlook; current study only maps well-known SEI suspect compounds"
+      },
+      "author_claim": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI without adding experimental complexity.",
+      "evidence_backed_claim": "Prospective outlook: current operando STEM-EELS only detects well-known suspect compounds; expanded EELS libraries are proposed for future completeness.",
+      "statement_type": "speculation",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-concl-001",
+      "quote": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI, without adding experimental complexity.",
+      "page": "unreported",
+      "confidence": "inferred",
+      "source_metadata": {
+        "paper": "Operando spectral imaging of the lithium ion battery's solid-electrolyte interphase",
+        "authors": "Jared J. Lodico; Matthew Mecklenburg; Ho Leung Chan; Yueyun Chen; Xin Yi Ling; B. C. Regan",
+        "year": "2023",
+        "identifier": "10.1126/sciadv.adg5135",
+        "license": "CC-BY-4.0"
+      },
+      "epistemic_profile": {
+        "modality_strength": "strong",
+        "hedges": [],
+        "stats": {
+          "sample_sizes": [],
+          "p_values": []
+        }
+      },
+      "content_hash": "kg_sha256_bec41c6922db363cf0bb",
+      "retraction_status": "active",
+      "trust_tier": "tier2_scoped_or_inferred",
+      "provenance_detail": {
+        "id_verified": true,
+        "quote_grounded": true,
+        "char_span": [
+          619,
+          796
+        ],
+        "section": "conclusion",
+        "modality": "text"
+      },
+      "evidence_modality": "text"
     }
   ],
   "edges": [
@@ -1298,8 +1390,7 @@
       "gate_failing_dimensions": [
         "electrode",
         "electrolyte",
-        "protocol",
-        "task"
+        "protocol"
       ],
       "trust_tier": "tier2_scoped_or_inferred",
       "provenance_detail": {
@@ -1362,10 +1453,9 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
-      "trust_tier": "tier3_flagged_review",
+      "trust_tier": "tier2_scoped_or_inferred",
       "provenance_detail": {
         "id_verified": true,
         "quote_grounded": true,
@@ -1428,8 +1518,7 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ]
     }
   ],
@@ -1438,126 +1527,178 @@
       "query_id": "EXAMPLE-q1-sei-alias",
       "question": "In these two papers, is the abbreviation SEI the same thing as solid-electrolyte interphase, or solid electrolyte interphase?",
       "result_status": "answered",
-      "answer_summary": "In each paper, the authors write SEI as short for solid-electrolyte interphase or solid electrolyte interphase. That is the same name within that paper. Across papers they are not treated as the same object when the electrodes and electrolytes differ, so this is not the same physical sample or setup.",
+      "answer_summary": "SEI vs solid-electrolyte interphase: merged (Primary abstract and introduction expand SEI as solid-electrolyte interphase (SEI) in the same paper; dual locators support same-object alias merge within primary.). SEI vs solid electrolyte interphase: merged (Secondary abstract/intro expand SEI as solid electrolyte interphase; merge within secondary only.). SEI (graphite / LiClO4 EC:DMC ultrathin cell) vs SEI (GC / LiPF6 EC:EMC liquid cell): not_merged (Same generic term SEI, but electrode, electrolyte, and cell protocol differ; official rule: identical generic method/material terms do not imply the same physical sample. Keep distinct nodes.).",
       "subgraph_node_ids": [
         "EXAMPLE-n-p1-material-sei",
-        "EXAMPLE-n-p1-material-electrolyte-liclo4",
-        "EXAMPLE-n-p1-task-sei-imaging",
-        "EXAMPLE-n-p1-metric-sei-thickness",
-        "EXAMPLE-n-p1-material-li-lih-dendrites",
-        "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
-        "EXAMPLE-n-p2-material-sei",
-        "EXAMPLE-n-p2-method-ec-lc-stem",
-        "EXAMPLE-n-p2-material-electrolyte-lipf6",
-        "EXAMPLE-n-p2-task-sei-growth",
-        "EXAMPLE-n-p2-conclusion-multistep-mosaic"
+        "EXAMPLE-n-p2-material-sei"
       ],
       "subgraph_edge_ids": [
         "EXAMPLE-e-p1-observes-sei",
         "EXAMPLE-e-p1-sei-formed-at-graphite",
-        "EXAMPLE-e-p1-observes-dendrites-in-sei",
         "EXAMPLE-e-p2-observes-sei",
         "EXAMPLE-e-p2-sei-formed-at-gc"
       ],
       "evidence": [
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-sei",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "quote": "solid-electrolyte interphase (SEI) layer"
+        },
+        {
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-intro-001",
-          "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to as the most important and least understood component of the LIB"
+          "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to"
         },
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-electrolyte-liclo4",
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-abs-001",
+          "quote": "The solid electrolyte interphase (SEI) is a key component"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-intro-001",
+          "quote": "The solid electrolyte interphase (SEI) forming at the interface"
+        },
+        {
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-method-003",
+          "quote": "single-crystal flake of natural graphite ... serves as the anode"
+        },
+        {
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-method-002",
-          "quote": "A droplet of 1 M LiClO 4 in EC:DMC serves as the electrolyte and as the lithium source"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-task-sei-imaging",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "we demonstrate operando spectrum imaging of a Li-ion battery anode over multiple charge-discharge cycles"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-metric-sei-thickness",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-result-002",
-          "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-li-lih-dendrites",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "We observe the growth of Li and LiH dendrites in the SEI and fingerprint the SEI itself"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-concl-001",
-          "quote": "we observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p2-material-sei",
-          "source_id": "EXAMPLE-paper-secondary",
-          "paragraph_id": "p-abs-001",
-          "quote": "The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery forming during the first few dischage/charge cycles"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p2-method-ec-lc-stem",
-          "source_id": "EXAMPLE-paper-secondary",
-          "paragraph_id": "p-abs-001",
-          "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed to monitor in real time the nanoscale processes"
+          "quote": "1 M LiClO 4 in EC:DMC serves as the electrolyte"
         }
-      ],
-      "alignment_hits": [
-        "EXAMPLE-align-merge-p1-sei-abbr",
-        "EXAMPLE-align-merge-p2-sei-abbr",
-        "EXAMPLE-align-notmerge-cross-sei"
       ],
       "unknowns": [],
       "supporting_paths": [
         {
-          "edge_id": "EXAMPLE-e-p1-observes-sei",
-          "path_text": "operando STEM-EELS --[observes | own_primary_relation]--> solid-electrolyte interphase (SEI)",
+          "hops": 3,
+          "node_ids": [
+            "EXAMPLE-n-p1-material-sei",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-observes-sei",
+            "EXAMPLE-e-cross-unknowable-thickness-rank",
+            "EXAMPLE-e-p2-observes-sei"
+          ],
+          "path_text": "solid-electrolyte interphase (SEI) <--[observes]-- operando STEM-EELS --[unreported_or_unknowable]--> operando ec-LC-STEM --[observes]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-abs-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
+              "relation_type": "unreported_or_unknowable",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p2-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-p1-sei-formed-at-graphite",
-          "path_text": "solid-electrolyte interphase (SEI) --[formed_at | own_primary_relation]--> natural graphite anode (primary cell)",
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p1-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-observes-sei"
+          ],
+          "path_text": "operando STEM-EELS --[observes]--> solid-electrolyte interphase (SEI)",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            }
+          ]
+        },
+        {
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p1-material-sei",
+            "EXAMPLE-n-p1-material-graphite-anode"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-sei-formed-at-graphite"
+          ],
+          "path_text": "solid-electrolyte interphase (SEI) --[formed_at]--> natural graphite anode (primary cell)",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-intro-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-sei-formed-at-graphite",
+              "relation_type": "formed_at",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-intro-001",
+              "quote": "a fragile and multicomponent structure forms at the electrode-electrolyte interface during the first few charge-discharge cycles"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-p1-observes-dendrites-in-sei",
-          "path_text": "operando STEM-EELS --[observes | own_primary_relation]--> Li and LiH dendrites",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "gate_status": null
-        },
-        {
-          "edge_id": "EXAMPLE-e-p2-observes-sei",
-          "path_text": "operando ec-LC-STEM --[observes | own_primary_relation]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-observes-sei"
+          ],
+          "path_text": "operando ec-LC-STEM --[observes]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-concl-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-p2-sei-formed-at-gc",
-          "path_text": "solid electrolyte interphase (SEI) on GC / LiPF6 cell --[formed_at | own_primary_relation]--> glassy carbon working electrode",
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p2-material-sei",
+            "EXAMPLE-n-p2-material-gc-electrode"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-sei-formed-at-gc"
+          ],
+          "path_text": "solid electrolyte interphase (SEI) on GC / LiPF6 cell --[formed_at]--> glassy carbon working electrode",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-concl-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-sei-formed-at-gc",
+              "relation_type": "formed_at",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
         }
       ]
     },
@@ -1565,135 +1706,162 @@
       "query_id": "EXAMPLE-q2-same-sample",
       "question": "When both papers discuss SEI, do they use the same physical electrode, electrolyte, or experimental cell?",
       "result_status": "answered",
-      "answer_summary": "From the text we have, they do not. The first paper uses a natural graphite flake anode with 1 M LiClO4 in EC:DMC in ultrathin Li-ion fluid cell. The second uses a glassy carbon (GC) working electrode with 1 M LiPF6 in EC/EMC = 3/7 (v/v) in electrochemical liquid cell. Both use the word SEI, but the electrodes and electrolytes differ, so they are not treated as the same object.",
+      "answer_summary": "No — kept separate (not_merged): Same generic term SEI, but electrode, electrolyte, and cell protocol differ; official rule: identical generic method/material terms do not imply the same physical sample. Keep distinct nodes.",
       "subgraph_node_ids": [
         "EXAMPLE-n-p1-material-sei",
-        "EXAMPLE-n-p1-material-graphite-anode",
-        "EXAMPLE-n-p1-material-electrolyte-liclo4",
-        "EXAMPLE-n-p1-task-sei-imaging",
-        "EXAMPLE-n-p1-metric-sei-thickness",
-        "EXAMPLE-n-p1-material-li-lih-dendrites",
-        "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
-        "EXAMPLE-n-p2-material-sei",
-        "EXAMPLE-n-p2-method-ec-lc-stem",
-        "EXAMPLE-n-p2-material-gc-electrode",
-        "EXAMPLE-n-p2-material-electrolyte-lipf6",
-        "EXAMPLE-n-p2-task-sei-growth",
-        "EXAMPLE-n-p2-conclusion-multistep-mosaic",
-        "EXAMPLE-n-p2-researcher-dachraoui"
+        "EXAMPLE-n-p2-material-sei"
       ],
-      "subgraph_edge_ids": [],
+      "subgraph_edge_ids": [
+        "EXAMPLE-e-p1-observes-sei",
+        "EXAMPLE-e-p1-sei-formed-at-graphite",
+        "EXAMPLE-e-p2-observes-sei",
+        "EXAMPLE-e-p2-sei-formed-at-gc"
+      ],
       "evidence": [
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-sei",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-intro-001",
+          "page": "unreported",
           "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to as the most important and least understood component of the LIB"
         },
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-graphite-anode",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-method-003",
-          "quote": "a single-crystal flake of natural graphite (1, 36), which serves as the anode (the negative electrode)"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-electrolyte-liclo4",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-method-002",
-          "quote": "A droplet of 1 M LiClO 4 in EC:DMC serves as the electrolyte and as the lithium source"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-task-sei-imaging",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "we demonstrate operando spectrum imaging of a Li-ion battery anode over multiple charge-discharge cycles"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-metric-sei-thickness",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-result-002",
-          "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-li-lih-dendrites",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "We observe the growth of Li and LiH dendrites in the SEI and fingerprint the SEI itself"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-concl-001",
-          "quote": "we observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p2-material-sei",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-abs-001",
+          "page": "unreported",
           "quote": "The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery forming during the first few dischage/charge cycles"
         }
       ],
-      "alignment_hits": [
-        "EXAMPLE-align-notmerge-cross-sei"
+      "unknowns": [
+        "No shared physical specimen or identical experimental setup is reported across the two sources."
       ],
-      "unknowns": [],
       "supporting_paths": [
         {
-          "edge_id": "EXAMPLE-e-p1-sei-formed-at-graphite",
-          "path_text": "solid-electrolyte interphase (SEI) --[formed_at | own_primary_relation]--> natural graphite anode (primary cell)",
+          "hops": 3,
+          "node_ids": [
+            "EXAMPLE-n-p1-material-sei",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-observes-sei",
+            "EXAMPLE-e-cross-unknowable-thickness-rank",
+            "EXAMPLE-e-p2-observes-sei"
+          ],
+          "path_text": "solid-electrolyte interphase (SEI) <--[observes]-- operando STEM-EELS --[unreported_or_unknowable]--> operando ec-LC-STEM --[observes]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
+              "relation_type": "unreported_or_unknowable",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p2-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
+        },
+        {
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p1-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-observes-sei"
+          ],
+          "path_text": "operando STEM-EELS --[observes]--> solid-electrolyte interphase (SEI)",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-abs-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            }
+          ]
+        },
+        {
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p1-material-sei",
+            "EXAMPLE-n-p1-material-graphite-anode"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-sei-formed-at-graphite"
+          ],
+          "path_text": "solid-electrolyte interphase (SEI) --[formed_at]--> natural graphite anode (primary cell)",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-intro-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-sei-formed-at-graphite",
+              "relation_type": "formed_at",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-intro-001",
+              "quote": "a fragile and multicomponent structure forms at the electrode-electrolyte interface during the first few charge-discharge cycles"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-p1-supports-inorganic-conclusion",
-          "path_text": "SEI thickness (tens–hundreds nm) --[supports | own_primary_relation]--> SEI primarily inorganic Li compounds (heterogeneous)",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-concl-001",
-          "gate_status": null
-        },
-        {
-          "edge_id": "EXAMPLE-e-p2-uses-ec-lc-stem",
-          "path_text": "SEI nucleation and evolution imaging --[uses | own_primary_relation]--> operando ec-LC-STEM",
-          "source_id": "EXAMPLE-paper-secondary",
-          "paragraph_id": "p-abs-001",
-          "gate_status": null
-        },
-        {
-          "edge_id": "EXAMPLE-e-p2-observes-sei",
-          "path_text": "operando ec-LC-STEM --[observes | own_primary_relation]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
-          "source_id": "EXAMPLE-paper-secondary",
-          "paragraph_id": "p-concl-001",
-          "gate_status": null
-        },
-        {
-          "edge_id": "EXAMPLE-e-p2-supports-multistep",
-          "path_text": "operando ec-LC-STEM --[supports | own_primary_relation]--> mosaic SEI forms via multistep nucleation and densification",
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-observes-sei"
+          ],
+          "path_text": "operando ec-LC-STEM --[observes]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-concl-001",
-          "gate_status": null
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-p2-sei-formed-at-gc",
-          "path_text": "solid electrolyte interphase (SEI) on GC / LiPF6 cell --[formed_at | own_primary_relation]--> glassy carbon working electrode",
+          "hops": 1,
+          "node_ids": [
+            "EXAMPLE-n-p2-material-sei",
+            "EXAMPLE-n-p2-material-gc-electrode"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-sei-formed-at-gc"
+          ],
+          "path_text": "solid electrolyte interphase (SEI) on GC / LiPF6 cell --[formed_at]--> glassy carbon working electrode",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-concl-001",
-          "gate_status": null
-        },
-        {
-          "edge_id": "EXAMPLE-e-cross-false-conflict-sei-structure",
-          "path_text": "SEI primarily inorganic Li compounds (heterogeneous) --[false_conflict | own_primary_relation]--> mosaic SEI forms via multistep nucleation and densification",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-result-002",
-          "gate_status": "not_comparable"
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-sei-formed-at-gc",
+              "relation_type": "formed_at",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
         }
       ]
     },
@@ -1701,194 +1869,316 @@
       "query_id": "EXAMPLE-q3-method-outperforms",
       "question": "Can we conclude that STEM-EELS in the first paper outperforms ec-LC-STEM in the second paper for measuring SEI thickness?",
       "result_status": "unknowable",
-      "answer_summary": "No. The first paper reports SEI thickness from tens to hundreds of nanometers depending on charging conditions under their operando setup, using operando STEM-EELS on a natural graphite flake anode and 1 M LiClO4 in EC:DMC cell. The second paper describes mosaic SEI growth as a multistep process: inorganic nanoparticle nucleation, island-like growth, then densification with organic matrix on glassy carbon (GC) working electrode in 1 M LiPF6 in EC/EMC = 3/7 (v/v) with operando ec-LC-STEM, and does not report a thickness measurement that can be compared on the same basis. Because the electrodes, electrolytes, and procedures differ, the methods cannot be ranked.",
+      "answer_summary": "Cannot conclude superiority or direct cross-paper performance ranking because comparability gates failed: edge EXAMPLE-e-candidate-outperforms-stem-vs-eclc rejected (The first paper says its STEM-EELS work combines spatial resolution and chemical identification in a way unmatched by other techniques. That statement is about their own setup. It is not a comparison with the second paper's ec-LC-STEM method, which uses a different electrode, electrolyte, and procedure, so it is not kept as a finding that one method outperforms the other.); gate EXAMPLE-e-cross-false-conflict-sei-structure=not_comparable (failing: electrode, electrolyte, protocol); gate EXAMPLE-e-cross-unknowable-thickness-rank=not_comparable (failing: electrode, electrolyte, protocol, metric).",
       "subgraph_node_ids": [
-        "EXAMPLE-n-p1-method-stem-eels",
-        "EXAMPLE-n-p2-method-ec-lc-stem",
         "EXAMPLE-n-p1-metric-sei-thickness",
-        "EXAMPLE-n-p1-material-sei",
-        "EXAMPLE-n-p1-task-sei-imaging",
-        "EXAMPLE-n-p1-material-li-lih-dendrites",
-        "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
+        "EXAMPLE-n-p2-method-ec-lc-stem",
+        "EXAMPLE-n-p2-conclusion-multistep-mosaic",
         "EXAMPLE-n-p2-material-sei",
-        "EXAMPLE-n-p2-material-gc-electrode",
-        "EXAMPLE-n-p2-material-electrolyte-lipf6",
         "EXAMPLE-n-p2-task-sei-growth",
-        "EXAMPLE-n-p2-conclusion-multistep-mosaic"
+        "EXAMPLE-n-p1-concept-mosaic-model",
+        "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
+        "EXAMPLE-n-p1-material-sei"
       ],
-      "subgraph_edge_ids": [
-        "EXAMPLE-e-cross-false-conflict-sei-structure",
-        "EXAMPLE-e-cross-unknowable-thickness-rank"
-      ],
+      "subgraph_edge_ids": [],
       "evidence": [
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-method-stem-eels",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "using electron energy-loss spectroscopy (EELS) in a scanning transmission electron microscope (STEM)"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p2-method-ec-lc-stem",
-          "source_id": "EXAMPLE-paper-secondary",
-          "paragraph_id": "p-abs-001",
-          "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed to monitor in real time the nanoscale processes"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-metric-sei-thickness",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-result-002",
+          "page": "unreported",
           "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
         },
         {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-sei",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-intro-001",
-          "quote": "This solid-electrolyte interphase (SEI) layer has been famously referred to as the most important and least understood component of the LIB"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-task-sei-imaging",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "we demonstrate operando spectrum imaging of a Li-ion battery anode over multiple charge-discharge cycles"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-material-li-lih-dendrites",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-abs-001",
-          "quote": "We observe the growth of Li and LiH dendrites in the SEI and fingerprint the SEI itself"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-concl-001",
-          "quote": "we observe a chemically heterogeneous SEI that consists primarily of inorganic Li compounds"
-        },
-        {
-          "kind": "node",
-          "id": "EXAMPLE-n-p2-material-sei",
           "source_id": "EXAMPLE-paper-secondary",
           "paragraph_id": "p-abs-001",
+          "page": "unreported",
+          "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed to monitor in real time the nanoscale processes"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-concl-001",
+          "page": "unreported",
+          "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process"
+        },
+        {
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-abs-001",
+          "page": "unreported",
           "quote": "The solid electrolyte interphase (SEI) is a key component of a lithium-ion battery forming during the first few dischage/charge cycles"
         },
         {
-          "kind": "edge",
-          "id": "EXAMPLE-e-cross-false-conflict-sei-structure",
-          "relation_type": "false_conflict",
-          "source_id": "EXAMPLE-paper-primary",
-          "paragraph_id": "p-result-002",
-          "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model",
-          "gate_status": "not_comparable",
-          "explanation": "The first paper says the SEI composition fits the mosaic model, though the morphology they see is described as pastry-dough-like. The second paper describes a multistep mosaic SEI with an organic matrix. The electrodes, electrolytes, and methods differ, so these accounts are not a direct contradiction."
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-abs-001",
+          "page": "unreported",
+          "quote": "To unravel the formation of the SEI layer during the first cycles, operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) …"
         },
         {
-          "kind": "edge",
-          "id": "EXAMPLE-e-cross-unknowable-thickness-rank",
-          "relation_type": "unreported_or_unknowable",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-result-002",
-          "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions",
-          "gate_status": "not_comparable",
-          "explanation": "The first paper reports SEI thickness from tens to hundreds of nanometers under its charging conditions. The second paper does not report a thickness measurement that can be compared on the same basis, so the two methods cannot be ranked."
-        }
-      ],
-      "gate_hits": [
-        {
-          "edge_id": "EXAMPLE-e-candidate-outperforms-stem-vs-eclc",
-          "relation_type": "outperforms",
-          "reason": "The first paper says its STEM-EELS work combines spatial resolution and chemical identification in a way unmatched by other techniques. That statement is about their own setup. It is not a comparison with the second paper's ec-LC-STEM method, which uses a different electrode, electrolyte, and procedure, so it is not kept as a finding that one method outperforms the other.",
-          "explanation": "The first paper says its STEM-EELS work combines spatial resolution and chemical identification in a way unmatched by other techniques. That statement is about their own setup. It is not a comparison with the second paper's ec-LC-STEM method, which uses a different electrode, electrolyte, and procedure, so it is not kept as a finding that one method outperforms the other.",
-          "gate_status": "not_comparable",
-          "gate_failing_dimensions": [
-            "electrode",
-            "electrolyte",
-            "protocol",
-            "metric",
-            "task"
-          ]
-        },
-        {
-          "document_ids": [
-            "EXAMPLE-paper-primary",
-            "EXAMPLE-paper-secondary"
-          ],
-          "status": "not_comparable",
-          "failing_gates": [
-            "electrode",
-            "electrolyte",
-            "protocol",
-            "metric",
-            "task"
-          ],
-          "dimension_details": [
-            {
-              "dimension": "electrode",
-              "status": "mismatch",
-              "a": "natural graphite",
-              "b": "glassy carbon"
-            },
-            {
-              "dimension": "electrolyte",
-              "status": "mismatch",
-              "a": "1 M LiClO4 in EC:DMC",
-              "b": "1 M LiPF6 in EC:EMC 3:7"
-            },
-            {
-              "dimension": "protocol",
-              "status": "mismatch",
-              "a": "STEM-EELS",
-              "b": "ec-LC-STEM"
-            },
-            {
-              "dimension": "metric",
-              "status": "mismatch",
-              "a": "spatial + chemical mapping",
-              "b": "real-time nanoscale imaging"
-            },
-            {
-              "dimension": "task",
-              "status": "mismatch",
-              "a": "operando SEI spectrum imaging",
-              "b": "SEI nucleation and evolution imaging"
-            }
-          ],
-          "required_dimensions": [
-            "electrode",
-            "electrolyte",
-            "protocol",
-            "metric",
-            "task"
-          ],
-          "edge_id": "EXAMPLE-e-candidate-outperforms-stem-vs-eclc",
-          "relation_type": "outperforms",
-          "needs_gate": true,
-          "illegal_if_kept_as_stated": true,
-          "illegality_reason": "outperforms illegal under gate status=not_comparable failing=['electrode', 'electrolyte', 'protocol', 'metric', 'task']"
+          "page": "unreported",
+          "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model (4, 6)."
         }
       ],
       "unknowns": [
-        "A head-to-head thickness measurement under matching conditions is not reported."
+        "Cross-paper performance comparison is blocked by mismatched experimental/dataset conditions; no pooling or ranking performed."
       ],
       "supporting_paths": [
         {
-          "edge_id": "EXAMPLE-e-cross-false-conflict-sei-structure",
-          "path_text": "SEI primarily inorganic Li compounds (heterogeneous) --[false_conflict | own_primary_relation]--> mosaic SEI forms via multistep nucleation and densification",
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p1-metric-sei-thickness",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p1-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-measures-thickness",
+            "EXAMPLE-e-p1-observes-sei"
+          ],
+          "path_text": "SEI thickness (tens–hundreds nm) <--[measures]-- operando STEM-EELS --[observes]--> solid-electrolyte interphase (SEI)",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-result-002",
-          "gate_status": "not_comparable"
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-measures-thickness",
+              "relation_type": "measures",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "Under operando conditions ... we see an SEI that ranges from tens to hundreds of nanometers thick"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            }
+          ]
         },
         {
-          "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
-          "path_text": "operando STEM-EELS --[unreported_or_unknowable | own_primary_relation]--> operando ec-LC-STEM",
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p1-metric-sei-thickness",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p2-method-ec-lc-stem"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-measures-thickness",
+            "EXAMPLE-e-cross-unknowable-thickness-rank"
+          ],
+          "path_text": "SEI thickness (tens–hundreds nm) <--[measures]-- operando STEM-EELS --[unreported_or_unknowable]--> operando ec-LC-STEM",
           "source_id": "EXAMPLE-paper-primary",
           "paragraph_id": "p-result-002",
-          "gate_status": "not_comparable"
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-measures-thickness",
+              "relation_type": "measures",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "Under operando conditions ... we see an SEI that ranges from tens to hundreds of nanometers thick"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
+              "relation_type": "unreported_or_unknowable",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
+            }
+          ]
+        },
+        {
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p1-metric-sei-thickness",
+            "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
+            "EXAMPLE-n-p2-conclusion-multistep-mosaic"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p1-supports-inorganic-conclusion",
+            "EXAMPLE-e-cross-false-conflict-sei-structure"
+          ],
+          "path_text": "SEI thickness (tens–hundreds nm) --[supports]--> SEI primarily inorganic Li compounds (heterogeneous) --[false_conflict]--> mosaic SEI forms via multistep nucleation and densification",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-concl-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p1-supports-inorganic-conclusion",
+              "relation_type": "supports",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-concl-001",
+              "quote": "operando STEM EELS allows this interfacial layer to be observed, as it grows, with a combination of spatial resolution and chemical identif…"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-false-conflict-sei-structure",
+              "relation_type": "false_conflict",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model"
+            }
+          ]
+        },
+        {
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+            "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-supports-multistep",
+            "EXAMPLE-e-cross-false-conflict-sei-structure"
+          ],
+          "path_text": "operando ec-LC-STEM --[supports]--> mosaic SEI forms via multistep nucleation and densification <--[false_conflict]-- SEI primarily inorganic Li compounds (heterogeneous)",
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-concl-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-supports-multistep",
+              "relation_type": "supports",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-false-conflict-sei-structure",
+              "relation_type": "false_conflict",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model"
+            }
+          ]
+        },
+        {
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p1-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-cross-unknowable-thickness-rank",
+            "EXAMPLE-e-p1-observes-sei"
+          ],
+          "path_text": "operando ec-LC-STEM <--[unreported_or_unknowable]-- operando STEM-EELS --[observes]--> solid-electrolyte interphase (SEI)",
+          "source_id": "EXAMPLE-paper-primary",
+          "paragraph_id": "p-result-002",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
+              "relation_type": "unreported_or_unknowable",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            }
+          ]
+        },
+        {
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-task-sei-growth"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-supports-multistep",
+            "EXAMPLE-e-p2-uses-ec-lc-stem"
+          ],
+          "path_text": "mosaic SEI forms via multistep nucleation and densification <--[supports]-- operando ec-LC-STEM <--[uses]-- SEI nucleation and evolution imaging",
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-concl-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-supports-multistep",
+              "relation_type": "supports",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p2-uses-ec-lc-stem",
+              "relation_type": "uses",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-abs-001",
+              "quote": "operando electrochemical liquid cell scanning transmission electron microscopy (ec-LC-STEM) is employed"
+            }
+          ]
+        },
+        {
+          "hops": 2,
+          "node_ids": [
+            "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p2-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-supports-multistep",
+            "EXAMPLE-e-p2-observes-sei"
+          ],
+          "path_text": "mosaic SEI forms via multistep nucleation and densification <--[supports]-- operando ec-LC-STEM --[observes]--> solid electrolyte interphase (SEI) on GC / LiPF6 cell",
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-concl-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-supports-multistep",
+              "relation_type": "supports",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p2-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "nucleation of the SEI between a GC electrode and a classic 1 M LiPF 6 in EC:EMC (3:7 volume) electrolyte"
+            }
+          ]
+        },
+        {
+          "hops": 3,
+          "node_ids": [
+            "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+            "EXAMPLE-n-p2-method-ec-lc-stem",
+            "EXAMPLE-n-p1-method-stem-eels",
+            "EXAMPLE-n-p1-material-sei"
+          ],
+          "edge_ids": [
+            "EXAMPLE-e-p2-supports-multistep",
+            "EXAMPLE-e-cross-unknowable-thickness-rank",
+            "EXAMPLE-e-p1-observes-sei"
+          ],
+          "path_text": "mosaic SEI forms via multistep nucleation and densification <--[supports]-- operando ec-LC-STEM <--[unreported_or_unknowable]-- operando STEM-EELS --[observes]--> solid-electrolyte interphase (SEI)",
+          "source_id": "EXAMPLE-paper-secondary",
+          "paragraph_id": "p-concl-001",
+          "hop_evidence": [
+            {
+              "edge_id": "EXAMPLE-e-p2-supports-multistep",
+              "relation_type": "supports",
+              "source_id": "EXAMPLE-paper-secondary",
+              "paragraph_id": "p-concl-001",
+              "quote": "We demonstrated that the growth of the mosaic SEI layer is a multistep process"
+            },
+            {
+              "edge_id": "EXAMPLE-e-cross-unknowable-thickness-rank",
+              "relation_type": "unreported_or_unknowable",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-result-002",
+              "quote": "we see an SEI that ranges from tens to hundreds of nanometers thick, depending on the charging conditions"
+            },
+            {
+              "edge_id": "EXAMPLE-e-p1-observes-sei",
+              "relation_type": "observes",
+              "source_id": "EXAMPLE-paper-primary",
+              "paragraph_id": "p-abs-001",
+              "quote": "acquire reference EELS spectra for the various constituents of the solid-electrolyte interphase (SEI) layer"
+            }
+          ]
         }
       ]
     }
@@ -1991,126 +2281,6 @@
   ],
   "gate_table": [
     {
-      "edge_id": "EXAMPLE-e-p1-uses-stem-eels",
-      "relation_type": "uses",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p1-observes-sei",
-      "relation_type": "observes",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p1-sei-formed-at-graphite",
-      "relation_type": "formed_at",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p1-measures-thickness",
-      "relation_type": "measures",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p1-supports-inorganic-conclusion",
-      "relation_type": "supports",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p1-observes-dendrites-in-sei",
-      "relation_type": "observes",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-primary",
-        "EXAMPLE-paper-primary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p2-uses-ec-lc-stem",
-      "relation_type": "uses",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-secondary",
-        "EXAMPLE-paper-secondary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p2-observes-sei",
-      "relation_type": "observes",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-secondary",
-        "EXAMPLE-paper-secondary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p2-supports-multistep",
-      "relation_type": "supports",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-secondary",
-        "EXAMPLE-paper-secondary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
-      "edge_id": "EXAMPLE-e-p2-sei-formed-at-gc",
-      "relation_type": "formed_at",
-      "needs_gate": false,
-      "status": "gate_not_required",
-      "document_ids": [
-        "EXAMPLE-paper-secondary",
-        "EXAMPLE-paper-secondary"
-      ],
-      "failing_gates": [],
-      "illegal_if_kept_as_stated": false
-    },
-    {
       "document_ids": [
         "EXAMPLE-paper-primary",
         "EXAMPLE-paper-secondary"
@@ -2119,8 +2289,7 @@
       "failing_gates": [
         "electrode",
         "electrolyte",
-        "protocol",
-        "task"
+        "protocol"
       ],
       "dimension_details": [
         {
@@ -2140,12 +2309,6 @@
           "status": "mismatch",
           "a": "STEM-EELS ultrathin cell",
           "b": "ec-LC-STEM liquid cell"
-        },
-        {
-          "dimension": "task",
-          "status": "mismatch",
-          "a": "operando SEI spectrum imaging",
-          "b": "SEI nucleation and evolution imaging"
         }
       ],
       "required_dimensions": [
@@ -2158,7 +2321,10 @@
       "relation_type": "false_conflict",
       "needs_gate": true,
       "illegal_if_kept_as_stated": false,
-      "illegality_reason": ""
+      "illegality_reason": "",
+      "inactive_dimensions": [
+        "task"
+      ]
     },
     {
       "document_ids": [
@@ -2170,8 +2336,7 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
       "dimension_details": [
         {
@@ -2197,12 +2362,6 @@
           "status": "mismatch",
           "a": "SEI thickness tens-hundreds nm",
           "b": "multistep morphology (no matched thickness ranking)"
-        },
-        {
-          "dimension": "task",
-          "status": "mismatch",
-          "a": "operando SEI spectrum imaging",
-          "b": "SEI nucleation and evolution imaging"
         }
       ],
       "required_dimensions": [
@@ -2216,7 +2375,10 @@
       "relation_type": "unreported_or_unknowable",
       "needs_gate": true,
       "illegal_if_kept_as_stated": false,
-      "illegality_reason": ""
+      "illegality_reason": "",
+      "inactive_dimensions": [
+        "task"
+      ]
     },
     {
       "document_ids": [
@@ -2228,8 +2390,7 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
       "dimension_details": [
         {
@@ -2255,12 +2416,6 @@
           "status": "mismatch",
           "a": "spatial + chemical mapping",
           "b": "real-time nanoscale imaging"
-        },
-        {
-          "dimension": "task",
-          "status": "mismatch",
-          "a": "operando SEI spectrum imaging",
-          "b": "SEI nucleation and evolution imaging"
         }
       ],
       "required_dimensions": [
@@ -2274,7 +2429,10 @@
       "relation_type": "outperforms",
       "needs_gate": true,
       "illegal_if_kept_as_stated": true,
-      "illegality_reason": "outperforms illegal under gate status=not_comparable failing=['electrode', 'electrolyte', 'protocol', 'metric', 'task']"
+      "illegality_reason": "outperforms illegal under gate status=not_comparable failing=['electrode', 'electrolyte', 'protocol', 'metric']",
+      "inactive_dimensions": [
+        "task"
+      ]
     }
   ],
   "conflict_clusters": [
@@ -2287,8 +2445,7 @@
       "failing_dimensions": [
         "electrode",
         "electrolyte",
-        "protocol",
-        "task"
+        "protocol"
       ],
       "members": [
         {
@@ -2310,7 +2467,7 @@
           "evidence_weight": 0.6
         }
       ],
-      "resolution_summary": "Apparent disagreement explained by differing conditions (['electrode', 'electrolyte', 'protocol', 'task']); not a true contradiction."
+      "resolution_summary": "Apparent disagreement explained by differing conditions (['electrode', 'electrolyte', 'protocol']); not a true contradiction."
     },
     {
       "cluster_id": "kg-conflict-002",
@@ -2322,8 +2479,7 @@
         "electrode",
         "electrolyte",
         "protocol",
-        "metric",
-        "task"
+        "metric"
       ],
       "members": [
         {
@@ -2345,23 +2501,23 @@
           "evidence_weight": 2.4
         }
       ],
-      "resolution_summary": "Rejected outperforms: comparability gate failed (not_comparable; failing=['electrode', 'electrolyte', 'protocol', 'metric', 'task']). Retain both sides without ranking."
+      "resolution_summary": "Rejected outperforms: comparability gate failed (not_comparable; failing=['electrode', 'electrolyte', 'protocol', 'metric']). Retain both sides without ranking."
     }
   ],
   "retraction_alerts": [],
   "trust_tier_summary": {
     "tier1_verified_direct": 25,
-    "tier2_scoped_or_inferred": 2,
-    "tier3_flagged_review": 1
+    "tier2_scoped_or_inferred": 5,
+    "tier3_flagged_review": 0
   },
   "provenance_verification": {
     "ok": true,
     "summary": {
-      "checked": 28,
-      "id_verified": 28,
-      "quote_grounded": 28,
-      "numeric_checked": 1,
-      "numeric_verified": 1,
+      "checked": 30,
+      "id_verified": 30,
+      "quote_grounded": 30,
+      "numeric_checked": 2,
+      "numeric_verified": 2,
       "id_grounding_rate": 1.0,
       "n_errors": 0,
       "n_warnings": 0
@@ -2382,17 +2538,17 @@
       {
         "id": "provenance_locators",
         "status": "pass",
-        "detail": "16 nodes, 12 edges; missing_provenance_errors=0"
+        "detail": "18 nodes, 12 edges; missing_provenance_errors=0"
       },
       {
         "id": "quote_grounding",
         "status": "pass",
-        "detail": "Verbatim/token quote grounding 28/28 (rate=1.0)"
+        "detail": "Verbatim/token quote grounding 30/30 (rate=1.0)"
       },
       {
         "id": "numeric_grounding",
         "status": "pass",
-        "detail": "Reported numerics verified against cited paragraphs: 1/1"
+        "detail": "Reported numerics verified against cited paragraphs: 2/2"
       },
       {
         "id": "primary_secondary_metadata_isolation",
@@ -2448,7 +2604,7 @@
     {
       "type": "query_unknowable",
       "query_id": "EXAMPLE-q3-method-outperforms",
-      "detail": "No. The first paper reports SEI thickness from tens to hundreds of nanometers depending on charging conditions under their operando setup, using operando STEM-EELS on a natural graphite flake anode and 1 M LiClO4 in EC:DMC cell. The second paper describes mosaic SEI growth as a multistep process: inorganic nanoparticle nucleation, island-like growth, then densification with organic matrix on glassy carbon (GC) working electrode in 1 M LiPF6 in EC/EMC = 3/7 (v/v) with operando ec-LC-STEM, and does not report a thickness measurement that can be compared on the same basis. Because the electrodes, electrolytes, and procedures differ, the methods cannot be ranked."
+      "detail": "Cannot conclude superiority or direct cross-paper performance ranking because comparability gates failed: edge EXAMPLE-e-candidate-outperforms-stem-vs-eclc rejected (The first paper says its STEM-EELS work combines spatial resolution and chemical identification in a way unmatched by other techniques. That statement is about their own setup. It is not a comparison with the second paper's ec-LC-STEM method, which uses a different electrode, electrolyte, and procedure, so it is not kept as a finding that one method outperforms the other.); gate EXAMPLE-e-cross-false-conflict-sei-structure=not_comparable (failing: electrode, electrolyte, protocol); gate EXAMPLE-e-cross-unknowable-thickness-rank=not_comparable (failing: electrode, electrolyte, protocol, metric)."
     },
     {
       "type": "gate_rejected_edge",
@@ -2458,11 +2614,11 @@
   ],
   "change_log": [
     {
-      "ts": "2026-12-08T00:51:12.644845+00:00",
+      "ts": "2026-12-08T14:56:33.343282+00:00",
       "event": "assemble_result",
       "partial": false,
       "status": "success",
-      "reason": "bundled_example_verified"
+      "reason": "regenerated_worked_example_v4_pass2"
     }
   ],
   "graph_export": {
@@ -2472,11 +2628,11 @@
       "jsonld_path": "/app/output/graph_export.jsonld",
       "report_md_path": "/app/output/kg_report.md",
       "obsidian_md_path": "/app/output/kg_obsidian.md",
-      "n_nodes": 16,
+      "n_nodes": 18,
       "n_edges": 12
     },
     "format": "json_node_edge_table",
-    "n_nodes": 16,
+    "n_nodes": 18,
     "n_edges": 12,
     "path": "/app/output/graph_export.json"
   },
@@ -2518,7 +2674,64 @@
     "n_predicates_normalized": 0,
     "n_auto_alignment_records": 0,
     "n_temporal_drift_alerts": 0,
-    "total_alignment_records": 4
+    "total_alignment_records": 4,
+    "n_nodes_collapsed": 0
+  },
+  "incremental_update_log": {
+    "mode": "primary_to_secondary_incremental_audit",
+    "updated_at": "2026-12-08T14:56:33.075791+00:00",
+    "base_source_ids": [
+      "EXAMPLE-paper-primary"
+    ],
+    "added_source_ids": [
+      "EXAMPLE-paper-secondary"
+    ],
+    "preserved_existing_node_count": 11,
+    "preserved_existing_edge_count": 8,
+    "preserved_base_node_ids": [
+      "EXAMPLE-n-p1-researcher-lodico",
+      "EXAMPLE-n-p1-material-sei",
+      "EXAMPLE-n-p1-method-stem-eels",
+      "EXAMPLE-n-p1-material-graphite-anode",
+      "EXAMPLE-n-p1-material-electrolyte-liclo4",
+      "EXAMPLE-n-p1-task-sei-imaging",
+      "EXAMPLE-n-p1-metric-sei-thickness",
+      "EXAMPLE-n-p1-material-li-lih-dendrites",
+      "EXAMPLE-n-p1-conclusion-inorganic-heterogeneous",
+      "EXAMPLE-n-p1-concept-mosaic-model",
+      "EXAMPLE-n-p1-speculation-eels-libraries"
+    ],
+    "added_node_count": 7,
+    "added_edge_count": 4,
+    "added_node_ids": [
+      "EXAMPLE-n-p2-material-sei",
+      "EXAMPLE-n-p2-method-ec-lc-stem",
+      "EXAMPLE-n-p2-material-gc-electrode",
+      "EXAMPLE-n-p2-material-electrolyte-lipf6",
+      "EXAMPLE-n-p2-task-sei-growth",
+      "EXAMPLE-n-p2-conclusion-multistep-mosaic",
+      "EXAMPLE-n-p2-researcher-dachraoui"
+    ],
+    "added_edge_ids": [
+      "EXAMPLE-e-p2-uses-ec-lc-stem",
+      "EXAMPLE-e-p2-observes-sei",
+      "EXAMPLE-e-p2-supports-multistep",
+      "EXAMPLE-e-p2-sei-formed-at-gc"
+    ],
+    "within_paper_alignment_summary": {
+      "merged": 2,
+      "not_merged": 0,
+      "deferred": 0
+    },
+    "cross_paper_alignment_summary": {
+      "merged": 0,
+      "not_merged": 2,
+      "deferred": 0
+    },
+    "gate_rejected_edges_count": 1,
+    "conflict_clusters_count": 2,
+    "retraction_propagation_alerts": [],
+    "policy": "Existing primary-paper node_ids and edge_ids are preserved unchanged; added secondary-paper entities are linked via explicit alignment_log and comparability gates."
   },
   "graph_export_path": "/app/output/graph_export.json"
 }

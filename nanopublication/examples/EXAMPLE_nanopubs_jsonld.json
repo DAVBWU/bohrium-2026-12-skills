@@ -24,14 +24,7 @@
       "to": "EXAMPLE-nanopub-002:np003",
       "link_type": "contrasts_with",
       "link_origin": "inferred",
-      "reason": "prior claim linked on: ['not', 'object-relative', 'penalty']"
-    },
-    {
-      "from": "EXAMPLE-nanopub-002:np006",
-      "to": "EXAMPLE-nanopub-002:np015",
-      "link_type": "contextualizes",
-      "link_origin": "inferred",
-      "reason": "prior claim linked on: ['not', 'object-relative']"
+      "reason": "prior claim linked on: ['object-relative', 'penalty']"
     },
     {
       "from": "EXAMPLE-nanopub-002:np007",
@@ -67,129 +60,11 @@
       "link_type": "limits",
       "link_origin": "inferred",
       "reason": "limitation scopes shared concepts: ['eye-tracking', 'processing']"
-    },
-    {
-      "from": "EXAMPLE-nanopub-002:np001",
-      "to": "EXAMPLE-nanopub-002:np010",
-      "link_type": "contradicts",
-      "link_origin": "inferred",
-      "reason": "scope_or_condition_divergence"
-    },
-    {
-      "from": "EXAMPLE-nanopub-002:np003",
-      "to": "EXAMPLE-nanopub-002:np015",
-      "link_type": "contradicts",
-      "link_origin": "inferred",
-      "reason": "scope_or_condition_divergence"
-    },
-    {
-      "from": "EXAMPLE-nanopub-002:np004",
-      "to": "EXAMPLE-nanopub-002:np010",
-      "link_type": "contradicts",
-      "link_origin": "inferred",
-      "reason": "scope_or_condition_divergence"
     }
   ],
   "local:conflictClusters": [
     {
       "cluster_id": "conflict-001",
-      "conflict_type": "scope_or_condition_divergence",
-      "shared_concepts": [
-        "bilinguals",
-        "clauses",
-        "english",
-        "go-past",
-        "laboratory",
-        "mandarin"
-      ],
-      "members": [
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np001",
-          "statement_type": "own_finding",
-          "relation_type": "increases",
-          "author_claim": "Object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01).",
-          "claim_scope": "Mandarin–English bilingual adults; n=48; laboratory gaze-contingent silent reading; critical verb region; subject- vs object-relative English clauses",
-          "year": "2025",
-          "trust_tier": "tier1_verified_direct"
-        },
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np010",
-          "statement_type": "own_finding",
-          "relation_type": "decreases",
-          "author_claim": "Object-relative clauses increase go-past time for Mandarin–English bilinguals under laboratory silent reading.",
-          "claim_scope": "laboratory silent reading; Mandarin–English bilinguals",
-          "year": "2025",
-          "trust_tier": "tier3_flagged_review"
-        }
-      ],
-      "summary": "Contrasting claims on bilinguals, clauses, english, go-past (scope_or_condition_divergence)."
-    },
-    {
-      "cluster_id": "conflict-002",
-      "conflict_type": "scope_or_condition_divergence",
-      "shared_concepts": [
-        "audio",
-        "clause",
-        "clause-type",
-        "go-past",
-        "interaction",
-        "not"
-      ],
-      "members": [
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np003",
-          "statement_type": "own_finding",
-          "relation_type": "associated_with",
-          "author_claim": "A follow-up block with audio preview did not reliably change the go-past effect (interaction p = .27).",
-          "claim_scope": "n=48; 1500 ms audio preview block; go-past penalty",
-          "year": "2025",
-          "trust_tier": "tier1_verified_direct"
-        },
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np015",
-          "statement_type": "own_finding",
-          "relation_type": "associated_with",
-          "author_claim": "Audio preview reliably changed the object-relative go-past effect.",
-          "claim_scope": "preview block; go-past penalty; n=48",
-          "year": "2025",
-          "trust_tier": "tier3_flagged_review"
-        }
-      ],
-      "summary": "Contrasting claims on audio, clause, clause-type, go-past (scope_or_condition_divergence)."
-    },
-    {
-      "cluster_id": "conflict-003",
-      "conflict_type": "scope_or_condition_divergence",
-      "shared_concepts": [
-        "clauses",
-        "object-relative",
-        "reading",
-        "time"
-      ],
-      "members": [
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np004",
-          "statement_type": "own_finding",
-          "relation_type": "increases",
-          "author_claim": "Total reading time on spillover regions showed a numerically smaller object-relative cost (24 ms) that did not survive FDR correction.",
-          "claim_scope": "spillover regions; FDR-corrected analyses",
-          "year": "2025",
-          "trust_tier": "tier2_scoped_or_inferred"
-        },
-        {
-          "nanopub_id": "EXAMPLE-nanopub-002:np010",
-          "statement_type": "own_finding",
-          "relation_type": "decreases",
-          "author_claim": "Object-relative clauses increase go-past time for Mandarin–English bilinguals under laboratory silent reading.",
-          "claim_scope": "laboratory silent reading; Mandarin–English bilinguals",
-          "year": "2025",
-          "trust_tier": "tier3_flagged_review"
-        }
-      ],
-      "summary": "Contrasting claims on clauses, object-relative, reading, time (scope_or_condition_divergence)."
-    },
-    {
-      "cluster_id": "conflict-004",
       "conflict_type": "internal_claim_evidence_conflict",
       "members": [
         {
@@ -206,24 +81,24 @@
   ],
   "@graph": [
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np001",
-      "local:contentHash": "np_sha256_7bc4232cd15d0cba77ff0a68",
+      "local:contentHash": "np_sha256_b055f1c2d363ed21a55c039b",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -258,7 +133,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -266,7 +141,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p006",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p003",
           "local:page": "unreported",
           "local:figureOrTable": "Fig. 2",
           "local:charSpan": [
@@ -281,8 +156,8 @@
         "local:confidenceRationale": "Paired contrast with test statistics is stated in Results."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_7bc4232cd15d0cba77ff0a68#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -296,24 +171,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np002",
-      "local:contentHash": "np_sha256_bb0f4b110c1c4a5f2f248351",
+      "local:contentHash": "np_sha256_7f6f14f266559ff42e69283f",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -346,7 +221,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -354,7 +229,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p006",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p003",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -369,8 +244,8 @@
         "local:confidenceRationale": "Regression-out contrast reported with z and p in Results."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_bb0f4b110c1c4a5f2f248351#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -380,24 +255,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np003",
-      "local:contentHash": "np_sha256_472a1b77c2f928d6da6f3a2e",
+      "local:contentHash": "np_sha256_afe9eab04092ee1a6bd76170",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "audio preview of clause type",
@@ -428,7 +303,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -436,7 +311,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p004",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -445,8 +320,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -457,8 +332,8 @@
         "local:confidenceRationale": "Interaction test reported as non-significant in Results."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_472a1b77c2f928d6da6f3a2e#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -468,24 +343,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np004",
-      "local:contentHash": "np_sha256_1186ab0b73d644755d3cb4b5",
+      "local:contentHash": "np_sha256_127b086ea5540352adde3f05",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -518,7 +393,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -526,7 +401,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p004",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -535,8 +410,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -547,8 +422,8 @@
         "local:confidenceRationale": "Numeric spillover cost and FDR failure are stated together."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_1186ab0b73d644755d3cb4b5#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier2_scoped_or_inferred",
@@ -558,24 +433,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np005",
-      "local:contentHash": "np_sha256_b772b5da4e47e5cc672a170b",
+      "local:contentHash": "np_sha256_4da62c3c3c07a9150893ca1a",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "dual-language experience",
@@ -604,7 +479,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -612,7 +487,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p011",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -621,8 +496,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -633,8 +508,8 @@
         "local:confidenceRationale": "Discussion wording is broader than the reported sample and residual cost."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_b772b5da4e47e5cc672a170b#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -646,24 +521,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np006",
-      "local:contentHash": "np_sha256_114ceddafce9fffbffb4c034",
+      "local:contentHash": "np_sha256_8a149a33844324a855c83c40",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "prior_claim",
         "local:subject": "Park et al. Korean–English bilingual sample",
@@ -692,7 +567,7 @@
         "local:statementType": "citation_of_others"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -700,7 +575,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p011",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -709,8 +584,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -721,8 +596,8 @@
         "local:confidenceRationale": "Explicit citation sentence in Discussion."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_114ceddafce9fffbffb4c034#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier2_scoped_or_inferred",
@@ -732,24 +607,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np007",
-      "local:contentHash": "np_sha256_bb786728ebe74d8485b82d8c",
+      "local:contentHash": "np_sha256_1bb9dd3784fdb977fd2f89a4",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#assertion",
         "local:assertionParadigm": "theoretical_proposition",
         "local:discourseRole": "limitation",
         "local:subject": "continuous natural reading in classrooms",
@@ -782,7 +657,7 @@
         "local:statementType": "speculation"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -790,7 +665,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p011",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -799,8 +674,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -811,8 +686,8 @@
         "local:confidenceRationale": "The cited sentence states classroom eye-tracking data are absent."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_bb786728ebe74d8485b82d8c#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -825,24 +700,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np008",
-      "local:contentHash": "np_sha256_6a19255f1b4a4acf40028571",
+      "local:contentHash": "np_sha256_a7352aea35c9d890b2d263af",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "inference",
         "local:subject": "theta-band synchronization failure in left inferior frontal cortex",
@@ -871,7 +746,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -879,7 +754,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p009",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p006",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -888,8 +763,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -900,8 +775,8 @@
         "local:confidenceRationale": "Results explicitly report absence of neural recordings needed for the causal claim."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_6a19255f1b4a4acf40028571#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -914,24 +789,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np009",
-      "local:contentHash": "np_sha256_3649dbf59fd8706f25819ec1",
+      "local:contentHash": "np_sha256_cc49dcba82372c9125d0aaec",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -960,7 +835,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -968,7 +843,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p012",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p008",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -977,8 +852,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -989,8 +864,8 @@
         "local:confidenceRationale": "Both quantities appear in the cited sentence, which still joins two independently testable outcomes."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_3649dbf59fd8706f25819ec1#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1002,24 +877,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np010",
-      "local:contentHash": "np_sha256_e1397c72f99bd3813d50f839",
+      "local:contentHash": "np_sha256_dfad1f54b2d3d1bde15df888",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1048,7 +923,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1056,7 +931,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p011",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -1065,8 +940,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -1077,8 +952,8 @@
         "local:confidenceRationale": "Evidence verb is increase, while the recorded relation_type is decreases."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_e1397c72f99bd3813d50f839#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1090,24 +965,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np011",
-      "local:contentHash": "np_sha256_fb1f583435bb5e4c18463826",
+      "local:contentHash": "np_sha256_7c86403474e0696be1443c2e",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "Spanish monolingual controls",
@@ -1141,7 +1016,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1149,7 +1024,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p006",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p003",
           "local:page": "unreported",
           "local:figureOrTable": "Fig. 2",
           "local:charSpan": [
@@ -1164,8 +1039,8 @@
         "local:confidenceRationale": "The Results sentence reports Mandarin–English bilinguals; Spanish monolingual controls are not named in that evidence."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_fb1f583435bb5e4c18463826#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1177,24 +1052,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np012",
-      "local:contentHash": "np_sha256_48be36ead8f242d245113692",
+      "local:contentHash": "np_sha256_1baecfa7ca59282f214ad25d",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1228,15 +1103,15 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "unreported",
           "dcterms:creator": "unreported",
           "dcterms:date": "unreported",
           "pav:version": "unreported",
           "dcterms:identifier": "unreported",
-          "local:sourceDocumentId": "",
-          "local:paragraphId": "",
+          "local:sourceDocumentId": "unreported",
+          "local:paragraphId": "unreported",
           "local:page": "unreported",
           "local:figureOrTable": "Fig. 2",
           "local:charSpan": null,
@@ -1248,8 +1123,8 @@
         "local:confidenceRationale": "Numeric contrast matches Results text, but source document id, paragraph id, and bibliographic fields are missing on this record."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_48be36ead8f242d245113692#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1265,24 +1140,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np013",
-      "local:contentHash": "np_sha256_001a2d856907e4766100067d",
+      "local:contentHash": "np_sha256_c11c12ce9a4a3e367230afcf",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#assertion",
         "local:assertionParadigm": "theoretical_proposition",
         "local:discourseRole": "inference",
         "local:subject": "dual-language experience / left IFG theta failure",
@@ -1313,7 +1188,7 @@
         "local:statementType": "speculation"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1321,7 +1196,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p004",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p002",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -1330,8 +1205,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -1342,8 +1217,8 @@
         "local:confidenceRationale": "Abstract states neither claim is directly tested with neural measures; eye-tracking sample alone does not entail the universal causal wording."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_001a2d856907e4766100067d#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1356,24 +1231,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np014",
-      "local:contentHash": "np_sha256_4d6d2e13d57afb6ffb5152f2",
+      "local:contentHash": "np_sha256_d3087bc9e4c524cfcc9d80f1",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1404,7 +1279,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1412,7 +1287,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p004",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p002",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -1421,8 +1296,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -1433,8 +1308,8 @@
         "local:confidenceRationale": "Numeric contrast stated in Abstract; overlaps the Results contrast."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_4d6d2e13d57afb6ffb5152f2#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -1448,24 +1323,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np015",
-      "local:contentHash": "np_sha256_e2cc146d32ed3914d69a95c1",
+      "local:contentHash": "np_sha256_a925129122b64febc4b8a200",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "audio preview of clause type",
@@ -1496,7 +1371,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1504,7 +1379,7 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p007",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p004",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": [
@@ -1513,8 +1388,8 @@
           ],
           "local:methodAnchors": [
             {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
+              "paragraph_id": "EXAMPLE_paper_synth_01:p003",
+              "section": "Results",
               "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
             }
           ]
@@ -1525,8 +1400,8 @@
         "local:confidenceRationale": "Author claim asserts a reliable change; evidence reports p = .27 non-significance."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_e2cc146d32ed3914d69a95c1#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1538,24 +1413,24 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce",
+      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np016",
-      "local:contentHash": "np_sha256_9297ac8bd73600383abe56ce",
+      "local:contentHash": "np_sha256_13a521c1a33f5842fa57e093",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#Head",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#assertion"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#provenance"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#pubinfo"
+          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#assertion",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1592,7 +1467,7 @@
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#provenance",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1600,17 +1475,11 @@
           "pav:version": "v1-EXAMPLE",
           "dcterms:identifier": "10.0000/EXAMPLE.nanopub.eye.0002",
           "local:sourceDocumentId": "EXAMPLE_paper_synth_01",
-          "local:paragraphId": "EXAMPLE_paper_synth_01:p011",
+          "local:paragraphId": "EXAMPLE_paper_synth_01:p003",
           "local:page": "unreported",
           "local:figureOrTable": "unreported",
           "local:charSpan": null,
-          "local:methodAnchors": [
-            {
-              "paragraph_id": "EXAMPLE_paper_synth_01:p006",
-              "section": null,
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
-            }
-          ]
+          "local:methodAnchors": []
         },
         "local:minimalEvidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49). Regression-out probability from the same region rose from 0.18 (SD 0.09) to 0.31 (SD 0.12). The clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27). Spillover total reading time showed a 24 ms object-relative cost that did not survive FDR correction. Park et al. previously reported a 62 ms object-relative penalty in Korean–English bilinguals under a similar design.",
         "local:evidenceType": "direct_evidence",
@@ -1618,8 +1487,8 @@
         "local:confidenceRationale": "A short Results quote would suffice; this quote also includes other measured outcomes from the same paper."
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_9297ac8bd73600383abe56ce#pubinfo",
-        "prov:generatedAtTime": "2026-12-07T15:05:43.235491+00:00",
+        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#pubinfo",
+        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",

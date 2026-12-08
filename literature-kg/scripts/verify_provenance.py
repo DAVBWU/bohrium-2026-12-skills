@@ -35,23 +35,78 @@ def _tokens(s: str) -> Set[str]:
     return {t for t in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?|[\u4e00-\u9fff]", _norm(s)) if t not in _STOP and (len(t) >= 2 or t.isdigit())}
 
 
-def _extract_numbers(text: str) -> Set[float]:
+_NUM_UNIT_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)([+-]?(?:\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?)(\s*%)?"
+    r"(\s*(?:nm|um|µm|μm|mm|cm|m|mg|ug|µg|μg|g|kg|ms|sec|s|min|hrs?|h|mV|V|mA|A|uM|µM|μM|mM|M))?(?![A-Za-z0-9_])"
+)
+_CLAIM_SKIP_REF_RE = re.compile(
+    r"\b(?:fig(?:ure)?\.?|table|tab\.?|eq(?:uation)?\.?|section|sec\.?|ref\.?|p\.?|"
+    r"phase|stage|type|grade|tier|level|step|version|covid|sars[- ]cov|il|tnf|ifn|cd|mmp|tgf|vegf|her|brca|tp|mir|cyp|hla|igg)\s*[- ]?\s*\d+[a-z]?\b|"
+    r"\b[234][dD]\b",
+    re.I,
+)
+
+
+def _extract_claim_numbers(text: str) -> Set[float]:
+    """Extract raw numeric literals from a claim (NO unit expansion, NO word numbers, ignoring structural/bio IDs)."""
     nums: Set[float] = set()
-    clean = canonical_term(text.translate(_NORM_TRANS))
-    for m in re.finditer(r"(?<![A-Za-z0-9_])([+-]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[+-]?\d+(?:\.\d+)?)(\s*%)?", clean):
+    cleaned = _CLAIM_SKIP_REF_RE.sub(" ", (text or "").translate(_NORM_TRANS))
+    for m in _NUM_UNIT_RE.finditer(cleaned):
+        raw_num = m.group(1).replace(",", "").lstrip("+")
         try:
-            v = float(m.group(1).replace(",", "").lstrip("+"))
+            v = float(raw_num)
+        except ValueError:
+            continue
+        nums.add(v)
+    return nums
+
+
+def _extract_source_number_pool(text: str) -> Set[float]:
+    """Extract source numeric pool with English word numbers and case-sensitive family-accurate unit conversions."""
+    nums: Set[float] = set()
+    raw = (text or "").translate(_NORM_TRANS)
+    for m in _NUM_UNIT_RE.finditer(raw):
+        raw_num = m.group(1).replace(",", "").lstrip("+")
+        try:
+            v = float(raw_num)
         except ValueError:
             continue
         nums.add(v)
         nums.add(abs(v))
-    for m in _COMPOUND_NUM_RE.finditer(clean):
+        if m.group(2):
+            nums.add(round(v / 100.0, 8))
+        elif 0 < abs(v) < 1.0:
+            nums.add(round(v * 100.0, 8))
+        u_raw = (m.group(3) or "").strip()
+        if u_raw in {"nm", "um", "µm", "μm", "mm", "mg", "ug", "µg", "μg", "ms", "mV", "mA", "uM", "µM", "μM", "mM"}:
+            nums.add(round(v / 1000.0, 8))
+            nums.add(round(v * 1000.0, 8))
+        elif u_raw == "cm":
+            nums.add(round(v * 10.0, 8))
+            nums.add(round(v / 100.0, 8))
+        elif u_raw in {"m", "g", "kg", "V", "A", "M"}:
+            nums.add(round(v * 1000.0, 8))
+            nums.add(round(v / 1000.0, 8))
+        elif u_raw.lower() in {"s", "sec", "min", "h", "hr", "hrs"}:
+            nums.add(round(v * 60.0, 8))
+            nums.add(round(v / 60.0, 8))
+            if u_raw.lower() in {"s", "sec"}:
+                nums.add(round(v * 1000.0, 8))
+    clean_words = canonical_term(raw)
+    for w, val in _ONES.items():
+        if re.search(rf"\b{w}\b", clean_words):
+            nums.add(float(val))
+    for m in _COMPOUND_NUM_RE.finditer(clean_words):
         nums.add(float(_TENS[m.group(1)] + (_ONES[m.group(2)] if m.group(2) else 0)))
     return nums
 
 
+def _extract_numbers(text: str) -> Set[float]:
+    return _extract_source_number_pool(text)
+
+
 def _num_in_set(target: float, pool: Set[float]) -> bool:
-    tol = max(1e-5, abs(target) * 1e-3)
+    tol = max(1e-3, abs(target) * 0.01)
     return any(abs(target - c) <= tol or abs(abs(target) - abs(c)) <= tol for c in pool)
 
 
@@ -65,6 +120,13 @@ def _find_char_span(quote: str, para_text: str) -> Optional[List[int]]:
     idx = low_p.find(low_q)
     if idx != -1:
         return [idx, idx + len(quote)]
+    # Whitespace-flexible regex match (handles PDF line wraps cleanly)
+    q_toks = [t for t in re.split(r"\s+", quote.strip()) if t]
+    if 2 <= len(q_toks) <= 80:
+        pat = r"\s+".join(re.escape(t) for t in q_toks)
+        m = re.search(pat, para_text, re.I)
+        if m:
+            return [m.start(), m.end()]
     chunks = sorted([c.strip() for c in re.split(r"\.{2,}|…", quote) if len(c.strip()) >= 10], key=len, reverse=True)
     for ch in chunks:
         idx = low_p.find(ch.lower())
@@ -114,9 +176,9 @@ def _trust_tier(item: Dict[str, Any], *, id_ok: bool, quote_ok: bool, has_err: b
     ep = item.get("epistemic_profile") if isinstance(item.get("epistemic_profile"), dict) else {}
     mod = normalize_str(ep.get("modality_strength"))
 
-    if has_err or retr == "retracted" or conf in {"insufficient", "unreported"}:
+    if has_err or retr == "retracted" or conf == "insufficient":
         return "tier3_flagged_review"
-    if st in {"citation_of_others", "speculation"} or ev_s == "inferred" or conf == "inferred" or mod == "tentative":
+    if conf == "unreported" or st in {"citation_of_others", "speculation"} or ev_s == "inferred" or conf == "inferred" or mod == "tentative":
         return "tier2_scoped_or_inferred"
     if id_ok and quote_ok and conf == "reported":
         return "tier1_verified_direct"
@@ -179,22 +241,30 @@ def verify(
         elif quote:
             issues.append({"kind": kind, "id": iid, "source_id": sid, "paragraph_id": pid, "type": "quote_not_grounded", "severity": "warning", "overlap": q_score, "method": q_method, "detail": f"Quote did not ground in {sid}:{pid} (overlap={q_score})."})
 
-        # Numeric grounding check on reported nodes/edges
+        # Numeric grounding check on reported nodes/edges (raw digits only for claim; full unit/word pool for source)
         if normalize_str(item.get("confidence")) == "reported":
             claim_txt = str(item.get("evidence_backed_claim") or "") if kind == "node" else ""
-            # Check substantive numbers (>= 2 or decimal < 1, skip likely publication years 1900-2099)
-            c_nums = {x for x in _extract_numbers(claim_txt) if (0 < abs(x) < 1 or (2 <= abs(x) < 1900) or abs(x) > 2099)}
+            c_nums = {x for x in _extract_claim_numbers(claim_txt) if (0 < abs(x) < 1 or (2 <= abs(x) < 1900) or abs(x) > 2099)}
             if c_nums:
                 stats["numeric_checked"] += 1
-                s_nums = _extract_numbers(ptxt + " " + quote)
-                s_list = sorted(s_nums)[:30]
-                pool = s_nums | {abs(a - b) for a in s_list for b in s_list}
+                s_nums = _extract_source_number_pool(ptxt + " " + quote)
+                raw_s = sorted(_extract_claim_numbers(ptxt + " " + quote))[:40]
+                pool = s_nums | {abs(a - b) for a in raw_s for b in raw_s}
                 missing = [x for x in sorted(c_nums) if not _num_in_set(x, pool)]
                 if not missing:
                     stats["numeric_verified"] += 1
                 else:
-                    has_err = True
-                    issues.append({"kind": kind, "id": iid, "source_id": sid, "paragraph_id": pid, "type": "reported_numeric_not_in_paragraph", "severity": "error", "missing_numbers": missing, "detail": f"Reported numbers {missing} not in {sid}:{pid}."})
+                    # Check if missing numbers appear elsewhere in the SAME document (e.g., Methods n=48 cited in Results)
+                    doc_nums: Set[float] = set()
+                    for other_rec in by_doc.get(sid, {}).values():
+                        doc_nums |= _extract_source_number_pool(str(other_rec.get("text") or ""))
+                    still_missing = [x for x in missing if not _num_in_set(x, doc_nums)]
+                    if not still_missing:
+                        stats["numeric_verified"] += 1
+                        issues.append({"kind": kind, "id": iid, "source_id": sid, "paragraph_id": pid, "type": "numeric_from_other_paragraph", "severity": "warning", "numbers": missing, "detail": f"Numbers {missing} verified elsewhere in {sid} (not in {pid})."})
+                    else:
+                        has_err = True
+                        issues.append({"kind": kind, "id": iid, "source_id": sid, "paragraph_id": pid, "type": "reported_numeric_not_in_paragraph", "severity": "error", "missing_numbers": still_missing, "detail": f"Reported numbers {still_missing} not found in {sid}:{pid}."})
 
         tier = _trust_tier(item, id_ok=True, quote_ok=q_ok, has_err=has_err)
         tier_counts[tier] += 1

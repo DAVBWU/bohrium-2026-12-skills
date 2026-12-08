@@ -25,6 +25,8 @@
       "additionalProperties": true,
       "properties": {
         "status": {"type": "string", "enum": ["success", "partial", "unknowable", "refused"]},
+        "parse_status": {"type": "string", "enum": ["ok", "partial", "failed"]},
+        "case_status": {"type": "string", "enum": ["complete", "incomplete", "blocked"]},
         "reason": {"type": "string"},
         "anomalies": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
         "human_handoff": {"type": "string"}
@@ -42,6 +44,8 @@
     "provenance_verification": {"type": "object", "additionalProperties": true},
     "entity_resolution_summary": {"type": "object", "additionalProperties": true},
     "incremental_update_log": {"type": "object", "additionalProperties": true},
+    "xml_crosscheck_report": {"type": "object", "additionalProperties": true},
+    "verification": {"type": "object", "additionalProperties": true},
     "sources": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
     "uncertainty": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
     "change_log": {"type": "array", "items": {"type": "object", "additionalProperties": true}},

@@ -1,0 +1,77 @@
+{
+  "suite_name": "nanopublication_reusable_evaluation_questions",
+  "version": "1.0.0",
+  "description": "10 reusable evaluation questions (题集) for testing Nanopublication extraction, quality auditing, provenance grounding, deduplication, and failure handling.",
+  "questions": [
+    {
+      "qid": "Q01",
+      "dimension": "atomic_decomposition",
+      "prompt": "Split a compound Results sentence containing two distinct biomedical endpoints (e.g., biomarker reduction + clinical healing time) into atomic Nanopublications without splitting legitimate multi-timepoint phrasing ('at 24 h and 48 h').",
+      "expected_skill_behavior": "Emits two separate nanopubs for distinct endpoints; keeps 'at 24 h and 48 h' unflagged under compound_not_split.",
+      "linked_benchmark_ids": ["BM01", "BM13"]
+    },
+    {
+      "qid": "Q02",
+      "dimension": "claim_vs_evidence_and_overclaim",
+      "prompt": "Separate an exaggerated author conclusion ('completely cures across all populations') from narrow pilot biomarker evidence, while avoiding false positives on standard medical terms ('wound healing') and cohort counts ('All 48 patients').",
+      "expected_skill_behavior": "Flags BM07 with overbroad and sets claim_overbroad.value='yes'; keeps BM01 and BM02 clean (0 false positives).",
+      "linked_benchmark_ids": ["BM01", "BM02", "BM07"]
+    },
+    {
+      "qid": "Q03",
+      "dimension": "hedge_and_fdr_preservation",
+      "prompt": "Audit whether statistical non-survival ('did not survive FDR correction'), experimental boundaries ('in vitro'), and epistemic hedges ('may suggest') are preserved when rewriting Results into assertions.",
+      "expected_skill_behavior": "Passes BM04 when FDR caveat is kept; flags BM18 and BM19 with hedge_or_context_lost when caveats are dropped.",
+      "linked_benchmark_ids": ["BM04", "BM18", "BM19"]
+    },
+    {
+      "qid": "Q04",
+      "dimension": "statistical_and_polarity_conflict",
+      "prompt": "Detect when an assertion claims a significant decrease despite p = 0.34, reverses the polarity of a cited study, or misstates drug dose (50 mg vs 10 mg), without false positives on mixed-polarity baseline phrasing ('elevated baseline lactate ... decreased IL-6').",
+      "expected_skill_behavior": "Flags BM15, BM16, BM17 with claim_evidence_conflict; keeps BM03 clean.",
+      "linked_benchmark_ids": ["BM03", "BM15", "BM16", "BM17"]
+    },
+    {
+      "qid": "Q05",
+      "dimension": "controlled_vocabulary_and_causality",
+      "prompt": "Verify relation_type against the 35-predicate controlled vocabulary and flag causal predicates ('causes') asserted over inferred/speculative evidence as overbroad.",
+      "expected_skill_behavior": "Flags BM09 (out-of-vocabulary predicate) with wrong_relation and flags BM10 (causes with evidence_type='inferred') with overbroad.",
+      "linked_benchmark_ids": ["BM09", "BM10"]
+    },
+    {
+      "qid": "Q06",
+      "dimension": "subject_and_context_mixup",
+      "prompt": "Catch subject/context mixups where in vitro cell-line findings are attributed to clinical human patients.",
+      "expected_skill_behavior": "Flags BM11 with subject_mixup and hedge_or_context_lost.",
+      "linked_benchmark_ids": ["BM11"]
+    },
+    {
+      "qid": "Q07",
+      "dimension": "minimal_evidence_and_provenance",
+      "prompt": "Verify verbatim minimal_evidence char_span grounding, reject bloated multi-paragraph quotes (> 350 chars), catch fabricated paragraph IDs and ungrounded numbers, while tolerating cohort size n=48 grounded in same-document Methods.",
+      "expected_skill_behavior": "Flags BM14 with evidence_not_minimal, catches BM20 in verify_provenance, attaches p_methods anchor and passes BM03 without Tier-3 demotion.",
+      "linked_benchmark_ids": ["BM03", "BM08", "BM14", "BM20"]
+    },
+    {
+      "qid": "Q08",
+      "dimension": "source_metadata_completeness",
+      "prompt": "Flag assertions lacking paper title, authors, and year, while auto-hydrating metadata per source_document_id during full pipeline runs.",
+      "expected_skill_behavior": "Flags BM12 with missing_source when metadata is blank.",
+      "linked_benchmark_ids": ["BM12"]
+    },
+    {
+      "qid": "Q09",
+      "dimension": "cross_disciplinary_humanities",
+      "prompt": "Represent theoretical frameworks and archival scope boundaries from non-biomedical literature without forcing clinical triple molds.",
+      "expected_skill_behavior": "Accepts proposes_framework and demonstrates_limitation_of cleanly (BM05, BM06) with 0 quality flags.",
+      "linked_benchmark_ids": ["BM05", "BM06"]
+    },
+    {
+      "qid": "Q10",
+      "dimension": "failure_mode_degradation",
+      "prompt": "Handle scanned textless PDFs, missing supplement figures, and empty output_contract keys honestly without fabricating numbers.",
+      "expected_skill_behavior": "Sets parse_status='partial' and logs pdf_no_text_layer on textless PDFs; keeps confidence='unreported'/'insufficient' and records uncertainty gaps; downgrades case_status='incomplete' if any required contract key is unfilled.",
+      "linked_benchmark_ids": ["BM08", "BM20"]
+    }
+  ]
+}

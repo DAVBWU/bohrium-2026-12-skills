@@ -498,6 +498,40 @@
         "license": "CC-BY-4.0"
       },
       "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-concept-mosaic-model",
+      "entity_type": "concept_or_theory",
+      "surface_form": "mosaic model",
+      "normalized_label": "prior mosaic SEI model",
+      "claim_scope": {
+        "boundary": "cited prior literature model (refs 4, 6); composition matches but abrupt microphase grain boundaries not observed"
+      },
+      "author_claim": "The observed SEI composition is consistent with the well-known mosaic model (4, 6), though no abrupt grain boundaries between microphases are seen.",
+      "evidence_backed_claim": "Primary authors cite the prior mosaic model (refs 4, 6) as matching SEI composition while contrasting its sharp-tile morphology against their operando STEM-EELS observations.",
+      "statement_type": "citation_of_others",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-result-002",
+      "quote": "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known \"mosaic\" model (4, 6).",
+      "page": "unreported",
+      "confidence": "reported"
+    },
+    {
+      "node_id": "EXAMPLE-n-p1-speculation-eels-libraries",
+      "entity_type": "conclusion",
+      "surface_form": "expanded libraries of EELS fingerprints",
+      "normalized_label": "expanded EELS fingerprint libraries outlook",
+      "claim_scope": {
+        "boundary": "prospective outlook; current study only maps well-known SEI suspect compounds"
+      },
+      "author_claim": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI without adding experimental complexity.",
+      "evidence_backed_claim": "Prospective outlook: current operando STEM-EELS only detects well-known suspect compounds; expanded EELS libraries are proposed for future completeness.",
+      "statement_type": "speculation",
+      "source_id": "EXAMPLE-paper-primary",
+      "paragraph_id": "p-concl-001",
+      "quote": "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI, without adding experimental complexity.",
+      "page": "unreported",
+      "confidence": "inferred"
     }
   ]
 }

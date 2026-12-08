@@ -3,11 +3,11 @@ case_id: EXAMPLE-kg-sei-operando-001
 tags:
   - literature-kg
   - knowledge-graph
-n_nodes: 16
+n_nodes: 18
 n_edges: 12
-tier1_verified: 25
-tier2_scoped: 2
-tier3_flagged: 1
+tier1_verified_items: 25
+tier2_scoped_items: 5
+tier3_flagged_items: 0
 ---
 
 # Literature Knowledge Graph Note — EXAMPLE-kg-sei-operando-001
@@ -17,6 +17,7 @@ tier3_flagged: 1
 ```mermaid
 flowchart TD
   subgraph S1["EXAMPLE-paper-primary"]
+    N17_ept_mosaic_model["(concept_or_theory|T2) prior mosaic SEI model"]
     N9_ic_heterogeneous["(conclusion|T1) SEI primarily inorganic Li compounds …"]
     N5_ectrolyte_liclo4["(material|T1) 1 M LiClO4 in EC:DMC electrolyte"]
     N4_l_graphite_anode["(material|T1) natural graphite anode (primary cell)"]
@@ -24,8 +25,8 @@ flowchart TD
     N2__p1_material_sei["(material|T1) solid-electrolyte interphase (SEI)"]
     N3_method_stem_eels["(method|T1) operando STEM-EELS"]
     N7_ic_sei_thickness["(metric|T1) SEI thickness (tens–hundreds nm)"]
+    N18_n_eels_libraries["(conclusion|T2) expanded EELS fingerprint libraries o…"]
     N6_task_sei_imaging["(task|T1) operando SEI spectrum imaging"]
-    N1_esearcher_lodico["(researcher|T1) Jared J. Lodico"]
   end
   subgraph S2["EXAMPLE-paper-secondary"]
     N15_multistep_mosaic["(conclusion|T1) mosaic SEI forms via multistep nuclea…"]
@@ -74,7 +75,7 @@ flowchart TD
 > **Evidence-Backed Claim**: Primary describes assembling a cell with a natural-graphite flake anode fixed to a platinum lead.
 > **Provenance** (`EXAMPLE-paper-primary` §`p-method-003` [22:124]): "a single-crystal flake of natural graphite (1, 36), which serves as the anode (the negative electrode)"
 
-> [!success] EXAMPLE-n-p1-material-electrolyte-liclo4 · `material` · `text`
+> [!success] EXAMPLE-n-p1-material-electrolyte-liclo4 · `material` · `figure_caption`
 > **Entity**: [[1 M LiClO4 in EC:DMC electrolyte]]
 > **Evidence-Backed Claim**: Figure caption states a droplet of 1 M LiClO4 in EC:DMC serves as electrolyte and lithium source.
 > **Provenance** (`EXAMPLE-paper-primary` §`p-method-002` [58:144]): "A droplet of 1 M LiClO 4 in EC:DMC serves as the electrolyte and as the lithium source"
@@ -133,6 +134,18 @@ flowchart TD
 > **Entity**: [[Walid Dachraoui]]
 > **Evidence-Backed Claim**: Named corresponding author context in secondary materials.
 > **Provenance** (`EXAMPLE-paper-secondary` §`p-concl-001` [0:119]): "In this work, we have reported that fast imaging in STEM combined with in situ electrochemical liquid cell measurements"
+
+## Tier 2 — Scoped, Prior, or Inferred Nodes (2)
+
+> [!info] EXAMPLE-n-p1-concept-mosaic-model · `concept_or_theory` · `text`
+> **Entity**: [[prior mosaic SEI model]]
+> **Evidence-Backed Claim**: Primary authors cite the prior mosaic model (refs 4, 6) as matching SEI composition while contrasting its sharp-tile morphology against their operando STEM-EELS observations.
+> **Provenance** (`EXAMPLE-paper-primary` §`p-result-002` [323:449]): "The SEI that we observe has a composition that is fully consistent with that proposed by the well-known "mosaic" model (4, 6)."
+
+> [!info] EXAMPLE-n-p1-speculation-eels-libraries · `conclusion` · `text`
+> **Entity**: [[expanded EELS fingerprint libraries outlook]]
+> **Evidence-Backed Claim**: Prospective outlook: current operando STEM-EELS only detects well-known suspect compounds; expanded EELS libraries are proposed for future completeness.
+> **Provenance** (`EXAMPLE-paper-primary` §`p-concl-001` [619:796]): "Expanded libraries of EELS fingerprints would allow these methods to provide a more complete picture of the form and function of the SEI, without adding experimental complexity."
 
 ## Zotero Import Metadata
 

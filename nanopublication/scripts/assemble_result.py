@@ -74,6 +74,13 @@ def _parse_output_contract(contract: Any) -> List[Tuple[str, Any]]:
     if isinstance(contract, list):
         return [(k, None) for k in contract if isinstance(k, str)]
     if isinstance(contract, dict):
+        # Unwrap common wrapper keys (schema / fields / required_fields) cleanly
+        if isinstance(contract.get("schema"), dict) and isinstance(contract["schema"].get("properties"), dict):
+            return _parse_output_contract(contract["schema"])
+        if isinstance(contract.get("fields"), dict) and "properties" not in contract:
+            return _parse_output_contract(contract["fields"])
+        if isinstance(contract.get("required_fields"), list) and "properties" not in contract:
+            return [(rk, None) for rk in contract["required_fields"] if isinstance(rk, str)]
         props = contract.get("properties")
         if isinstance(props, dict):
             for k, spec in props.items():
@@ -132,19 +139,22 @@ def _build_evidence_items(result: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def _build_grounded_summary(result: Dict[str, Any]) -> str:
+    """Synthesize substantive evidence-backed findings (not a bare count string) for optional summary alias."""
     nanopubs = result.get("nanopubs") or []
     if not nanopubs:
         return ""
-    tts = result.get("trust_tier_summary") or {}
-    qs = result.get("quality_summary") or {}
-    sources = result.get("sources") or []
-    conflicts = result.get("conflict_clusters") or []
-    return (
-        f"Extracted {len(nanopubs)} atomic verifiable nanopublications across {len(sources) or 1} source(s) "
-        f"(Tier 1 Verified: {tts.get('tier1_verified_direct', 0)}, Tier 2 Scoped/Inferred: {tts.get('tier2_scoped_or_inferred', 0)}, "
-        f"Tier 3 Flagged: {tts.get('tier3_flagged_review', 0)}; quality hits on {qs.get('n_with_quality_hits', 0)} items; "
-        f"{len(result.get('dedup_groups') or [])} dedup groups; {len(conflicts)} conflict clusters)."
-    )
+    # Prefer clean Tier-1/Tier-2 primary findings for summary text
+    clean = [
+        np for np in nanopubs
+        if isinstance(np, dict) and str(np.get("trust_tier") or "") in {"tier1_verified_direct", "tier2_scoped_or_inferred"}
+    ] or [np for np in nanopubs if isinstance(np, dict)]
+    snippets = []
+    for np in clean[:5]:
+        loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
+        claim = str(np.get("evidence_backed_claim") or np.get("author_claim") or "").strip()
+        if claim:
+            snippets.append(f"[{loc.get('source_document_id', '?')} §{loc.get('paragraph_id', '?')}] {claim}")
+    return " ".join(snippets)
 
 
 def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, Any]) -> Any:
@@ -165,7 +175,8 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
         return result.get("conflict_clusters") or []
     if kl in {"status", "execution_status"}:
         return (result.get("run_status") or {}).get("status") or default_v
-    if kl in {"summary", "answer", "executive_summary", "synthesis", "conclusion"}:
+    # Only mirror 'summary'/'executive_summary' from actual claims; NEVER fake task-specific 'answer'/'conclusion'!
+    if kl in {"summary", "executive_summary"}:
         s = _build_grounded_summary(result)
         return s if s else default_v
     if kl in {"uncertainties", "limitations", "missing_information", "gaps"}:
@@ -183,15 +194,52 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
     return default_v
 
 
+_MANAGED_CONTRACT_ALIASES = {
+    "nanopublications", "assertions", "claims", "knowledge_units", "extracted_assertions", "items",
+    "evidence", "evidence_bindings", "provenance", "citations",
+    "quality_checks", "quality_report", "flags",
+    "dedup", "deduplication", "duplicate_groups",
+    "graph", "discourse_graph",
+    "conflicts", "contradictions",
+    "status", "execution_status",
+    "summary", "executive_summary",
+    "uncertainties", "limitations", "missing_information", "gaps",
+    "anomalies", "warnings",
+    "verification", "checks", "validation",
+    "exports", "artifacts", "output_files",
+    "documents", "papers", "references",
+    "changes", "audit_log", "changelog",
+}
+
+_ALLOW_EMPTY_COLLECTION_KEYS = {
+    "uncertainty", "uncertainties", "limitations", "missing_information", "gaps",
+    "conflicts", "contradictions", "conflict_clusters",
+    "dedup", "dedup_groups", "deduplication", "duplicate_groups",
+    "anomalies", "warnings",
+}
+
+
 def apply_output_contract(
     result: Dict[str, Any],
     case_obj: Optional[Dict[str, Any]],
     extra_fields: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    explicit_keys: set = set()
     if isinstance(extra_fields, dict):
         for k, v in extra_fields.items():
             if k != "output_contract_passthrough":
-                result[k] = v
+                if k == "uncertainty" and isinstance(v, list) and isinstance(result.get("uncertainty"), list):
+                    # Merge explicit uncertainty entries with auto-collected ones instead of clobbering
+                    existing_keys = {json.dumps(x, sort_keys=True, ensure_ascii=False) for x in result["uncertainty"]}
+                    for it in v:
+                        ik = json.dumps(it, sort_keys=True, ensure_ascii=False)
+                        if ik not in existing_keys:
+                            result["uncertainty"].append(it)
+                            existing_keys.add(ik)
+                else:
+                    result[k] = v
+                if not _is_empty_val(v):
+                    explicit_keys.add(k)
 
     if not case_obj:
         return result
@@ -209,15 +257,21 @@ def apply_output_contract(
     empty_or_null_keys: List[str] = []
     for k, default_v in parsed:
         required_keys.append(k)
-        if k not in result or _is_empty_val(result.get(k)):
+        kl = normalize_str(k)
+        # Always refresh managed semantic aliases under --merge-existing unless explicitly supplied in extra_fields
+        if k not in explicit_keys and (kl in _MANAGED_CONTRACT_ALIASES or k not in result or _is_empty_val(result.get(k))):
             mirrored = _mirror_semantic_contract_value(k, default_v, result)
-            if not _is_empty_val(mirrored):
+            if kl in _MANAGED_CONTRACT_ALIASES and (not _is_empty_val(mirrored) or isinstance(mirrored, list)):
+                result[k] = mirrored
+                mirrored_keys.append(k)
+            elif not _is_empty_val(mirrored):
                 result[k] = mirrored
                 mirrored_keys.append(k)
             elif k not in result:
                 result[k] = default_v
         v = result.get(k)
-        if _is_empty_val(v):
+        allow_empty_list = kl in _ALLOW_EMPTY_COLLECTION_KEYS and isinstance(v, list)
+        if _is_empty_val(v) and not allow_empty_list:
             empty_or_null_keys.append(k)
         else:
             populated_keys.append(k)
@@ -272,7 +326,7 @@ def build_verification_ledger(
     c6_pass = bool(sources)
 
     has_exports = bool(result.get("export_paths"))
-    c7_pass = bool(nanopubs) and (has_exports or True)
+    c7_pass = bool(nanopubs) and has_exports
 
     checks = [
         {
@@ -351,7 +405,10 @@ def collect_sources(nanopubs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         ident = src.get("identifier")
         doc_id = loc.get("source_document_id")
         key = (normalize_str(paper) or "", normalize_str(ident) or "", normalize_str(doc_id) or "")
-        if key == ("", "", "") or key in seen:
+        # Skip phantom all-unreported source entries
+        if key in {("", "", ""), ("unreported", "unreported", "unreported")} or all(
+            emptyish(v) or normalize_str(v) == "unreported" for v in (paper, src.get("authors"), src.get("year"), ident, doc_id)
+        ) or key in seen:
             continue
         seen.add(key)
         out.append(
@@ -591,10 +648,27 @@ def main() -> int:
             "csv": str(args.output_dir / "nanopubs.csv"),
         }
 
-    # Compute decoupled parse_status
+    # Compute decoupled parse_status (reading BOTH input_manifest.json AND paragraph_map.json anomalies!)
+    pmap_obj = read_json(args.work_dir / "paragraph_map.json") if (args.work_dir / "paragraph_map.json").exists() else None
     im_anoms = (im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else []
-    im_types = {str(a.get("type") or a.get("code") or "") for a in im_anoms if isinstance(a, dict)}
-    all_anom_types = im_types | {str(a.get("type") or a.get("code") or "") for a in anomalies if isinstance(a, dict)}
+    pm_anoms = (pmap_obj.get("anomalies") or []) if isinstance(pmap_obj, dict) else []
+    # Idempotently refresh PDF/parse anomalies from paragraph_map.json into run_status.anomalies
+    _managed_pm_codes = {"pdf_no_text_layer", "pdf_parse_failed", "pdf_needs_parse", "empty_segmentation"}
+    anomalies = [
+        a for a in anomalies
+        if not (isinstance(a, dict) and str(a.get("type") or a.get("code") or "") in _managed_pm_codes)
+    ]
+    for pa in pm_anoms:
+        if isinstance(pa, dict) and str(pa.get("type") or pa.get("code") or "") in _managed_pm_codes:
+            anomalies.append(dict(pa))
+    all_anom_types = (
+        {str(a.get("type") or a.get("code") or "") for a in (list(im_anoms) + list(pm_anoms) + list(anomalies)) if isinstance(a, dict)}
+    )
+    # If paragraph_map.json resolved all PDFs cleanly, do not let stale input_manifest hints pin parse_status=partial
+    if isinstance(pmap_obj, dict) and not any(
+        isinstance(pa, dict) and str(pa.get("type") or pa.get("code") or "") in _managed_pm_codes for pa in pm_anoms
+    ):
+        all_anom_types -= {"pdf_parse_failed", "pdf_no_text_layer", "pdf_needs_parse"}
     if "input_missing" in all_anom_types or "no_corpus" in all_anom_types:
         parse_status = "failed"
     elif "pdf_parse_failed" in all_anom_types or "pdf_no_text_layer" in all_anom_types or "pdf_needs_parse" in all_anom_types:
@@ -643,16 +717,20 @@ def main() -> int:
 
     empty_ck = (result.get("output_contract_passthrough") or {}).get("empty_or_null_keys") or []
     if parse_status == "failed":
-        case_status = "failed"
+        case_status = "blocked"
     elif args.partial or not result.get("nanopubs"):
         case_status = "blocked" if parse_status == "partial" else "incomplete"
-    elif empty_ck:
+    elif status in {"unknowable", "refused"}:
+        case_status = "blocked"
+    elif status == "partial" or parse_status == "partial" or empty_ck or prov_errors > 0:
         case_status = "incomplete"
     else:
         case_status = "complete"
     result["run_status"]["case_status"] = case_status
     if empty_ck:
         result["run_status"]["unfilled_contract_keys"] = empty_ck
+    else:
+        result["run_status"].pop("unfilled_contract_keys", None)
 
     append_change(result, f"assemble status={status} case_status={case_status} reason={reason}")
 

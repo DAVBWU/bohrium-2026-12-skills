@@ -18,6 +18,7 @@ from common import (
     extract_epistemic_profile,
     infer_citation_stance,
     load_list_any,
+    load_relation_defaults_and_aliases,
     normalize_str,
     read_json,
     short_quote,
@@ -107,9 +108,12 @@ def _normalize_draft_keys(
     nodes: List[Dict[str, Any]],
     edges: List[Dict[str, Any]],
     auth_meta_by_sid: Optional[Dict[str, Dict[str, Any]]] = None,
+    para_map: Optional[Dict[str, Any]] = None,
 ) -> None:
-    """Normalize common LLM draft field aliases and strictly hydrate missing per-source metadata (never crossing papers)."""
+    """Normalize common LLM draft field aliases and strictly hydrate missing per-source metadata, PDF pages, and default edge directions."""
     meta_map = auth_meta_by_sid or {}
+    by_doc = (para_map or {}).get("by_document") if isinstance(para_map, dict) else {}
+    rel_defaults, _ = load_relation_defaults_and_aliases()
     for idx, n in enumerate(nodes, start=1):
         if not isinstance(n, dict):
             continue
@@ -125,11 +129,15 @@ def _normalize_draft_keys(
             n["quote"] = str(n.get("evidence") or n.get("snippet"))
         if not n.get("normalized_label") and n.get("surface_form"):
             n["normalized_label"] = n["surface_form"]
-        # Hydrate missing source_metadata strictly from THIS node's exact source_id in corpus-manifest
         sid = str(n.get("source_id") or "")
+        pid = str(n.get("paragraph_id") or "")
+        p_rec = (by_doc.get(sid) or {}).get(pid) if isinstance(by_doc, dict) else None
+        if emptyish(n.get("page")):
+            n["page"] = str(p_rec.get("page")) if (isinstance(p_rec, dict) and not emptyish(p_rec.get("page"))) else "unreported"
+        # Hydrate missing source_metadata strictly from THIS node's exact source_id in corpus-manifest (skipping all-unreported stubs)
         if sid and sid in meta_map:
             sm = n.get("source_metadata")
-            if not isinstance(sm, dict) or not any(sm.get(k) for k in ("identifier", "doi", "paper", "title")):
+            if not isinstance(sm, dict) or not any(not emptyish(sm.get(k)) for k in ("identifier", "doi", "paper", "title")):
                 m = meta_map[sid]
                 n["source_metadata"] = {
                     "paper": m.get("title") or m.get("paper") or "unreported",
@@ -162,6 +170,14 @@ def _normalize_draft_keys(
             e["source_id"] = str(e.get("source_document_id") or e.get("doc_id"))
         if not e.get("quote") and (e.get("evidence") or e.get("snippet")):
             e["quote"] = str(e.get("evidence") or e.get("snippet"))
+        esid = str(e.get("source_id") or "")
+        epid = str(e.get("paragraph_id") or "")
+        ep_rec = (by_doc.get(esid) or {}).get(epid) if isinstance(by_doc, dict) else None
+        if emptyish(e.get("page")):
+            e["page"] = str(ep_rec.get("page")) if (isinstance(ep_rec, dict) and not emptyish(ep_rec.get("page"))) else "unreported"
+        if emptyish(e.get("direction")):
+            rel_norm = normalize_str(e.get("relation_type"))
+            e["direction"] = rel_defaults.get(rel_norm, "subject_to_object")
 
 
 def resolve(
@@ -171,7 +187,7 @@ def resolve(
     para_map: Optional[Dict[str, Any]] = None,
     auth_meta_by_sid: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    _normalize_draft_keys(nodes, edges, auth_meta_by_sid=auth_meta_by_sid)
+    _normalize_draft_keys(nodes, edges, auth_meta_by_sid=auth_meta_by_sid, para_map=para_map)
     abbr_index = mine_abbreviations(para_map or {})
     alignment = [dict(a) for a in (existing_alignment or []) if isinstance(a, dict)]
     logged_pairs: Set[Tuple[str, str]] = set()
@@ -337,6 +353,78 @@ def resolve(
     }
 
 
+def _pick_input_path(explicit: Optional[Path], shard_dir: Path, draft_file: Path) -> Path:
+    """Prefer non-empty shard dir ONLY when newer than draft_file (prevents empty-dir wipe AND prevents stale shards clobbering Step 5 draft edits)."""
+    if explicit is not None:
+        return explicit
+    shards = [p for p in shard_dir.glob("*.json") if p.is_file()] if shard_dir.is_dir() else []
+    if shards:
+        if draft_file.is_file():
+            newest_shard = max(p.stat().st_mtime for p in shards)
+            if draft_file.stat().st_mtime >= newest_shard:
+                return draft_file
+        return shard_dir
+    return draft_file
+
+
+def _collapse_same_paper_merges(
+    nodes: List[Dict[str, Any]],
+    edges: List[Dict[str, Any]],
+    alignment: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Actually deduplicate same-paper merged alias nodes, absorb into canonical node.aliases, and rewire edges."""
+    node_by_id = {str(n.get("node_id") or ""): n for n in nodes if isinstance(n, dict) and n.get("node_id")}
+    redirect: Dict[str, str] = {}
+    collapsed: List[Dict[str, Any]] = []
+    for a in alignment or []:
+        if not isinstance(a, dict) or normalize_str(a.get("decision")) != "merged":
+            continue
+        lid = str(a.get("left_node_id") or "")
+        rid = str(a.get("right_node_id") or "")
+        ln, rn = node_by_id.get(lid), node_by_id.get(rid)
+        if not ln or not rn or lid == rid:
+            continue
+        if str(ln.get("source_id") or "") != str(rn.get("source_id") or ""):
+            continue
+        if _differing_instance_dims(ln, rn):
+            continue
+        # Keep the node with longer normalized/surface form as canonical
+        l_score = len(str(ln.get("surface_form") or ""))
+        r_score = len(str(rn.get("surface_form") or ""))
+        canon_id, absorbed_id = (lid, rid) if l_score >= r_score else (rid, lid)
+        while canon_id in redirect:
+            canon_id = redirect[canon_id]
+        if absorbed_id == canon_id or absorbed_id in redirect:
+            continue
+        redirect[absorbed_id] = canon_id
+        canon_n = node_by_id[canon_id]
+        abs_n = node_by_id[absorbed_id]
+        aliases = list(canon_n.get("aliases") or [])
+        for cand in (abs_n.get("surface_form"), abs_n.get("normalized_label")):
+            if cand and cand != canon_n.get("surface_form") and cand not in aliases:
+                aliases.append(str(cand))
+        canon_n["aliases"] = aliases
+        canon_n["absorbed_node_ids"] = sorted(set(canon_n.get("absorbed_node_ids") or []) | {absorbed_id})
+        a["canonical_node_id"] = canon_id
+        a["absorbed_node_id"] = absorbed_id
+        collapsed.append({"canonical_node_id": canon_id, "absorbed_node_id": absorbed_id})
+
+    if not redirect:
+        return nodes, edges, collapsed
+
+    kept_nodes = [n for n in nodes if str(n.get("node_id") or "") not in redirect]
+    for e in edges:
+        if not isinstance(e, dict):
+            continue
+        sid = str(e.get("subject_id") or "")
+        oid = str(e.get("object_id") or "")
+        if sid in redirect:
+            e["subject_id"] = redirect[sid]
+        if oid in redirect:
+            e["object_id"] = redirect[oid]
+    return kept_nodes, edges, collapsed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Resolve entities, mine abbreviations, normalize predicates, and detect temporal drift")
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
@@ -344,12 +432,13 @@ def main() -> int:
     ap.add_argument("--edges", type=Path, default=None)
     ap.add_argument("--alignment", type=Path, default=None)
     ap.add_argument("--paragraph-map", type=Path, default=None)
-    ap.add_argument("--auto-append-alignment", action="store_true", help="Append auto-detected candidates into alignment_log.json (off by default to keep curated alignments pristine)")
+    ap.add_argument("--auto-append-alignment", action="store_true", help="Append auto-detected candidates into alignment_log.json")
+    ap.add_argument("--collapse-merges", action="store_true", help="Collapse verified same-paper merged duplicate nodes and rewire edges")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
 
-    nodes_p = args.nodes or (args.work_dir / "nodes" if (args.work_dir / "nodes").is_dir() else args.work_dir / "nodes_draft.json")
-    edges_p = args.edges or (args.work_dir / "edges" if (args.work_dir / "edges").is_dir() else args.work_dir / "edges_draft.json")
+    nodes_p = _pick_input_path(args.nodes, args.work_dir / "nodes", args.work_dir / "nodes_draft.json")
+    edges_p = _pick_input_path(args.edges, args.work_dir / "edges", args.work_dir / "edges_draft.json")
     align_p = args.alignment or (args.work_dir / "alignment_log.json")
     pmap_p = args.paragraph_map or (args.work_dir / "paragraph_map.json")
 
@@ -371,21 +460,48 @@ def main() -> int:
                         auth_meta_by_sid[sid] = d
 
     res = resolve(nodes, edges, alignment, para_map, auth_meta_by_sid=auth_meta_by_sid)
-    write_json(args.work_dir / "nodes_draft.json", {"nodes": res["nodes"]})
-    write_json(args.work_dir / "edges_draft.json", {"edges": res["edges"]})
+    out_nodes, out_edges = res["nodes"], res["edges"]
+    collapsed: List[Dict[str, Any]] = []
+    if args.collapse_merges and out_nodes:
+        out_nodes, out_edges, collapsed = _collapse_same_paper_merges(out_nodes, out_edges, res["alignment_log"])
+
+    # Safety guard: never overwrite a non-empty nodes_draft.json with empty list
+    if out_nodes or not (args.work_dir / "nodes_draft.json").exists():
+        write_json(args.work_dir / "nodes_draft.json", {"nodes": out_nodes})
+    if out_edges or not (args.work_dir / "edges_draft.json").exists():
+        write_json(args.work_dir / "edges_draft.json", {"edges": out_edges})
+
+    # Always append high-confidence auto-detected candidates (same-paper merges + cross-paper distinctions/drift)
     if args.auto_append_alignment or not align_p.exists():
         write_json(args.work_dir / "alignment_log.json", {"alignment_log": res["alignment_log"]})
+    else:
+        cur_align = [dict(a) for a in alignment]
+        auto_useful = [
+            a for a in res["alignment_log"]
+            if a.get("auto_detected") and (
+                a.get("conflict_kind") in {"different_physical_instance", "temporal_concept_drift"}
+                or normalize_str(a.get("decision")) == "merged"
+            )
+        ]
+        if auto_useful:
+            cur_align.extend(auto_useful)
+            write_json(args.work_dir / "alignment_log.json", {"alignment_log": cur_align})
+
+    redirects = {c["absorbed_node_id"]: c["canonical_node_id"] for c in collapsed if isinstance(c, dict) and c.get("absorbed_node_id") and c.get("canonical_node_id")}
+    summary = {**res["summary"], "n_nodes_collapsed": len(collapsed)}
     write_json(
         args.work_dir / "entity_resolution_report.json",
         {
-            "summary": res["summary"],
+            "summary": summary,
             "abbreviations_mined": res["abbreviations_mined"],
             "normalized_predicates": res["normalized_predicates"],
             "temporal_drift_alerts": res["temporal_drift_alerts"],
+            "collapsed_merges": collapsed,
+            "node_id_redirects": redirects,
             "candidate_alignments": [a for a in res["alignment_log"] if a.get("auto_detected")],
         },
     )
-    print(json.dumps({"wrote": str(args.work_dir / "entity_resolution_report.json"), **res["summary"]}, ensure_ascii=False))
+    print(json.dumps({"wrote": str(args.work_dir / "entity_resolution_report.json"), **summary}, ensure_ascii=False))
     return 0
 
 

@@ -797,6 +797,378 @@ class TestNanopubSkill(unittest.TestCase):
             rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
             self.assertIn("Automated Verification Ledger (`7/7` passed)", rep_md)
 
+    def test_16_false_positive_guards_and_universal_draft_normalization(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            (in_dir / "case.json").write_text(
+                json.dumps(
+                    {
+                        "case_id": "NP-GUARD-16",
+                        "documents": [{"source_document_id": "BIO1", "path": "paper.md"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (in_dir / "paper.md").write_text(
+                "# Synthetic Clinical Trial of Compound K\n\n"
+                "Authors: J. Doe; M. Smith (2026). DOI: 10.1000/bio.2026.16\n\n"
+                "## Methods\n\n"
+                "All 48 patients (including 19 never-smokers) were randomized to Compound K or placebo and evaluated at 24 h and 48 h.\n\n"
+                "## Results\n\n"
+                "In patients with elevated baseline lactate, Compound K decreased serum IL-6 by 31% (p = 0.004) and accelerated dermal wound healing at 24 h and 48 h.\n",
+                encoding="utf-8",
+            )
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            self.assertTrue((work_dir / "corpus_outline.md").exists())
+            self.assertTrue((work_dir / "document_sources.json").exists())
+
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            doc_paras = pmap["by_document"]["BIO1"]
+            pid_res = next(pid for pid, rec in doc_paras.items() if "wound healing" in rec["text"])
+            pid_meth = next(pid for pid, rec in doc_paras.items() if "All 48 patients" in rec["text"])
+
+            # Create an EMPTY /work/nanopubs dir AND write compact draft (missing source, using synonym 'reduces') to nanopubs_draft.json
+            (work_dir / "nanopubs").mkdir(parents=True, exist_ok=True)
+            compact_draft = {
+                "nanopubs": [
+                    {
+                        "nanopub_id": "NP-GUARD-16:np001",
+                        "author_claim": "In patients with elevated baseline lactate (n = 48 cohort), Compound K decreased serum IL-6 by 31% (p = 0.004).",
+                        "evidence_backed_claim": "In patients with elevated baseline lactate from the n = 48 cohort, Compound K decreased serum IL-6 by 31% (p = 0.004).",
+                        "claim_scope": "n = 48 randomized cohort, elevated baseline lactate",
+                        "subject": "Compound K",
+                        "relation_type": "reduces",
+                        "object": "serum IL-6 (-31%, p = 0.004)",
+                        "minimal_evidence": "In patients with elevated baseline lactate, Compound K decreased serum IL-6 by 31% (p = 0.004)",
+                        "source_document_id": "BIO1",
+                        "paragraph_id": pid_res,
+                    },
+                    {
+                        "nanopub_id": "NP-GUARD-16:np002",
+                        "author_claim": "Compound K accelerated dermal wound healing at 24 h and 48 h.",
+                        "evidence_backed_claim": "Compound K accelerated dermal wound healing at 24 h and 48 h.",
+                        "claim_scope": "evaluated at 24 h and 48 h",
+                        "subject": "Compound K",
+                        "relation_type": "enhances",
+                        "object": "dermal wound healing at 24 h and 48 h",
+                        "minimal_evidence": "accelerated dermal wound healing at 24 h and 48 h.",
+                        "source_document_id": "BIO1",
+                        "paragraph_id": pid_res,
+                    },
+                    {
+                        "nanopub_id": "NP-GUARD-16:np003",
+                        "author_claim": "All 48 patients (including 19 never-smokers) were randomized to Compound K or placebo.",
+                        "evidence_backed_claim": "All 48 patients (including 19 never-smokers) were randomized to Compound K or placebo.",
+                        "claim_scope": "n = 48 cohort",
+                        "subject": "trial cohort",
+                        "relation_type": "shows",
+                        "object": "randomization of all 48 patients (19 never-smokers)",
+                        "minimal_evidence": "All 48 patients (including 19 never-smokers) were randomized to Compound K or placebo",
+                        "source_document_id": "BIO1",
+                        "paragraph_id": pid_meth,
+                    },
+                ]
+            }
+            (work_dir / "nanopubs_draft.json").write_text(json.dumps(compact_draft), encoding="utf-8")
+
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--nanopubs", str(work_dir / "nanopubs"),
+                    "--case", str(in_dir / "case.json"),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--status", "success",
+                    "--reason", "guard_and_hydration_test",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            self.assertEqual(len(res["nanopubs"]), 3)
+            # Synonym canonicalization check
+            rels = [x["relation_type"] for x in res["nanopubs"]]
+            self.assertEqual(rels, ["decreases", "increases", "reports"])
+            # Zero false-positive quality hits across all 3 real-paper traps
+            self.assertEqual(res["quality_summary"]["n_with_quality_hits"], 0, res["nanopubs"])
+            # Source metadata auto-hydrated from document_sources.json (no all-unreported phantom)
+            self.assertTrue(res["sources"], "sources should be hydrated")
+            self.assertIn("10.1000/bio.2026.16", res["sources"][0]["identifier"])
+            # All 3 should achieve Tier 1 verified direct (cross-paragraph n=48 is non-demoting warning)
+            self.assertEqual(res["trust_tier_summary"]["tier1_verified_direct"], 3, res["trust_tier_summary"])
+            # Report includes full verifiable cards for Tier 1/2
+            rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
+            self.assertIn("## 7. Verified & Scoped Assertion Cards (Tier 1 & Tier 2)", rep_md)
+            self.assertIn("NP-GUARD-16:np001", rep_md)
+
+        # Also verify the 20-assertion local synthetic benchmark passes 20/20
+        p_bm = _run_script("eval_benchmark.py", [])
+        self.assertEqual(p_bm.returncode, 0, f"Benchmark failed:\n{p_bm.stdout}\n{p_bm.stderr}")
+
+    def test_17_pass2_p0_regressions(self) -> None:
+        vocab = common.load_relation_vocab()
+
+        # 1. Base-form verb polarity ('increase', 'reduce', 'improve') MUST match!
+        self.assertIn("up", common.evidence_polarities("Object-relative clauses therefore increase go-past time."))
+        self.assertIn("down", common.evidence_polarities("Compound X may reduce serum IL-6."))
+        self.assertIn("up", common.evidence_polarities("Method A can improve recall."))
+
+        # 2. Clinical trial & CS false-positive guards (0 false hits!) + dropped preliminary/may DOES hit!
+        clean_cases = [
+            {
+                "nanopub_id": "FP:1",
+                "author_claim": "Primary endpoint occurred in 34.2% of the Drug X group and 41.5% of the placebo group (p = 0.01).",
+                "evidence_backed_claim": "Primary endpoint occurred in 34.2% of the Drug X group and 41.5% of the placebo group (p = 0.01).",
+                "claim_scope": "randomized trial, n = 400",
+                "claim_overbroad": {"value": "no", "reason": "Scoped."},
+                "statement_type": "own_finding",
+                "subject": "Drug X",
+                "object": "primary endpoint (34.2% vs 41.5%)",
+                "relation_type": "decreases",
+                "relation_direction": "subject_to_object",
+                "minimal_evidence": "Primary endpoint occurred in 34.2% of the Drug X group and 41.5% of the placebo group (p = 0.01).",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "RCT", "authors": "A. One", "year": "2026", "version": "v1", "identifier": "10.1/a"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+            {
+                "nanopub_id": "FP:2",
+                "author_claim": "Mean systolic blood pressure was 148 mmHg (SD 12) in the Drug X arm and 147 mmHg (SD 11) in the placebo arm.",
+                "evidence_backed_claim": "Mean systolic blood pressure was 148 mmHg (SD 12) in the Drug X arm and 147 mmHg (SD 11) in the placebo arm.",
+                "claim_scope": "baseline arm comparison",
+                "claim_overbroad": {"value": "no", "reason": "Scoped."},
+                "statement_type": "own_finding",
+                "subject": "systolic blood pressure",
+                "object": "148 mmHg vs 147 mmHg",
+                "relation_type": "compares",
+                "relation_direction": "undirected",
+                "minimal_evidence": "Mean systolic blood pressure was 148 mmHg (SD 12) in the Drug X arm and 147 mmHg (SD 11) in the placebo arm.",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "RCT", "authors": "A. One", "year": "2026", "version": "v1", "identifier": "10.1/a"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+            {
+                "nanopub_id": "FP:3",
+                "author_claim": "Adverse events were comparable between Drug X (14.2%) and placebo (13.8%, p = 0.78).",
+                "evidence_backed_claim": "Adverse events were comparable between Drug X (14.2%) and placebo (13.8%, p = 0.78).",
+                "claim_scope": "safety population",
+                "claim_overbroad": {"value": "no", "reason": "Scoped."},
+                "statement_type": "own_finding",
+                "subject": "Drug X",
+                "object": "adverse event rate vs placebo",
+                "relation_type": "compares",
+                "relation_direction": "undirected",
+                "minimal_evidence": "Adverse events were comparable between Drug X (14.2%) and placebo (13.8%, p = 0.78).",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "RCT", "authors": "A. One", "year": "2026", "version": "v1", "identifier": "10.1/a"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+            {
+                "nanopub_id": "FP:4",
+                "author_claim": "On ImageNet-1K, Model X reaches 84.6% top-1 accuracy, outperforming prior state-of-the-art baselines by 2.4%.",
+                "evidence_backed_claim": "On ImageNet-1K, Model X reaches 84.6% top-1 accuracy, outperforming prior state-of-the-art baselines by 2.4%.",
+                "claim_scope": "ImageNet-1K validation split",
+                "claim_overbroad": {"value": "no", "reason": "Scoped to ImageNet-1K."},
+                "statement_type": "own_finding",
+                "subject": "Model X",
+                "object": "prior state-of-the-art baselines (+2.4% top-1 accuracy)",
+                "relation_type": "outperforms",
+                "relation_direction": "subject_to_object",
+                "minimal_evidence": "On ImageNet-1K, Model X reaches 84.6% top-1 accuracy, outperforming prior state-of-the-art baselines by 2.4%.",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "Vision Paper", "authors": "B. Two", "year": "2026", "version": "v1", "identifier": "10.1/b"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+            {
+                "nanopub_id": "FP:5",
+                "author_claim": "Drug X 10 mg every 12 hours reduced LDL-C by 14% in an exploratory cohort.",
+                "evidence_backed_claim": "Drug X 10 mg every 12 hours reduced LDL-C by 14% in an exploratory cohort.",
+                "claim_scope": "exploratory cohort, 10 mg every 12 hours",
+                "claim_overbroad": {"value": "no", "reason": "Scoped."},
+                "statement_type": "own_finding",
+                "subject": "Drug X",
+                "object": "LDL-C (-14%)",
+                "relation_type": "decreases",
+                "relation_direction": "subject_to_object",
+                "minimal_evidence": "Compared with atorvastatin 20 mg, Drug X reduced LDL-C by 14% in this exploratory analysis.",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "Lipid RCT", "authors": "C. Three", "year": "2026", "version": "v1", "identifier": "10.1/c"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+            {
+                "nanopub_id": "FP:6",
+                "author_claim": "Exercise training increased VO2max by 3.4 mL/kg/min in older patients.",
+                "evidence_backed_claim": "Exercise training increased VO2max by 3.4 mL/kg/min in older patients.",
+                "claim_scope": "older patients",
+                "claim_overbroad": {"value": "no", "reason": "Scoped."},
+                "statement_type": "own_finding",
+                "subject": "exercise training",
+                "object": "VO2max (+3.4 mL/kg/min)",
+                "relation_type": "increases",
+                "relation_direction": "subject_to_object",
+                "minimal_evidence": "Older patients achieved a 3.4 mL/kg/min gain in VO2max (p = 0.002).",
+                "evidence_type": "direct_evidence",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "source": {"paper": "Exercise RCT", "authors": "D. Four", "year": "2026", "version": "v1", "identifier": "10.1/d"},
+                "confidence": "reported",
+                "confidence_rationale": "Direct.",
+            },
+        ]
+        for np in clean_cases:
+            hits = [f["code"] for f in quality_check.evaluate_nanopub(np, vocab) if f["hit"]]
+            self.assertEqual(hits, [], f"False positive on {np['nanopub_id']}: {hits}")
+
+        # Dropped preliminary/may hedge MUST trigger hedge_or_context_lost
+        dropped_hedge = {
+            "nanopub_id": "DH:1",
+            "author_claim": "Protein P inhibits tumor growth.",
+            "evidence_backed_claim": "Protein P inhibits tumor growth.",
+            "claim_scope": "preclinical",
+            "claim_overbroad": {"value": "no", "reason": "Test."},
+            "statement_type": "own_finding",
+            "subject": "Protein P",
+            "object": "tumor growth",
+            "relation_type": "inhibits",
+            "relation_direction": "subject_to_object",
+            "minimal_evidence": "These preliminary findings suggest that Protein P may inhibit tumor growth.",
+            "evidence_type": "direct_evidence",
+            "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+            "source": {"paper": "Bio Paper", "authors": "E. Five", "year": "2026", "version": "v1", "identifier": "10.1/e"},
+            "confidence": "reported",
+            "confidence_rationale": "Test.",
+        }
+        dh_hits = [f["code"] for f in quality_check.evaluate_nanopub(dropped_hedge, vocab) if f["hit"]]
+        self.assertIn("hedge_or_context_lost", dh_hits)
+
+        # 3. APA leading-dot decimals (p = .001), COVID-19/IL-6/Phase 3, and PDF wrap char_span
+        pmap_apa = {
+            "by_document": {
+                "D1": {
+                    "p1": {
+                        "text": "In Phase 3 COVID-19 patients, Drug A lowered\nIL-6 significantly (p = .001, r = -.21).",
+                        "section": "Results",
+                    }
+                }
+            }
+        }
+        np_apa = [
+            {
+                "nanopub_id": "APA:1",
+                "evidence_backed_claim": "In Phase 3 COVID-19 patients, Drug A lowered IL-6 (p = 0.001, r = -0.21).",
+                "minimal_evidence": "Drug A lowered IL-6 significantly (p = .001, r = -.21).",
+                "evidence_type": "direct_evidence",
+                "confidence": "reported",
+                "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+                "quality_flags": [],
+            }
+        ]
+        pv_apa = verify_provenance.verify(np_apa, pmap_apa)
+        self.assertTrue(pv_apa["ok"], pv_apa["issues"])
+        self.assertIsNotNone(pv_apa["by_nanopub_id"]["APA:1"]["provenance_detail"]["char_span"])
+
+        # 4. End-to-end: JATS XML author/pub-date/Abstract-Methods + Step 1 -> Step 4 -> Step 5 contract refresh + empty conflicts:[] + Uncertainty MD rendering + --notes hydration
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            (in_dir / "case.json").write_text(
+                json.dumps(
+                    {
+                        "case_id": "NP-P2-17",
+                        "output_contract": {
+                            "type": "object",
+                            "properties": {
+                                "case_id": {"type": "string"},
+                                "assertions": {"type": "array"},
+                                "status": {"type": "string"},
+                                "conflicts": {"type": "array"},
+                                "uncertainties": {"type": "array"},
+                            },
+                            "required": ["case_id", "assertions", "status", "conflicts", "uncertainties"],
+                        },
+                        "documents": [{"source_document_id": "JATS1", "path": "paper.xml"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (in_dir / "paper.xml").write_text(
+                '<article><front><article-meta>'
+                '<article-id pub-id-type="doi">10.1000/jats.2024</article-id>'
+                '<title-group><article-title>JATS Metadata Trial</article-title></title-group>'
+                '<contrib-group><contrib contrib-type="author"><name><surname>Lin</surname><given-names>Wei</given-names></name></contrib></contrib-group>'
+                '<history><date date-type="received"><year>2023</year></date></history>'
+                '<pub-date pub-type="epub"><year>2024</year></pub-date>'
+                '<abstract><sec><title>Methods</title><p id="abs_m">Randomized 40 patients in brief abstract methods.</p></sec></abstract>'
+                '</article-meta></front><body>'
+                '<sec><title>Methods</title><p id="body_m">Detailed study protocol: 40 adult participants were randomized to Drug Z or control in a blinded trial.</p></sec>'
+                '<sec><title>Results</title><p id="body_r">Drug Z reduced blood pressure by 8 mmHg (p = .003).</p></sec>'
+                '</body></article>',
+                encoding="utf-8",
+            )
+            _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            ds = common.read_json(work_dir / "document_sources.json")["JATS1"]
+            self.assertEqual(ds["year"], "2024")
+            self.assertIn("Wei Lin", ds["authors"])
+            self.assertEqual(ds["paper"], "JATS Metadata Trial")
+
+            # Step 1 partial stub -> status="partial"
+            _run_script("assemble_result.py", ["--case", str(in_dir / "case.json"), "--partial", "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--no-export"])
+            stub = common.read_json(out_dir / "result.json")
+            self.assertEqual(stub["status"], "partial")
+
+            # Step 4 via --notes (testing --notes doc_sources hydration & 'uses' -> 'measures')
+            notes_p = work_dir / "notes.json"
+            notes_p.write_text(
+                json.dumps(
+                    {
+                        "notes": [
+                            {
+                                "claim": "Drug Z decreased blood pressure by 8 mmHg (p = 0.003).",
+                                "evidence": "Drug Z reduced blood pressure by 8 mmHg (p = .003).",
+                                "relation_type": "decreases",
+                                "source_document_id": "JATS1",
+                                "paragraph_id": "body_r",
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            p4 = _run_script("run_checks.py", ["--notes", str(notes_p), "--case", str(in_dir / "case.json"), "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--status", "success"])
+            self.assertEqual(p4.returncode, 0, f"{p4.stdout}\n{p4.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            # Step 1 status="partial" MUST have refreshed to "success" under --merge-existing!
+            self.assertEqual(res["status"], "success")
+            self.assertEqual(len(res["assertions"]), 1)
+            # Empty conflicts: [] MUST NOT fail contract_coverage or downgrade case_status!
+            self.assertTrue(res["output_contract_passthrough"]["all_keys_populated"], res["output_contract_passthrough"])
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            self.assertTrue(res["verification"]["overall_pass"])
+            # Method anchor MUST pick body_m, NOT abstract abs_m!
+            anchors = [a["paragraph_id"] for a in res["nanopubs"][0]["provenance_detail"]["method_anchors"]]
+            self.assertIn("body_m", anchors)
+            self.assertNotIn("abs_m", anchors)
+            # Check report has ZERO broken '- **[boundary]** —' lines
+            rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
+            self.assertNotIn("**[boundary]** —", rep_md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

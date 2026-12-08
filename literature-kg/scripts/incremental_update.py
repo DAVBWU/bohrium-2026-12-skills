@@ -310,7 +310,93 @@ def main() -> int:
         "retraction_alerts": retraction_alerts,
     }
     write_json(args.work_dir / "evolution_and_conflicts.json", evolution)
-    print(json.dumps({"mode": "analyze", "n_conflict_clusters": len(clusters), "n_retraction_alerts": len(retraction_alerts)}, ensure_ascii=False))
+
+    # Auto-generate (or refresh on Step 5 re-runs) primary -> secondary incremental_update_log.json on multi-paper runs
+    inc_p = args.work_dir / "incremental_update_log.json"
+    distinct_sources = []
+    for n in nodes:
+        sid = str(n.get("source_id") or "")
+        if sid and sid not in distinct_sources:
+            distinct_sources.append(sid)
+    can_write_auto = True
+    if inc_p.exists():
+        try:
+            existing_inc = read_json(inc_p)
+            if isinstance(existing_inc, dict) and existing_inc.get("mode") != "primary_to_secondary_incremental_audit":
+                can_write_auto = False  # preserve explicit --base-graph incremental batch log
+        except Exception:
+            can_write_auto = True
+    if can_write_auto and len(distinct_sources) >= 2:
+        im_p = args.work_dir / "input_manifest.json"
+        pm_p = args.work_dir / "primary_meta.json"
+        primary_sid = ""
+        if pm_p.exists():
+            pm = read_json(pm_p)
+            if isinstance(pm, dict) and pm.get("source_id"):
+                primary_sid = str(pm["source_id"])
+        if not primary_sid and im_p.exists():
+            im = read_json(im_p)
+            for d in (im.get("authoritative_documents") or []) if isinstance(im, dict) else []:
+                if isinstance(d, dict) and normalize_str(d.get("role")) == "primary":
+                    primary_sid = str(d.get("source_id") or d.get("id") or "")
+                    break
+        if not primary_sid or primary_sid not in distinct_sources:
+            primary_sid = distinct_sources[0]
+        added_sids = [s for s in distinct_sources if s != primary_sid]
+        base_nids = [str(n["node_id"]) for n in nodes if str(n.get("source_id") or "") == primary_sid and n.get("node_id")]
+        added_nids = [str(n["node_id"]) for n in nodes if str(n.get("source_id") or "") in added_sids and n.get("node_id")]
+        base_eids = [str(e["edge_id"]) for e in edges if str(e.get("source_id") or "") == primary_sid and e.get("edge_id")]
+        added_eids = [str(e["edge_id"]) for e in edges if str(e.get("source_id") or "") in added_sids and e.get("edge_id")]
+        align_list, _ = load_list_any(args.work_dir / "alignment_log.json", "alignment_log")
+        n_by_id = {str(n.get("node_id") or ""): n for n in nodes if n.get("node_id")}
+
+        def _is_cross_paper_align(a: Dict[str, Any]) -> bool:
+            sids: Set[str] = set()
+            ls = str((n_by_id.get(str(a.get("left_node_id") or "")) or {}).get("source_id") or "").strip()
+            rs = str((n_by_id.get(str(a.get("right_node_id") or "")) or {}).get("source_id") or "").strip()
+            if ls:
+                sids.add(ls)
+            if rs:
+                sids.add(rs)
+            for loc in a.get("evidence_locators") or []:
+                if isinstance(loc, dict):
+                    es = str(loc.get("source_id") or "").strip()
+                    if es:
+                        sids.add(es)
+            return len(sids) >= 2
+
+        cross_aligns = [a for a in align_list if isinstance(a, dict) and _is_cross_paper_align(a)]
+        within_aligns = [a for a in align_list if isinstance(a, dict) and not _is_cross_paper_align(a)]
+        auto_log = {
+            "mode": "primary_to_secondary_incremental_audit",
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "base_source_ids": [primary_sid],
+            "added_source_ids": added_sids,
+            "preserved_existing_node_count": len(base_nids),
+            "preserved_existing_edge_count": len(base_eids),
+            "preserved_base_node_ids": base_nids,
+            "added_node_count": len(added_nids),
+            "added_edge_count": len(added_eids),
+            "added_node_ids": added_nids,
+            "added_edge_ids": added_eids,
+            "within_paper_alignment_summary": {
+                "merged": sum(1 for a in within_aligns if normalize_str(a.get("decision")) == "merged"),
+                "not_merged": sum(1 for a in within_aligns if normalize_str(a.get("decision")) == "not_merged"),
+                "deferred": sum(1 for a in within_aligns if normalize_str(a.get("decision")) == "deferred"),
+            },
+            "cross_paper_alignment_summary": {
+                "merged": sum(1 for a in cross_aligns if normalize_str(a.get("decision")) == "merged"),
+                "not_merged": sum(1 for a in cross_aligns if normalize_str(a.get("decision")) == "not_merged"),
+                "deferred": sum(1 for a in cross_aligns if normalize_str(a.get("decision")) == "deferred"),
+            },
+            "gate_rejected_edges_count": len(rejected or []),
+            "conflict_clusters_count": len(clusters),
+            "retraction_propagation_alerts": retraction_alerts,
+            "policy": "Existing primary-paper node_ids and edge_ids are preserved unchanged; added secondary-paper entities are linked via explicit alignment_log and comparability gates.",
+        }
+        write_json(inc_p, auto_log)
+
+    print(json.dumps({"mode": "analyze", "n_conflict_clusters": len(clusters), "n_retraction_alerts": len(retraction_alerts), "incremental_log_written": inc_p.exists()}, ensure_ascii=False))
     return 0
 
 

@@ -28,11 +28,14 @@ from common import (
     detect_hedges,
     emptyish,
     ensure_dir,
+    evidence_polarities,
     extract_epistemic_profile,
+    find_overbroad_universal_booster,
     has_nonsignificant_p_value,
     infer_assertion_paradigm,
     infer_discourse_role,
     load_nanopubs_any,
+    load_pipeline_config,
     load_relation_vocab,
     looks_compound,
     normalize_str,
@@ -121,13 +124,13 @@ ABSOLUTE_OUTCOME = re.compile(
 OVERCLAIM_CUE = re.compile(
     r"(?:"
     r"\bcures?\b|"
-    r"\bheal(?:s|ed|ing)?\b|"
+    r"\bcompletely\s+heals?\b|"
     r"\beradicat(?:e|es|ed|ing|ion)\b|"
     r"\bcurative\b|"
     r"\brevolutionar(?:y|ies)\b|"
     r"\bbreakthroughs?\b|"
-    r"\bSOTA\b|"
-    r"\bstate(?:\s+|-)of(?:\s+|-)the(?:\s+|-)art\b|"
+    r"(?<!prior\s)(?<!existing\s)(?<!previous\s)(?<!current\s)\bSOTA\b|"
+    r"(?<!prior\s)(?<!existing\s)(?<!previous\s)(?<!current\s)\bstate(?:\s+|-)of(?:\s+|-)the(?:\s+|-)art\b|"
     r"\bworldwide\b|"
     r"\bglobally\b|"
     r"\bglobal\s+(?:standard|replacement|replace|adoption|use|practice)\b|"
@@ -149,7 +152,7 @@ MEASURED_RESULT = re.compile(
     r"\bn\s*=\s*\d+|"
     r"\b(?:p|t|f|d)\s*[=<>]|"
     r"\b(?:mean|median|sd|se)\b|"
-    r"\d+(?:\.\d+)?\s*(?:%|ms|hz|mm|mg)\b|"
+    r"\d+(?:\.\d+)?\s*(?:%|(?:ms|hz|mm|mg|mmhg|g/dl|mmol/l|points?|fold)\b)|"
     r"\b\d+(?:\.\d+)?\s*percent\b"
     r")",
     re.I,
@@ -175,7 +178,7 @@ def check_overbroad(np: Dict[str, Any]) -> Dict[str, Any]:
         )
 
     booster = (
-        UNIVERSAL_BOOSTERS.search(author)
+        find_overbroad_universal_booster(author)
         or ABSOLUTE_OUTCOME.search(author)
         or OVERCLAIM_CUE.search(author)
     )
@@ -196,7 +199,7 @@ def check_overbroad(np: Dict[str, Any]) -> Dict[str, Any]:
         reasons.append(
             f"author_claim booster/absolute wording '{booster.group(0)}' vs scoped evidence/claim_scope"
         )
-    if booster and UNIVERSAL_BOOSTERS.search(author) and backed and not UNIVERSAL_BOOSTERS.search(backed) and not ABSOLUTE_OUTCOME.search(backed) and not OVERCLAIM_CUE.search(backed):
+    if booster and find_overbroad_universal_booster(author) and backed and not find_overbroad_universal_booster(backed) and not ABSOLUTE_OUTCOME.search(backed) and not OVERCLAIM_CUE.search(backed):
         # Independent of claim_overbroad: universal in author, not in backed.
         if "universal booster in author_claim absent from evidence_backed_claim" not in ";".join(reasons):
             reasons.append("universal booster in author_claim absent from evidence_backed_claim")
@@ -362,15 +365,18 @@ def check_wrong_relation(np: Dict[str, Any], vocab_ids: Set[str], defaults: Dict
         if evidence_polarity(evidence) or evidence_polarity(author):
             reasons.append("relation_type=unknown but evidence/author_claim has a clear predicate")
 
-    # Evaluate evidence polarity independently first so author wording cannot mask an evidence clash.
-    ep = evidence_polarity(evidence) if not emptyish(evidence) else evidence_polarity(author)
+    # Evaluate ALL evidence polarities (avoid false clash on mixed baseline/outcome wording like 'elevated X, drug decreased Y')
+    ev_pols = evidence_polarities(evidence) if not emptyish(evidence) else evidence_polarities(author)
     rp = relation_polarity(rel)
-    if ep and rp and ep != rp:
-        # cause vs assoc is a soft clash already covered partly by overbroad; still flag polarity flip
-        if {ep, rp} == {"up", "down"}:
-            reasons.append(f"polarity clash: evidence suggests {ep} but relation_type maps to {rp}")
-        elif {ep, rp} == {"cause", "assoc"}:
-            reasons.append("evidence looks associational but relation_type is causal (or reverse)")
+    if rp and ev_pols:
+        if rp in {"up", "down"} and not ({"up", "down"} <= ev_pols):
+            opp = "down" if rp == "up" else "up"
+            if opp in ev_pols and rp not in ev_pols:
+                reasons.append(f"polarity clash: evidence suggests {opp} but relation_type maps to {rp}")
+        elif rp == "cause" and "assoc" in ev_pols and "cause" not in ev_pols:
+            reasons.append("evidence looks associational but relation_type is causal")
+        elif rp == "assoc" and "cause" in ev_pols and "assoc" not in ev_pols:
+            reasons.append("evidence looks causal but relation_type is associational")
 
     if rel_l in defaults:
         expected = normalize_str(defaults.get(rel))
@@ -434,6 +440,14 @@ def subject_attested(subject: str, text: str) -> bool:
     return all(tok in blob for tok in check)
 
 
+_GENERIC_SENTENCE_INITIAL_MODIFIERS = {
+    "older", "younger", "treated", "untreated", "control", "all", "most", "many",
+    "these", "those", "some", "few", "both", "other", "among", "male", "female",
+    "adult", "healthy", "eligible", "enrolled", "included", "evaluated", "remaining",
+    "overall", "subgroup", "subgroups", "each", "every", "such", "several", "additional",
+}
+
+
 def competing_subject_phrases(subject: str, text: str) -> List[str]:
     """Named agents/populations in text that are not aliases of the recorded subject."""
     if not text:
@@ -443,6 +457,9 @@ def competing_subject_phrases(subject: str, text: str) -> List[str]:
     seen = set()
     for m in COMPETING_ENTITY.finditer(text):
         phrase = " ".join(m.group(0).split())
+        first_word = phrase.split()[0].lower() if phrase.split() else ""
+        if first_word in _GENERIC_SENTENCE_INITIAL_MODIFIERS:
+            continue
         key = normalize_str(phrase)
         if not key or key in seen:
             continue
@@ -469,6 +486,8 @@ SETTING_CONTRAST_PAIRS = (
     ("in-patient", "out-patient"),
     ("hospitalized", "ambulatory"),
     ("in vitro", "in vivo"),
+    ("in vitro", "clinical patients"),
+    ("in vitro", "human patients"),
     ("ex vivo", "in vivo"),
     ("preoperative", "postoperative"),
     ("pre-operative", "post-operative"),
@@ -558,7 +577,7 @@ def check_subject_mixup(np: Dict[str, Any]) -> Dict[str, Any]:
         # Flag only when the recorded subject is absent AND a different named
         # agent or population is what the evidence actually reports.
         if stoks and not emptyish(evidence):
-            contrast = setting_contrast(subject, pool_text)
+            contrast = setting_contrast(subject, pool_text) or setting_contrast(author, evidence)
             if contrast:
                 reasons.append(
                     f"subject setting '{contrast[0]}' conflicts with evidence setting '{contrast[1]}'"
@@ -632,8 +651,9 @@ def check_evidence_not_minimal(np: Dict[str, Any]) -> Dict[str, Any]:
 
     n_chars = len(evidence)
     n_words = len(re.findall(r"\S+", evidence))
-    # Long Discussion-style dumps.
-    if n_chars > 420 or n_words > 70:
+    cfg = load_pipeline_config()
+    # Long Discussion-style dumps (thresholds from config/pipeline_config.yaml).
+    if n_chars > cfg["minimal_evidence_max_chars"] or n_words > cfg["minimal_evidence_max_words"]:
         reasons.append(f"minimal_evidence too long ({n_chars} chars / {n_words} words) for a minimal snippet")
 
     # Extra finding: compound evidence AND contains a second effect-size style number
@@ -790,17 +810,20 @@ def check_claim_evidence_conflict(np: Dict[str, Any]) -> Dict[str, Any]:
     if not author or emptyish(evidence):
         return flag("claim_evidence_conflict", False, "insufficient text to judge claim–evidence conflict")
 
-    ap = evidence_polarity(author)
-    ep = evidence_polarity(evidence)
-    # Only polarity clash when author is not itself a negation of the effect
-    if ap and ep and ap != ep and {ap, ep} == {"up", "down"} and not _AUTHOR_NEGATED_EFFECT.search(author):
+    ap_set = evidence_polarities(author) & {"up", "down"}
+    ep_set = evidence_polarities(evidence) & {"up", "down"}
+    # Only flag polarity clash when BOTH author and evidence have unambiguous opposite polarity (not mixed up+down)
+    if len(ap_set) == 1 and len(ep_set) == 1 and ap_set != ep_set and not _AUTHOR_NEGATED_EFFECT.search(author):
+        ap = next(iter(ap_set))
+        ep = next(iter(ep_set))
         reasons.append(
             f"author_claim polarity suggests {ap} but minimal_evidence polarity suggests {ep}"
         )
 
-    # Positive/reliable-effect claim vs non-significant evidence (phrase OR any real numeric p > 0.05).
+    # Positive/reliable-effect claim vs non-significant evidence (only if evidence has no significant p <= 0.05 alongside p > 0.05)
     ns_p = has_nonsignificant_p_value(evidence)
-    if _CLAIM_EFFECT_POS.search(author) and not _AUTHOR_NEGATED_EFFECT.search(author) and (_NS_POS.search(evidence) or ns_p):
+    has_sig_p = bool(re.search(r"\bp\s*(?:<|<=|=)\s*0?\.0(?:[0-4]\d*|50*\b)", evidence, re.I))
+    if _CLAIM_EFFECT_POS.search(author) and not _AUTHOR_NEGATED_EFFECT.search(author) and (_NS_POS.search(evidence) or (ns_p and not has_sig_p)):
         reasons.append(
             "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result"
             + (f" ({ns_p})" if ns_p else "")
@@ -812,20 +835,38 @@ def check_claim_evidence_conflict(np: Dict[str, Any]) -> Dict[str, Any]:
             reasons.append("author_claim asserts an effect that minimal_evidence negates")
 
     # Dose/concentration claimed significant at D, but evidence attributes significance only to other doses,
-    # or reports D as non-significant.
+    # reports D as non-significant, or explicitly reports a completely different dose in the same unit.
     evid_blob = evidence + " " + str(np.get("evidence_backed_claim") or "")
     author_doses = _dose_keys(author)
-    if author_doses and _CLAIM_DOSE_EFFECT.search(author) and not _AUTHOR_NEGATED_EFFECT.search(author):
+    # Strip comparator clauses ("compared with atorvastatin 20 mg") when extracting active-arm doses from evidence
+    evid_no_comp = re.sub(
+        r"\b(?:compared\s+with|compared\s+to|versus|vs\.?|relative\s+to|against)\s+[^,;.)]{0,45}?\d+(?:\.\d+)?\s*" + _DOSE_UNIT,
+        " ",
+        evidence,
+        flags=re.I,
+    )
+    evid_doses_only = _dose_keys(evid_no_comp)
+    if author_doses and not _AUTHOR_NEGATED_EFFECT.search(author):
         only_sig = _only_significant_doses(evid_blob)
         ns_keys = _nonsignificant_doses(evid_blob)
-        if only_sig and not (author_doses & only_sig):
+        if _CLAIM_DOSE_EFFECT.search(author) and only_sig and not (author_doses & only_sig):
             reasons.append(
                 "author_claim attributes a significant/effective result to a dose that minimal_evidence does not list as significant"
             )
-        elif author_doses & ns_keys:
+        elif _CLAIM_DOSE_EFFECT.search(author) and (author_doses & ns_keys):
             reasons.append(
                 "author_claim attributes a significant/effective result to a dose that minimal_evidence reports as non-significant"
             )
+        elif evid_doses_only:
+            shared_units = {u for _, u in author_doses} & {u for _, u in evid_doses_only}
+            for u in sorted(shared_units):
+                a_vals = {v for v, uu in author_doses if uu == u}
+                e_vals = {v for v, uu in evid_doses_only if uu == u}
+                if a_vals and e_vals and not (a_vals & e_vals):
+                    reasons.append(
+                        f"author_claim cites dose {sorted(a_vals)} {u} which conflicts with {sorted(e_vals)} {u} in minimal_evidence"
+                    )
+                    break
 
     hit = len(reasons) > 0
     if not hit:
@@ -854,12 +895,23 @@ def check_hedge_or_context_lost(np: Dict[str, Any]) -> Dict[str, Any]:
                 f"evidence carries statistical caution ({evid_stat_caution[0]!r}) that was stripped from the assertion"
             )
 
-    # 2) Explicit narrow-setting qualifier (in vitro / pilot / single-center) in evidence absent from both claim and claim_scope
-    evid_narrow = re.search(r"\b(in\s+vitro|pilot\s+(?:study|trial)|single[- ](?:center|lab|campus)|exploratory\s+analysis)\b", evidence, re.I)
-    if evid_narrow:
-        tok = evid_narrow.group(1)
-        if tok.lower() not in (author + " " + backed + " " + scope).lower():
-            reasons.append(f"narrow boundary qualifier ({tok!r}) in evidence is absent from assertion and claim_scope")
+    # 2) Explicit narrow-setting qualifier (match root stems so 'pilot cohort' satisfies 'pilot study' and 'exploratory' satisfies 'exploratory analysis')
+    narrow_checks = [
+        (re.compile(r"\bin\s+vitro\b", re.I), re.compile(r"\bin\s+vitro\b", re.I), "in vitro"),
+        (re.compile(r"\bpilot\s+(?:study|trial|cohort)\b", re.I), re.compile(r"\bpilot\b", re.I), "pilot"),
+        (re.compile(r"\bsingle[- ](?:center|lab|campus)\b", re.I), re.compile(r"\bsingle[- ](?:center|lab|campus)\b", re.I), "single-center/lab"),
+        (re.compile(r"\bexploratory\s+(?:analysis|study|subgroup)\b", re.I), re.compile(r"\bexploratory\b", re.I), "exploratory"),
+    ]
+    claim_and_scope = author + " " + backed + " " + scope
+    for ev_re, keep_re, label in narrow_checks:
+        if ev_re.search(evidence) and not keep_re.search(claim_and_scope):
+            reasons.append(f"narrow boundary qualifier ({label!r}) in evidence is absent from assertion and claim_scope")
+
+    # 3) Explicit tentative modal/preliminary hedge in evidence stripped completely from strong positive claim
+    if not claim_hedges and not re.search(r"\b(?:did\s+not|does\s+not|no\s+|not\s+|preliminar|tentative|may\b|might\b|could\b|suggest|potential|possib|speculat|inferred)", author + " " + backed, re.I):
+        m_tent = re.search(r"\b(preliminary\s+(?:findings?|results?|data|evidence)|may\s+(?:suggest|indicate|reduce|increase|inhibit|improve|be\s+associated)|might\s+(?:suggest|indicate|reduce|increase|inhibit|improve))\b", evidence, re.I)
+        if m_tent and normalize_str(np.get("evidence_type")) != "inferred" and normalize_str(np.get("confidence")) != "inferred":
+            reasons.append(f"cautious epistemic hedge ({m_tent.group(1)!r}) in evidence was stripped into an unqualified assertion")
 
     if not reasons:
         return flag("hedge_or_context_lost", False, "hedging and key context qualifiers are preserved")

@@ -41,12 +41,12 @@
 所有脚本仅依赖 Python 3 标准库，离线运行。正式环境路径为 `/skills/weekly-skill`、`/input/`、`/app/work`、`/app/output`（本地可通过 `KG_INPUT_DIR`、`KG_WORK_DIR`、`KG_OUTPUT_DIR` 覆盖）。
 
 ```bash
-# 1. 扫描输入与多模态段落切分
-mkdir -p /app/work/nodes /app/work/edges /app/output
+# 1. 扫描输入、生成阅读大纲与 XML 化学式/公式核对表
+mkdir -p /app/work /app/output
 python3 -B /skills/weekly-skill/scripts/discover_input.py --input-dir /input --work-dir /app/work
 python3 -B /skills/weekly-skill/scripts/segment_paragraphs.py --input-dir /input --work-dir /app/work
 
-# 2. 写入 nodes_draft.json、edges_draft.json、alignment_log.json（或轻量 reading_notes.json）后，单命令运行全流程
+# 2. 写入 nodes_draft.json、edges_draft.json、alignment_log.json（或按论文分片写入 /app/work/nodes/*.json 与 /app/work/edges/*.json，或使用轻量 reading_notes.json）后，单命令运行全流程
 python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --input-dir /input --work-dir /app/work --output-dir /app/output \
   --case /input/case.json \
@@ -74,7 +74,14 @@ python3 -B /skills/weekly-skill/scripts/incremental_update.py \
 python3 -B scripts/self_test.py
 ```
 
-`examples/` 提供了一组双篇 operando SEI 论文的示例输入、草稿与重新生成的五类导出产物（仅作流程演示）。
+`examples/` 提供了一组双篇 operando SEI 论文的示例输入、草稿与重新生成的五类导出产物（仅作流程演示）；`templates/query_templates.json` 提供 7 类可复用图谱查询模板。
+
+### 标注经验与使用边界
+
+- **同篇归并 vs 跨篇分立**：同一篇论文内的缩写全称（如 `solid-electrolyte interphase` ↔ `SEI`）及空格线性化化学式（`LiClO 4` ↔ `LiClO4`）应合并并保留双处定位；跨论文出现同名材料或方法时，只要电极体系、电解液、数据集或实验协议不同，必须拆成独立节点并在 `alignment_log` 登记 `not_merged`（`different_physical_instance`）。
+- **可比性门禁前置条件**：撰写 `outperforms` 或 `true_contradiction` 边前，应核对两端节点的 `claim_scope` / `conditions`；条件不一致或未报告时应改用 `false_conflict` 或 `unreported_or_unknowable`，避免跨条件误判优劣。
+- **区分作者实证与背景引述**：引用前人结论时标记 `statement_type="citation_of_others"` 并记录 `citation_stance`，避免将论文自身发现与文献综述混作“源内冲突”。
+- **适用边界与版本信息**：v2.1.0（2026-12），Python 3.10+ 标准库零依赖离线运行，MIT License，源码仓库见 `GITHUB_URL.txt`。纯扫描版无文本层 PDF 或未给出原始数值的纯图片曲线需先经环境 OCR/视觉转写后再 `--ingest-text`，缺失数据一律如实记为 `unreported` / `unknowable`。
 
 ---
 

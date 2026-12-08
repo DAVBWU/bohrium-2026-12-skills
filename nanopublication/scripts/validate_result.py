@@ -48,6 +48,8 @@ STATEMENT = {"own_finding", "citation_of_others", "speculation"}
 EVIDENCE_TYPE = {"direct_evidence", "inferred"}
 DIRECTION = {"subject_to_object", "object_to_subject", "bidirectional", "undirected", "unknown"}
 RUN_STATUS = {"success", "partial", "unknowable", "refused"}
+PARSE_STATUS = {"ok", "partial", "failed"}
+CASE_STATUS = {"complete", "incomplete", "blocked"}
 TRUST_TIERS = {"tier1_verified_direct", "tier2_scoped_or_inferred", "tier3_flagged_review"}
 CHECK_CODES = set(COMMON_CHECK_CODES)
 
@@ -127,6 +129,10 @@ def validate_result(result: Dict[str, Any], vocab_ids: set, output_dir: Path | N
     rs = result.get("run_status") if isinstance(result.get("run_status"), dict) else {}
     if rs.get("status") not in RUN_STATUS:
         errors.append({"type": "bad_run_status", "value": rs.get("status")})
+    if rs.get("parse_status") is not None and rs.get("parse_status") not in PARSE_STATUS:
+        errors.append({"type": "bad_parse_status", "value": rs.get("parse_status")})
+    if rs.get("case_status") is not None and rs.get("case_status") not in CASE_STATUS:
+        errors.append({"type": "bad_case_status", "value": rs.get("case_status")})
     nanopubs = result.get("nanopubs")
     if not isinstance(nanopubs, list):
         errors.append({"type": "nanopubs_not_list"})
@@ -197,7 +203,19 @@ def main() -> int:
     report["schema_path"] = str(skill_root() / "schemas" / "output_schema.json")
     out = args.work_dir / args.out_name
     write_json(out, report)
-    print(json.dumps({"wrote": str(out), "ok": report["ok"], "n_errors": report["n_errors"], "n_warnings": report["n_warnings"]}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "wrote": str(out),
+                "ok": report["ok"],
+                "n_errors": report["n_errors"],
+                "n_warnings": report["n_warnings"],
+                "errors_preview": report["errors"][:15],
+                "warnings_preview": report["warnings"][:10],
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0 if report["ok"] else 2
 
 

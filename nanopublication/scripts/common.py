@@ -364,18 +364,39 @@ POLARITY_GROUPS = {
 }
 
 EVIDENCE_VERB_TO_GROUP = [
-    (re.compile(r"\b(increas\w*|elevat\w*|upregulat\w*|rais\w*|enhanc\w*|improv\w*)\b", re.I), "up"),
-    (re.compile(r"\b(decreas\w*|reduc\w*|lower(?:s|ed|ing)?\b|downregulat\w*|suppress\w*|attenuat\w*)\b", re.I), "down"),
-    (re.compile(r"\b(caus\w*|induc\w*|lead(?:s|ing)?\s+to|result(?:s|ing)?\s+in)\b", re.I), "cause"),
-    (re.compile(r"\b(associat\w*|correlat\w*|link\w*|related\s+to)\b", re.I), "assoc"),
-    (re.compile(r"\b(outperform\w*|surpass\w*|better\s+than)\b", re.I), "up"),
-    (re.compile(r"\b(inhibit\w*|block\w*)\b", re.I), "down"),
+    (re.compile(r"\b(increas(?:e|es|ed|ing)|elevat(?:e|es|ed|ing|ion)|upregulat(?:e|es|ed|ing|ion)|rais(?:e|es|ed|ing)|enhanc(?:e|es|ed|ing|ement)|improv(?:e|es|ed|ing|ement))\b", re.I), "up"),
+    (re.compile(r"\b(decreas(?:e|es|ed|ing)|reduc(?:e|es|ed|ing|tion)|lower(?:s|ed|ing)?|downregulat(?:e|es|ed|ing|ion)|suppress(?:es|ed|ing|ion)?|attenuat(?:e|es|ed|ing|ion))\b", re.I), "down"),
+    (re.compile(r"\b(caus(?:e|es|ed|ing)|induc(?:e|es|ed|ing|tion)|lead(?:s|ing)?\s+to|result(?:s|ing)?\s+in)\b", re.I), "cause"),
+    (re.compile(r"\b(associat(?:e|es|ed|ing|ion)|correlat(?:e|es|ed|ing|ion)|link(?:s|ed|ing)?|related\s+to)\b", re.I), "assoc"),
+    (re.compile(r"\b(outperform(?:s|ed|ing)?|surpass(?:es|ed|ing)?|better\s+than)\b", re.I), "up"),
+    (re.compile(r"\b(inhibit(?:s|ed|ing|ion)?|block(?:s|ed|ing|ade)?)\b", re.I), "down"),
 ]
 
 UNIVERSAL_BOOSTERS = re.compile(
     r"\b(all|every|always|never|completely|entirely|universally|any\s+patient|no\s+one|without\s+exception|in\s+all\s+cases|guaranteed)\b",
     re.I,
 )
+_FACTUAL_UNIVERSAL_GUARD = re.compile(
+    r"\b(?:all[- ]cause|all\s+(?:the\s+)?\d+|in\s+all\s+\d+|never[- ]smokers?|completely\s+randomized|"
+    r"every\s+(?:\d+\s+)?(?:seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|other\s+\w+)|"
+    r"all\s+(?:participants|patients|subjects|samples|trials|assays|groups)\s+(?:were|had|received|completed|underwent))\b",
+    re.I,
+)
+
+
+def find_overbroad_universal_booster(text: str) -> Optional[re.Match]:
+    """Match UNIVERSAL_BOOSTERS while ignoring factual sample/method descriptions like 'all 48 patients' or 'never-smokers'."""
+    cleaned = _FACTUAL_UNIVERSAL_GUARD.sub(" ", text or "")
+    return UNIVERSAL_BOOSTERS.search(cleaned)
+
+
+def evidence_polarities(text: str) -> set:
+    """Return ALL verb polarity groups present in text (prevents first-match-wins on 'elevated X -> drug decreased Y')."""
+    out = set()
+    for cre, grp in EVIDENCE_VERB_TO_GROUP:
+        if cre.search(text or ""):
+            out.add(grp)
+    return out
 
 COMPOUND_JOINERS = re.compile(
     r"\b(and|but|whereas|while|however|therefore|thus|thereby|as\s+well\s+as|leading\s+to|resulting\s+in)\b|,|;",
@@ -383,7 +404,11 @@ COMPOUND_JOINERS = re.compile(
 )
 
 NUMERIC = re.compile(r"\d+(?:\.\d+)?%?")
-_LIST_UNIT = r"(?:mM|mmol(?:/L)?|µM|uM|μM|nM|pM|mg(?:/kg)?|µg(?:/kg)?|ug(?:/kg)?|μg(?:/kg)?|ng/m[lL]|mg/L|%|ms)"
+_LIST_UNIT = (
+    r"(?:mM|mmol(?:/L)?|µM|uM|μM|nM|pM|mg(?:/kg)?|µg(?:/kg)?|ug(?:/kg)?|μg(?:/kg)?|"
+    r"ng/m[lL]|mg/L|%|ms|min|s|sec|h|hr|hrs|hours?|days?|weeks?|months?|years?|"
+    r"kg|g|cm|mm|mL|L|°C|℃|Hz|kHz|mmHg|kDa|bp|kb|Mb)"
+)
 
 
 def _mask_stat_paren_semicolons(text: str) -> str:
@@ -396,12 +421,38 @@ def _mask_stat_paren_semicolons(text: str) -> str:
 
 
 def _mask_association_between(text: str) -> str:
-    return re.sub(
-        r"(\bassociations?\s+between\s+(?:(?!\band\b).)+?)\s+and\s+",
+    t = re.sub(
+        r"(\b(?:associations?|differences?|comparisons?|contrasts?|ratios?|correlations?|comparable|similar|differed|consistent)\s+between\s+(?:(?!\band\b).)+?)\s+and\s+",
         r"\1 with ",
         text,
         flags=re.I,
     )
+    # Mask single-metric two-arm contrasts like "412 ms (SD 55) in A and 498 ms (SD 61) in B" or "34.2% of Drug X and 41.5% of placebo"
+    t = re.sub(
+        r"(\d+(?:\.\d+)?\s*(?:" + _LIST_UNIT + r")(?:\s*\([^()]{1,30}\))?\s+(?:for|in|of|under|with)\s+(?:the\s+)?[A-Za-z0-9\- ]{1,32}?)\s+and\s+(\d+(?:\.\d+)?\s*(?:" + _LIST_UNIT + r")(?:\s*\([^()]{1,30}\))?\s+(?:for|in|of|under|with))",
+        r"\1 vs \2",
+        t,
+        flags=re.I,
+    )
+    return t
+
+
+def load_pipeline_config() -> Dict[str, Any]:
+    """Read key numeric thresholds from config/pipeline_config.yaml using stdlib only."""
+    cfg: Dict[str, Any] = {
+        "minimal_evidence_max_chars": 420,
+        "minimal_evidence_max_words": 70,
+        "claim_max_chars": 1200,
+        "outline_max_preview_chars": 220,
+    }
+    p = skill_root() / "config" / "pipeline_config.yaml"
+    if not p.exists():
+        return cfg
+    for line in read_text(p).splitlines():
+        m = re.match(r"^\s*([a-z0-9_]+)\s*:\s*(\d+)\s*$", line)
+        if m and m.group(1) in cfg:
+            cfg[m.group(1)] = int(m.group(2))
+    return cfg
 
 
 def _mask_stat_intervals(text: str) -> str:

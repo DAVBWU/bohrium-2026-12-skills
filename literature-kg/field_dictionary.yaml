@@ -1,6 +1,6 @@
 # Field dictionary — Conditional claim nodes + comparability-gated relations
 # Hybrid core spine + open extension slot, aligned with shared Bohrium claim layer.
-version: "2.0.0"
+version: "2.1.0"
 language: en
 
 node_fields:
@@ -86,4 +86,5 @@ query_fields:
 
 result_top_level:
   required: [case_id, run_status, nodes, edges, queries, sources, uncertainty, change_log]
-  also_include: [alignment_log, gate_table, rejected_edges, conflict_clusters, retraction_alerts, trust_tier_summary, provenance_verification, entity_resolution_summary, incremental_update_log, graph_export, output_contract_passthrough, skill_name, method]
+  run_status_subfields: [status, parse_status, case_status, reason, anomalies, human_handoff]
+  also_include: [alignment_log, gate_table, rejected_edges, conflict_clusters, retraction_alerts, trust_tier_summary, provenance_verification, entity_resolution_summary, incremental_update_log, xml_crosscheck_report, verification, graph_export, output_contract_passthrough, skill_name, method]

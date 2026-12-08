@@ -32,6 +32,8 @@ _STOP = {
     "the", "a", "an", "of", "in", "on", "at", "to", "for", "and", "or", "by", "with",
     "from", "as", "is", "are", "was", "were", "that", "this", "study", "paper", "result",
     "results", "data", "effect", "significant", "reported", "under", "among", "only",
+    "not", "no", "non", "between", "group", "groups", "time", "rate", "score", "mean",
+    "value", "using", "compared", "versus", "showed", "found", "increased", "decreased",
 }
 
 
@@ -192,10 +194,21 @@ def build_graph_and_conflicts(
             if same_doc and na["discourse_role"] == "method_design" and nb["discourse_role"] == "empirical_finding":
                 _add_edge(aid, bid, "produces", "inferred", f"method supports measurement on: {sorted(shared)[:3]}")
 
-            # Prior claim -> contextualizes / contrasts_with -> clean/primary empirical_finding (require object overlap)
+            # Prior claim -> contextualizes / contrasts_with -> clean/primary empirical_finding (require strong object overlap)
             if na["discourse_role"] == "prior_claim" and nb["discourse_role"] == "empirical_finding":
-                if not _has_flag(b, "wrong_relation") and not _has_flag(b, "subject_mixup") and (obj_cache[aid] & obj_cache[bid]):
-                    rel_l = "contrasts_with" if _polarity(str(a.get("author_claim") or "")) != _polarity(str(b.get("author_claim") or "")) else "contextualizes"
+                if (
+                    same_doc
+                    and not _has_flag(b, "wrong_relation")
+                    and not _has_flag(b, "subject_mixup")
+                    and not _has_flag(b, "claim_evidence_conflict")
+                    and (obj_cache[aid] & obj_cache[bid])
+                ):
+                    pa = _polarity(str(a.get("author_claim") or ""))
+                    pb = _polarity(str(b.get("author_claim") or ""))
+                    ra = _rel_dir_group(str(a.get("relation_type") or ""))
+                    rb = _rel_dir_group(str(b.get("relation_type") or ""))
+                    opposed = (pa != pb) or (ra and rb and ra != rb)
+                    rel_l = "contrasts_with" if opposed else "contextualizes"
                     _add_edge(aid, bid, rel_l, "inferred", f"prior claim linked on: {sorted(shared)[:3]}")
 
     # Diagnostics: orphan inferences & unlinked limitations
@@ -251,14 +264,12 @@ def build_graph_and_conflicts(
             bid = str(b.get("nanopub_id") or "")
             if aid in duplicate_ids or bid in duplicate_ids:
                 continue
-            # Skip purely malformed extraction artifacts (compound/ungrounded/missing_source) from inflating cross-claim conflicts
-            if _has_flag(a, "compound_not_split") or _has_flag(b, "compound_not_split"):
-                continue
-            if _has_flag(a, "missing_source") or _has_flag(b, "missing_source"):
-                continue
-            if _has_flag(a, "evidence_not_minimal") or _has_flag(b, "evidence_not_minimal"):
-                continue
-            if _has_flag(a, "subject_mixup") or _has_flag(b, "subject_mixup"):
+            # Skip purely malformed extraction artifacts from inflating cross-claim conflicts
+            if any(
+                _has_flag(x, code)
+                for x in (a, b)
+                for code in ("compound_not_split", "missing_source", "evidence_not_minimal", "subject_mixup", "wrong_relation", "claim_evidence_conflict")
+            ):
                 continue
 
             pk = tuple(sorted((aid, bid)))
@@ -353,18 +364,22 @@ def build_graph_and_conflicts(
         "tier2_scoped_or_inferred": "T2",
         "tier3_flagged_review": "T3!",
     }
+    emitted_nids: Set[str] = set()
     for rkey, rlabel in role_order:
         group_nodes = [n for n in nodes if n["discourse_role"] == rkey]
         if not group_nodes:
             continue
         mermaid_lines.append(f'  subgraph {rkey}["{rlabel}"]')
         for n in group_nodes[:12]:
+            emitted_nids.add(n["nanopub_id"])
             short_id = n["nanopub_id"].split(":")[-1]
             lbl = _short_label(f"{short_id} ({tier_tag.get(n['trust_tier'], 'T2')}): {n['short_claim']}", 56)
             mermaid_lines.append(f'    {n["mermaid_id"]}["{lbl}"]')
         mermaid_lines.append("  end")
 
     for e in edges[:40]:
+        if e["from"] not in emitted_nids or e["to"] not in emitted_nids:
+            continue
         na = node_by_id.get(e["from"])
         nb = node_by_id.get(e["to"])
         if na and nb:

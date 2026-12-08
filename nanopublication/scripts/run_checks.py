@@ -59,19 +59,45 @@ def main() -> int:
 
     stages: List[Dict[str, Any]] = []
     nanopubs_input = args.nanopubs
+    if nanopubs_input and nanopubs_input.is_dir() and not any(p.is_file() for p in nanopubs_input.glob("*.json")):
+        draft_fallback = args.work_dir / "nanopubs_draft.json"
+        if draft_fallback.exists():
+            nanopubs_input = draft_fallback
 
-    # 0. Optional low-friction note expansion
+    # 0. Expand compact notes OR run universal draft normalization & source/locator auto-hydration
     if args.notes and args.notes.exists():
         aa_args = ["--notes", str(args.notes), "--work-dir", str(args.work_dir)]
         if args.case:
             aa_args.extend(["--case", str(args.case)])
-        stages.append(_run_py("assist_authoring.py", aa_args))
+        if args.case_id:
+            aa_args.extend(["--case-id", args.case_id])
+        st0 = _run_py("assist_authoring.py", aa_args)
+        stages.append(st0)
+        if st0["returncode"] != 0:
+            print(json.dumps({"ok": False, "aborted_at": "assist_authoring.py", "stages": stages}, ensure_ascii=False, indent=2))
+            return 1
         nanopubs_input = args.work_dir / "nanopubs_draft.json"
+    elif nanopubs_input and nanopubs_input.exists():
+        aa_args = ["--normalize", str(nanopubs_input), "--work-dir", str(args.work_dir), "--out-name", "nanopubs_normalized.json"]
+        if args.case:
+            aa_args.extend(["--case", str(args.case)])
+        if args.case_id:
+            aa_args.extend(["--case-id", args.case_id])
+        st0 = _run_py("assist_authoring.py", aa_args)
+        stages.append(st0)
+        if st0["returncode"] != 0:
+            print(json.dumps({"ok": False, "aborted_at": "assist_authoring.py", "stages": stages}, ensure_ascii=False, indent=2))
+            return 1
+        norm_p = args.work_dir / "nanopubs_normalized.json"
+        if norm_p.exists():
+            nanopubs_input = norm_p
 
     # 1. Nine independent quality checks + epistemic_profile + content_hash
-    stages.append(
-        _run_py("quality_check.py", ["--nanopubs", str(nanopubs_input), "--work-dir", str(args.work_dir)])
-    )
+    st1 = _run_py("quality_check.py", ["--nanopubs", str(nanopubs_input), "--work-dir", str(args.work_dir)])
+    stages.append(st1)
+    if st1["returncode"] != 0:
+        print(json.dumps({"ok": False, "aborted_at": "quality_check.py", "stages": stages}, ensure_ascii=False, indent=2))
+        return 1
     checked_path = args.work_dir / "nanopubs_quality_checked.json"
 
     # 2. Provenance verification + char_span + Methods anchors + trust_tier

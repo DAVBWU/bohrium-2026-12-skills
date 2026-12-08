@@ -21,7 +21,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "Fig. 2",
         "formula_or_equation": "unreported"
@@ -55,7 +55,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -89,7 +89,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -123,7 +123,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -157,7 +157,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -191,7 +191,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -225,7 +225,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -259,7 +259,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p009",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -293,7 +293,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p012",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p008",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -328,7 +328,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -362,7 +362,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p006",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "Fig. 2",
         "formula_or_equation": "unreported"
@@ -430,7 +430,7 @@
       "evidence_type": "inferred",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p002",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -464,7 +464,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p002",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -498,7 +498,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p007",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p004",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"
@@ -532,7 +532,7 @@
       "evidence_type": "direct_evidence",
       "locator": {
         "source_document_id": "EXAMPLE_paper_synth_01",
-        "paragraph_id": "EXAMPLE_paper_synth_01:p011",
+        "paragraph_id": "EXAMPLE_paper_synth_01:p003",
         "page": "unreported",
         "figure_or_table": "unreported",
         "formula_or_equation": "unreported"

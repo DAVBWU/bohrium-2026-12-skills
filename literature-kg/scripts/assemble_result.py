@@ -153,8 +153,34 @@ def _build_grounded_summary(result: Dict[str, Any]) -> str:
     return " ".join(parts)
 
 
+_MANAGED_CONTRACT_ALIASES = {
+    "entities", "entity_list", "graph_nodes", "extracted_entities",
+    "relations", "relationships", "triples", "graph_edges", "extracted_relations",
+    "graph", "knowledge_graph", "kg",
+    "query_results", "answers", "qa", "query_answers", "reader_queries",
+    "alignments", "entity_alignment", "entity_alignments", "alias_resolution", "disambiguation", "merges", "merge_log", "entity_resolution",
+    "comparability_gates", "gates",
+    "conflicts", "contradictions", "conflict_analysis",
+    "evidence", "provenance", "citations", "references", "evidence_bindings",
+    "status", "execution_status",
+    "summary", "answer", "executive_summary", "synthesis", "conclusion", "final_answer",
+    "uncertainties", "limitations", "missing_information", "gaps", "unknowns",
+    "anomalies", "warnings",
+    "exports", "artifacts", "output_files", "graph_export",
+    "verification", "quality_checks", "checks", "validation",
+    "changes", "audit_log", "changelog",
+    "documents", "papers", "corpus", "source_documents",
+}
+
+_ALLOW_EMPTY_COLLECTION_KEYS = {
+    "uncertainty", "uncertainties", "limitations", "missing_information", "gaps", "unknowns",
+    "conflicts", "contradictions", "conflict_clusters", "rejected_edges",
+    "anomalies", "warnings", "retraction_alerts", "gate_table", "comparability_gates", "gates",
+}
+
+
 def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, Any]) -> Any:
-    """Mirror verified KG structures onto common official output_contract alias keys so required fields are never left null/empty."""
+    """Mirror verified KG structures onto common official output_contract alias keys while respecting expected_type."""
     kl = normalize_str(key)
     nodes = result.get("nodes") or []
     edges = result.get("edges") or []
@@ -198,15 +224,19 @@ def _mirror_semantic_contract_value(key: str, default_v: Any, result: Dict[str, 
         ev = _build_evidence_items(result)
         return ev if ev else default_v
     if kl in {"status", "execution_status"}:
+        if isinstance(default_v, dict):
+            return result.get("run_status") or default_v
         return (result.get("run_status") or {}).get("status") or default_v
     if kl in {"summary", "answer", "executive_summary", "synthesis", "conclusion", "final_answer"}:
         s = _build_grounded_summary(result)
+        if isinstance(default_v, dict):
+            return {"summary": s, "queries": queries} if (s or queries) else default_v
         return s if s else default_v
     if kl in {"uncertainties", "limitations", "missing_information", "gaps", "unknowns"}:
         return uncertainty
     if kl in {"anomalies", "warnings"}:
         return (result.get("run_status") or {}).get("anomalies") or []
-    if kl in {"exports", "artifacts", "output_files"}:
+    if kl in {"exports", "artifacts", "output_files", "graph_export"}:
         return result.get("graph_export") or default_v
     if kl in {"verification", "quality_checks", "checks", "validation"}:
         return result.get("verification") or default_v
@@ -222,10 +252,13 @@ def apply_output_contract(
     case_obj: Optional[Dict[str, Any]],
     extra_fields: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
+    explicit_keys: set = set()
     if isinstance(extra_fields, dict):
         for k, v in extra_fields.items():
             if k != "output_contract_passthrough":
                 result[k] = v
+                if not _is_empty_val(v):
+                    explicit_keys.add(k)
     if not case_obj:
         return result
     cid = case_obj.get("case_id") or case_obj.get("id") or result.get("case_id")
@@ -242,15 +275,21 @@ def apply_output_contract(
     mirrored_keys: List[str] = []
     for k, dv in parsed:
         req_keys.append(k)
-        if k not in result or _is_empty_val(result.get(k)):
+        kl = normalize_str(k)
+        # Always refresh managed semantic aliases on re-runs unless explicitly overridden in extra_fields
+        if k not in explicit_keys and (kl in _MANAGED_CONTRACT_ALIASES or k not in result or _is_empty_val(result.get(k))):
             mirrored = _mirror_semantic_contract_value(k, dv, result)
-            if not _is_empty_val(mirrored):
+            if kl in _MANAGED_CONTRACT_ALIASES and (not _is_empty_val(mirrored) or isinstance(mirrored, list)):
+                result[k] = mirrored
+                mirrored_keys.append(k)
+            elif not _is_empty_val(mirrored):
                 result[k] = mirrored
                 mirrored_keys.append(k)
             elif k not in result:
                 result[k] = dv
         v = result.get(k)
-        if _is_empty_val(v):
+        allow_empty_list = kl in _ALLOW_EMPTY_COLLECTION_KEYS and isinstance(v, list)
+        if _is_empty_val(v) and not allow_empty_list:
             empty_keys.append(k)
         else:
             pop_keys.append(k)
@@ -438,6 +477,14 @@ def _collect_uncertainty(
     for n in nodes or []:
         if normalize_str(n.get("retraction_status")) == "retracted" or n.get("downstream_retraction_warning"):
             items.append({"type": "retraction_impact", "node_id": n.get("node_id"), "detail": "Retracted or depends on retracted source"})
+    distinct_sids = {str(n.get("source_id") or "").strip() for n in (nodes or []) if isinstance(n, dict) and str(n.get("source_id") or "").strip()}
+    if len(distinct_sids) == 1:
+        items.append(
+            {
+                "type": "single_source_limitation",
+                "detail": f"Only one independent source document ({next(iter(distinct_sids))}) was supplied; cross-paper alignment and multi-paper corroboration are not applicable.",
+            }
+        )
     seen = set()
     deduped = []
     for it in items:
@@ -482,7 +529,8 @@ def main() -> int:
     # Discover case.json from --case, work_dir, input_manifest, or input_dir
     im = maybe(work_dir / "input_manifest.json")
     case_path = args.case
-    if case_path is None:
+    if case_path is None or not case_path.is_file():
+        case_path = None
         for cand in [
             work_dir / "case.json",
             Path((im or {}).get("case_summary", {}).get("case_path", "")) if isinstance(im, dict) and (im.get("case_summary") or {}).get("case_path") else None,
@@ -555,6 +603,9 @@ def main() -> int:
     inc = maybe(work_dir / "incremental_update_log.json")
     if isinstance(inc, dict):
         result["incremental_update_log"] = inc
+    xml_cc = maybe(work_dir / "xml_crosscheck.json")
+    if isinstance(xml_cc, dict):
+        result["xml_crosscheck_report"] = xml_cc
 
     queries = maybe(work_dir / "query_results.json")
     if isinstance(queries, dict):
@@ -587,11 +638,20 @@ def main() -> int:
     if isinstance(clog, dict) and not args.merge_existing:
         result["change_log"] = list(clog.get("change_log") or clog.get("entries") or [])
 
-    # Idempotently refresh managed anomalies (never duplicate across re-runs)
+    # Idempotently refresh managed anomalies (prefer paragraph_map.json's live pdf_anomalies over stale discover_input heuristics)
+    pm = maybe(work_dir / "paragraph_map.json")
     prev_anoms = (result.get("run_status") or {}).get("anomalies") or []
     anomalies = [a for a in prev_anoms if not (isinstance(a, dict) and (a.get("code") in _MANAGED_ANOMALIES or a.get("_managed")))]
+    pm_pdf_anoms = (pm.get("pdf_anomalies") or []) if isinstance(pm, dict) else None
     if isinstance(im, dict):
         for a in im.get("anomalies") or []:
+            if isinstance(a, dict):
+                # Once paragraph_map.json has parsed PDFs, replace stale discover_input pdf_parse_failed with live pm_pdf_anoms
+                if pm_pdf_anoms is not None and str(a.get("code") or "") in {"pdf_parse_failed", "pdf_no_text_layer"}:
+                    continue
+                anomalies.append({**a, "_managed": True})
+    if pm_pdf_anoms:
+        for a in pm_pdf_anoms:
             if isinstance(a, dict):
                 anomalies.append({**a, "_managed": True})
     gv = maybe(work_dir / "graph_validation.json")
@@ -606,6 +666,9 @@ def main() -> int:
         if status == "success":
             status = "partial"
             reason = "assembled_with_graph_validation_errors"
+    if prov_errors > 0 and status == "success":
+        status = "partial"
+        reason = "assembled_with_provenance_verification_errors"
     if args.case_id and args.case_id != "UNKNOWN_CASE_ID":
         result["case_id"] = args.case_id
     if not result.get("case_id") and isinstance(case_obj, dict):
@@ -621,12 +684,11 @@ def main() -> int:
         args.human_handoff or "Review run_status.anomalies and uncertainty entries before finalizing missing items."
     )
 
-    # Compute decoupled parse_status vs case_status
-    im_anoms = (im.get("anomalies") or []) if isinstance(im, dict) else []
-    im_codes = {str(a.get("code") or "") for a in im_anoms if isinstance(a, dict)}
-    if "input_missing" in im_codes or "empty_input" in im_codes:
+    # Compute decoupled parse_status vs case_status from live anomalies
+    live_codes = {str(a.get("code") or "") for a in clean_anoms if isinstance(a, dict)}
+    if "input_missing" in live_codes or "empty_input" in live_codes:
         parse_status = "failed"
-    elif "pdf_parse_failed" in im_codes:
+    elif live_codes & {"pdf_parse_failed", "pdf_no_text_layer"}:
         parse_status = "partial"
     else:
         parse_status = "ok"
@@ -646,14 +708,19 @@ def main() -> int:
         {"ts": datetime.now(timezone.utc).isoformat(), "event": "assemble_result", "partial": bool(args.partial), "status": status, "reason": reason}
     )
 
-    # Pre-populate deterministic graph_export_path before contract coverage & verification ledger
+    # Pre-populate deterministic graph_export metadata before contract coverage & verification ledger so export contract keys pass cleanly
     if not args.no_export and (result.get("nodes") or []):
         result["graph_export_path"] = str(output_dir / "graph_export.json")
+        result["graph_export"] = {
+            "format": "json_node_edge_table",
+            "n_nodes": len(result.get("nodes") or []),
+            "n_edges": len(result.get("edges") or []),
+            "path": str(output_dir / "graph_export.json"),
+        }
 
     # First-pass contract mirroring + verification ledger so both verification & exports reflect final state
     result = apply_output_contract(result, case_obj if isinstance(case_obj, dict) else None, extra_fields=extra_fields if isinstance(extra_fields, dict) else None)
     result["verification"] = build_verification_ledger(result, gv, pv, im)
-    # Re-apply contract and refresh verification ledger if output_contract includes verification/checks keys
     if isinstance(case_obj, dict) and case_obj.get("output_contract"):
         result = apply_output_contract(result, case_obj, extra_fields=extra_fields if isinstance(extra_fields, dict) else None)
         result["verification"] = build_verification_ledger(result, gv, pv, im)
@@ -661,19 +728,21 @@ def main() -> int:
             if vk in result and isinstance(result.get(vk), dict):
                 result[vk] = result["verification"]
 
-    # Honest case_status driven by actual contract & validation completeness (never claim complete with empty required keys)
+    # Honest case_status (strictly within schema enum: complete | incomplete | blocked)
     empty_ck = (result.get("output_contract_passthrough") or {}).get("empty_or_null_keys") or []
     if parse_status == "failed":
-        case_status = "failed"
+        case_status = "blocked"
     elif args.partial or not result.get("nodes"):
         case_status = "blocked" if parse_status == "partial" else "incomplete"
-    elif (isinstance(gv, dict) and not gv.get("ok", True)) or empty_ck:
-        case_status = "incomplete"
+    elif (isinstance(gv, dict) and not gv.get("ok", True)) or empty_ck or prov_errors > 0 or status in {"partial", "unknowable", "refused"}:
+        case_status = "blocked" if status in {"unknowable", "refused"} else "incomplete"
     else:
         case_status = "complete"
     result["run_status"]["case_status"] = case_status
     if empty_ck:
         result["run_status"]["unfilled_contract_keys"] = empty_ck
+    else:
+        result["run_status"].pop("unfilled_contract_keys", None)
 
     # Export multi-view artifacts AFTER verification ledger so kg_report.md includes full 8-point audit table!
     if not args.no_export and (result.get("nodes") or []):

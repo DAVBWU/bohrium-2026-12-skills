@@ -592,6 +592,260 @@ class TestLiteratureKGSkill(unittest.TestCase):
             self.assertEqual(res["verification"]["passed_count"], 8)
             rep_md = (out_dir / "kg_report.md").read_text(encoding="utf-8")
             self.assertIn("Automated Verification Ledger (`8/8` passed)", rep_md)
+            self.assertIn("## 8. Incremental Update & ID Preservation Log", rep_md)
+            self.assertIn("incremental_update_log", res)
+
+    def test_14_empty_shard_dir_no_wipe_xml_crosscheck_and_multihop_bfs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            # Explicitly reproduce Bug #1: empty /app/work/nodes and /app/work/edges dirs MUST NOT wipe drafts!
+            (work_dir / "nodes").mkdir(parents=True)
+            (work_dir / "edges").mkdir(parents=True)
+
+            (in_dir / "case.json").write_text(json.dumps({"case_id": "KG-BUGFIX-14"}), encoding="utf-8")
+            (in_dir / "corpus-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "documents": [
+                            {"source_id": "P1", "role": "primary", "title": "Paper One", "authors": "A. Author", "year": "2024", "doi": "10.1/p1"},
+                            {"source_id": "P2", "role": "secondary", "title": "Paper Two", "authors": "B. Author", "year": "2025", "doi": "10.1/p2"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (in_dir / "primary-material.json").write_text(
+                json.dumps({"source_id": "P1", "paragraphs": [{"paragraph_id": "p1", "text": "Method M1 measures Metric K at 92% accuracy, supporting Conclusion C1."}]}),
+                encoding="utf-8",
+            )
+            (in_dir / "secondary-publisher.xml").write_text(
+                '<article><article-meta><article-id pub-id-type="doi">https://doi.org/10.1/p2</article-id></article-meta>'
+                '<body><sec><title>Results</title><p id="s1">Electrolyte LiClO<sub>4</sub> reached 10<sup>-3</sup> S/cm.</p></sec></body></article>',
+                encoding="utf-8",
+            )
+
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            self.assertTrue((work_dir / "corpus_outline.md").exists())
+            self.assertTrue((work_dir / "xml_crosscheck.json").exists())
+            xcc = common.read_json(work_dir / "xml_crosscheck.json")
+            self.assertGreaterEqual(xcc["total_formula_or_script_items"], 1)
+
+            # Write drafts while empty nodes/ and edges/ dirs exist!
+            common.write_json(
+                work_dir / "nodes_draft.json",
+                {
+                    "nodes": [
+                        {"node_id": "n_m1", "entity_type": "method", "surface_form": "Method M1", "source_id": "P1", "paragraph_id": "p1", "quote": "Method M1 measures Metric K", "evidence_backed_claim": "Method M1 measures Metric K.", "confidence": "reported"},
+                        {"node_id": "n_k", "entity_type": "metric", "surface_form": "Metric K", "source_id": "P1", "paragraph_id": "p1", "quote": "Metric K at 92% accuracy", "evidence_backed_claim": "Metric K reached 92% accuracy.", "confidence": "reported"},
+                        {"node_id": "n_c1", "entity_type": "conclusion", "surface_form": "Conclusion C1", "source_id": "P1", "paragraph_id": "p1", "quote": "supporting Conclusion C1.", "evidence_backed_claim": "Metric K supports Conclusion C1.", "confidence": "reported"},
+                        {"node_id": "n_p2", "entity_type": "material", "surface_form": "LiClO4", "source_id": "P2", "paragraph_id": "s1", "quote": "Electrolyte LiClO4 reached", "evidence_backed_claim": "LiClO4 electrolyte tested.", "confidence": "reported"},
+                    ]
+                },
+            )
+            common.write_json(
+                work_dir / "edges_draft.json",
+                {
+                    "edges": [
+                        {"edge_id": "e1", "subject_id": "n_m1", "object_id": "n_k", "relation_type": "measures", "source_id": "P1", "paragraph_id": "p1", "quote": "Method M1 measures Metric K", "evidence_strength": "direct_evidence", "confidence": "reported"},
+                        {"edge_id": "e2", "subject_id": "n_k", "object_id": "n_c1", "relation_type": "supports", "source_id": "P1", "paragraph_id": "p1", "quote": "supporting Conclusion C1.", "evidence_strength": "direct_evidence", "confidence": "reported"},
+                    ]
+                },
+            )
+            common.write_json(
+                work_dir / "query_results.json",
+                {
+                    "queries": [
+                        {
+                            "query_id": "Q1",
+                            "question": "How does Method M1 connect to Conclusion C1?",
+                            "result_status": "partially_answered",
+                            "answer_summary": "Method M1 measures Metric K (92%), which directly supports Conclusion C1.",
+                            "subgraph_node_ids": ["n_m1", "n_c1", "NON_EXISTENT_ID"],
+                            "subgraph_edge_ids": ["e1", "e2"],
+                            "evidence": [{"source_id": "P1", "paragraph_id": "p1", "quote": "Method M1 measures Metric K at 92% accuracy, supporting Conclusion C1."}],
+                            "unknowns": [],
+                        }
+                    ]
+                },
+            )
+
+            p3 = _run_script(
+                "run_checks.py",
+                ["--input-dir", str(in_dir), "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--case", str(in_dir / "case.json")],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            # Nodes & edges MUST NOT have been wiped by empty nodes/ edges/ directories!
+            self.assertEqual(len(res["nodes"]), 4)
+            self.assertEqual(len(res["edges"]), 2)
+            # Dangling subgraph node pruned & status normalized ('partially_answered' -> 'partial')
+            q1 = res["queries"][0]
+            self.assertEqual(q1["result_status"], "partial")
+            self.assertNotIn("NON_EXISTENT_ID", q1["subgraph_node_ids"])
+            # True 2-hop BFS supporting path discovered (n_m1 -> n_k -> n_c1)!
+            self.assertTrue(any(sp.get("hops") == 2 for sp in q1["supporting_paths"]), q1["supporting_paths"])
+            # XML cross-check & incremental update log embedded in result.json & kg_report.md
+            self.assertIn("xml_crosscheck_report", res)
+            self.assertIn("incremental_update_log", res)
+            rep_md = (out_dir / "kg_report.md").read_text(encoding="utf-8")
+            self.assertIn("JATS XML Formula / Subscript", rep_md)
+            self.assertIn("## 4. Conditional Claim Nodes & Attribution Table", rep_md)
+
+    def test_15_pass2_p0_regressions(self) -> None:
+        # 1. Chemical formulas & negation/boundary-safe canonicalize_relation
+        self.assertEqual(common.canonical_term("Si 3 N 4"), common.canonical_term("Si3N4"))
+        self.assertEqual(common.canonical_term("Li 2 CO 3"), common.canonical_term("Li2CO3"))
+        self.assertEqual(common.canonical_term("Li 2 O"), common.canonical_term("Li2O"))
+        rel_exc, _ = common.canonicalize_relation("excites")
+        self.assertNotEqual(rel_exc, "background_cites")
+        rel_neg, _ = common.canonicalize_relation("does_not_confirm")
+        self.assertNotEqual(rel_neg, "supports")
+        self.assertIn("reports", common.load_relation_types())
+
+        # 2. Numeric verification: "1 M LiClO4", "5 h", "two methods" MUST NOT trigger false errors
+        pmap = {
+            "by_document": {
+                "P1": {
+                    "p1": {
+                        "text": "The 1 mol/L LiClO4 electrolyte ran for 5 hours comparing Method A and Method B in 3D tomography.",
+                        "section": "Methods",
+                        "modality": "text",
+                    }
+                }
+            }
+        }
+        nodes_num = [
+            {
+                "node_id": "n_ok",
+                "source_id": "P1",
+                "paragraph_id": "p1",
+                "quote": "1 mol/L LiClO4 electrolyte ran for 5 hours",
+                "evidence_backed_claim": "Compares two methods in 1 M LiClO4 for 5 h with 3D imaging.",
+                "confidence": "reported",
+                "statement_type": "own_finding",
+            }
+        ]
+        pv = verify_provenance.verify(nodes_num, [], pmap)
+        self.assertTrue(pv["ok"], pv["issues"])
+
+        # 3. Comparability gate: zero-condition cross-paper outperforms rejected; same-condition Method_A vs Method_B allowed
+        nodes_g = [
+            {"node_id": "m1", "entity_type": "method", "surface_form": "Method A", "source_id": "P1", "claim_scope": {"dataset_version": "DS1", "metric": "F1"}},
+            {"node_id": "m2", "entity_type": "method", "surface_form": "Method B", "source_id": "P2", "claim_scope": {"dataset_version": "DS1", "metric": "F1"}},
+            {"node_id": "z1", "entity_type": "method", "surface_form": "Zero A", "source_id": "P3", "claim_scope": {}},
+            {"node_id": "z2", "entity_type": "method", "surface_form": "Zero B", "source_id": "P4", "claim_scope": {}},
+        ]
+        edges_g = [
+            {"edge_id": "e_same", "subject_id": "m1", "object_id": "m2", "relation_type": "outperforms", "required_gate_dimensions": ["dataset_version", "metric", "protocol"]},
+            {"edge_id": "e_zero", "subject_id": "z1", "object_id": "z2", "relation_type": "outperforms", "required_gate_dimensions": ["dataset_version", "metric"]},
+        ]
+        nbi = {n["node_id"]: n for n in nodes_g}
+        profs = comparability_gate.collect_condition_profiles(nodes_g, edges_g)
+        rows = {r["edge_id"]: r for r in comparability_gate.evaluate_candidate_edges(edges_g, profs, ["dataset_version", "metric", "protocol"], nbi)}
+        self.assertEqual(rows["e_same"]["status"], "comparable")
+        self.assertFalse(rows["e_same"]["illegal_if_kept_as_stated"])
+        self.assertEqual(rows["e_zero"]["status"], "unreported")
+        self.assertTrue(rows["e_zero"]["illegal_if_kept_as_stated"])
+
+        # 4. End-to-end XML table cell spacing, XML markup retention over longer JSON, Step 1 -> Step 4 -> Step 5 mirror refresh + exports contract + within-paper vs cross-paper alignment summary
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            (in_dir / "case.json").write_text(
+                json.dumps(
+                    {
+                        "case_id": "KG-P2-15",
+                        "output_contract": {
+                            "type": "object",
+                            "properties": {
+                                "case_id": {"type": "string"},
+                                "entities": {"type": "array"},
+                                "status": {"type": "string"},
+                                "exports": {"type": "object"},
+                                "conflicts": {"type": "array"},
+                            },
+                            "required": ["case_id", "entities", "status", "exports", "conflicts"],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (in_dir / "corpus-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "documents": [
+                            {"source_id": "DOC1", "role": "primary", "title": "Paper 1", "authors": ["A. One", "B. Two"], "year": "2025", "doi": "10.1/d1"},
+                            {"source_id": "DOC2", "role": "secondary", "title": "Paper 2", "authors": ["C. Three"], "year": "2026", "doi": "10.1/d2"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (in_dir / "primary-material.json").write_text(
+                json.dumps({"source_id": "DOC1", "paragraphs": [{"paragraph_id": "p1", "text": "Solid-electrolyte interphase (SEI) formed in 1 M LiPF 6 electrolyte."}]}),
+                encoding="utf-8",
+            )
+            (in_dir / "secondary-material.json").write_text(
+                json.dumps({"source_id": "DOC2", "paragraphs": [{"paragraph_id": "s1", "text": "We tested 1 M LiPF 6 with a silicon electrode."}]}),
+                encoding="utf-8",
+            )
+            (in_dir / "secondary-publisher.xml").write_text(
+                '<article><article-meta><article-id pub-id-type="doi">10.1/d2</article-id></article-meta>'
+                '<body><sec><title>Results</title><p id="s1">We tested 1 M LiPF<sub>6</sub> with a silicon electrode.</p>'
+                '<table-wrap id="tab1"><label>Table 1</label><table><tr><td>92.4</td><td>88.1</td></tr></table></table-wrap>'
+                '</sec></body><sub-article><front-stub><article-id pub-id-type="doi">10.1/peer-review</article-id></front-stub></sub-article></article>',
+                encoding="utf-8",
+            )
+            _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            pmap2 = common.read_json(work_dir / "paragraph_map.json")
+            # Table cells MUST be separated by " | ", not concatenated into "92.488.1"
+            self.assertIn("92.4 | 88.1", pmap2["by_document"]["DOC2"]["tab1"]["text"])
+            # XML markup preserved even though linearized JSON "1 M LiPF 6" is 1 char longer than "1 M LiPF6"
+            self.assertTrue(pmap2["by_document"]["DOC2"]["s1"].get("xml_markup_tokens"))
+
+            # Step 1 partial stub sets status="partial"
+            _run_script("assemble_result.py", ["--case", str(in_dir / "case.json"), "--input-dir", str(in_dir), "--partial", "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--no-export"])
+            stub = common.read_json(out_dir / "result.json")
+            self.assertEqual(stub["status"], "partial")
+
+            # Step 4 with 2 nodes (within-paper alias pair) -> collapsed to 1 + DOC2 node
+            common.write_json(
+                work_dir / "nodes_draft.json",
+                {
+                    "nodes": [
+                        {"node_id": "n1", "entity_type": "material", "surface_form": "solid-electrolyte interphase", "source_id": "DOC1", "paragraph_id": "p1", "quote": "Solid-electrolyte interphase (SEI) formed", "evidence_backed_claim": "SEI formed.", "confidence": "reported"},
+                        {"node_id": "n1b", "entity_type": "material", "surface_form": "SEI", "source_id": "DOC1", "paragraph_id": "p1", "quote": "Solid-electrolyte interphase (SEI) formed", "evidence_backed_claim": "SEI formed.", "confidence": "reported"},
+                        {"node_id": "n2", "entity_type": "material", "surface_form": "LiPF6", "source_id": "DOC2", "paragraph_id": "s1", "quote": "We tested 1 M LiPF 6", "evidence_backed_claim": "Tested 1 M LiPF6.", "confidence": "reported"},
+                    ]
+                },
+            )
+            common.write_json(
+                work_dir / "edges_draft.json",
+                {"edges": [{"edge_id": "e1", "subject_id": "n1b", "object_id": "n2", "relation_type": "compares", "source_id": "DOC2", "paragraph_id": "s1", "quote": "We tested 1 M LiPF 6", "evidence_strength": "direct_evidence", "confidence": "reported"}]},
+            )
+            p4 = _run_script("run_checks.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--case", str(in_dir / "case.json"), "--status", "success"])
+            self.assertEqual(p4.returncode, 0, f"{p4.stdout}\n{p4.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            # Step 1 status="partial" MUST have refreshed to "success" under --merge-existing!
+            self.assertEqual(res["status"], "success")
+            # exports contract key populated AND verification check #1 passed!
+            self.assertTrue(res["verification"]["overall_pass"], res["verification"])
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            # Within-paper alias merge MUST NOT be counted as cross-paper merge!
+            inc = res["incremental_update_log"]
+            self.assertEqual(inc["cross_paper_alignment_summary"]["merged"], 0, inc)
+            self.assertGreaterEqual(inc["within_paper_alignment_summary"]["merged"], 1, inc)
+            # Alias intent catches "abbreviation"
+            self.assertEqual(query_graph.classify_intent("Is SEI an abbreviation of solid-electrolyte interphase?"), "alias")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,73 @@
+# Pipeline configuration for conditional-verifiable-assertions-quality-checks
+version: "2.1.0"
+runtime:
+  python_min: "3.10"
+  stdlib_only: true
+  offline: true
+  max_model_requests: 64
+  timeout_seconds: 900
+  max_tokens_per_response: 16384
+
+paths:
+  input_dir_env: NANOPUB_INPUT_DIR
+  work_dir_env: NANOPUB_WORK_DIR
+  output_dir_env: NANOPUB_OUTPUT_DIR
+  default_input_dir: /input
+  default_work_dir: /app/work
+  default_output_dir: /app/output
+
+segmentation:
+  pdf_backend_order:
+    - pymupdf_blocks
+    - pdftotext_plain
+    - pdf_text_cli
+    - pdfplumber
+    - pypdf
+  emit_corpus_outline: true
+  emit_document_sources: true
+  outline_max_preview_chars: 220
+
+quality_checks:
+  enabled_codes:
+    - overbroad
+    - insufficient_evidence
+    - wrong_relation
+    - subject_mixup
+    - missing_source
+    - compound_not_split
+    - evidence_not_minimal
+    - claim_evidence_conflict
+    - hedge_or_context_lost
+  minimal_evidence_max_chars: 420
+  minimal_evidence_max_words: 70
+  claim_max_chars: 1200
+  alpha_significance_threshold: 0.05
+
+provenance:
+  compute_char_span: true
+  attach_method_anchors: true
+  same_document_numeric_fallback_warning: true
+  ignore_structural_refs:
+    - figure
+    - table
+    - equation
+    - section
+  trust_tiers:
+    - tier1_verified_direct
+    - tier2_scoped_or_inferred
+    - tier3_flagged_review
+
+deduplication:
+  preserve_all_members: true
+  strip_statistical_parentheticals: true
+  block_merge_on_opposite_polarity: true
+  similarity_threshold: 0.72
+
+exports:
+  formats:
+    - result.json
+    - nanopubs.jsonld
+    - nanopubs.trig
+    - nanopub_report.md
+    - nanopub_obsidian.md
+    - nanopubs.csv

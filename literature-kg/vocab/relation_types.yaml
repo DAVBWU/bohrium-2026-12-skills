@@ -50,6 +50,9 @@ relation_types:
   - id: observes
     direction_default: subject_to_object
     boundary: "Study/method observes an object, structure, or phenomenon under stated conditions."
+  - id: reports
+    direction_default: subject_to_object
+    boundary: "Study/paper reports a finding, measurement, or empirical conclusion under stated conditions."
   - id: composed_of
     direction_default: subject_to_object
     boundary: "Material, layer, or system composition relation with evidence."
@@ -161,3 +164,6 @@ open_to_core_aliases:
   identifies: observes
   quantifies: measures
   characterizes: measures
+  compared_under_different_conditions: false_conflict
+  incomparable_due_to_missing_conditions: unreported_or_unknowable
+  source_internal_conflict: contradicts

@@ -260,9 +260,14 @@ def _build_zotero_blocks(sources: List[Dict[str, Any]]) -> tuple[str, str]:
         authors_raw = str(s.get("authors") or "Unknown")
         year = str(s.get("year") or "n.d.")
         ident = str(s.get("identifier") or "")
-        citekey = _slug(f"{authors_raw.split(';')[0].split(',')[0].split()[-1]}_{year}_{idx}")
+        first_author_toks = authors_raw.split(";")[0].split(",")[0].split()
+        lead_surname = first_author_toks[-1] if first_author_toks else "Unknown"
+        citekey = _slug(f"{lead_surname}_{year}_{idx}")
 
-        bib_authors = " and ".join(a.strip() for a in re.split(r"[;]", authors_raw) if a.strip()) or "Unknown"
+        author_list = [a.strip() for a in re.split(r"[;]", authors_raw) if a.strip()]
+        if len(author_list) == 1 and "," in authors_raw and re.search(r"[A-Z]\.\s+[A-Za-z]+,\s*[A-Z]\.\s+[A-Za-z]+", authors_raw):
+            author_list = [a.strip() for a in authors_raw.split(",") if a.strip()]
+        bib_authors = " and ".join(author_list) or "Unknown"
         bib = [
             f"@article{{{citekey},",
             f"  title = {{{title}}},",
@@ -274,7 +279,7 @@ def _build_zotero_blocks(sources: List[Dict[str, Any]]) -> tuple[str, str]:
         bib.append("}")
         bib_lines.append("\n".join(bib))
 
-        csl_authors = [{"literal": a.strip()} for a in re.split(r"[;]", authors_raw) if a.strip()]
+        csl_authors = [{"literal": a} for a in author_list]
         csl_item: Dict[str, Any] = {
             "id": citekey,
             "type": "article-journal",
@@ -326,6 +331,21 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
         lines.append("| :--- | :---: | :--- |")
         for chk in ver["checks"]:
             lines.append(f"| `{chk.get('id')}` | `{chk.get('status')}` | {_md_escape(chk.get('detail'), 140)} |")
+        lines.append("")
+
+    sources = result.get("sources") or []
+    if sources:
+        lines.append("## Sources & Document Metadata")
+        lines.append("")
+        lines.append("| Paper | Authors | Year | Version | Identifier |")
+        lines.append("| :--- | :--- | :---: | :---: | :--- |")
+        for s in sources:
+            if not isinstance(s, dict):
+                continue
+            lines.append(
+                f"| {_md_escape(s.get('paper'), 70)} | {_md_escape(s.get('authors'), 45)} | "
+                f"{_md_escape(s.get('year'), 12)} | {_md_escape(s.get('version'), 18)} | `{_md_escape(s.get('identifier'), 45)}` |"
+            )
         lines.append("")
 
     # 1. Argumentation Skeleton (Pain Point 2)
@@ -410,6 +430,7 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
         for np in (result.get("nanopubs") or [])
         if any(isinstance(f, dict) and f.get("hit") for f in (np.get("quality_flags") or []))
     ]
+    flagged_ids = {str(np.get("nanopub_id") or "") for np in flagged}
     if flagged:
         lines.append("## 6. Flagged Assertions (Review Queue)")
         lines.append("")
@@ -417,23 +438,65 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
             loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
             pdet = np.get("provenance_detail") if isinstance(np.get("provenance_detail"), dict) else {}
             lines.append(f"### `{np.get('nanopub_id')}` (`{loc.get('source_document_id')}` §`{loc.get('paragraph_id')}`)")
-            lines.append(f"- **Author claim**: {_md_escape(np.get('author_claim'), 240)}")
-            lines.append(f"- **Evidence-backed claim**: {_md_escape(np.get('evidence_backed_claim'), 240)}")
-            lines.append(f"- **Scope**: {_md_escape(np.get('claim_scope'), 180)}")
-            lines.append(f"- **Minimal evidence**: \"{_md_escape(np.get('minimal_evidence'), 260)}\"")
+            lines.append(f"- **Author claim**: {_md_escape(np.get('author_claim'), 320)}")
+            lines.append(f"- **Evidence-backed claim**: {_md_escape(np.get('evidence_backed_claim'), 320)}")
+            lines.append(f"- **Scope**: {_md_escape(np.get('claim_scope'), 220)}")
+            lines.append(f"- **Minimal evidence**: \"{_md_escape(np.get('minimal_evidence'), 360)}\"")
             if pdet.get("method_anchors"):
-                m_str = "; ".join(f"`{a['paragraph_id']}`: {_md_escape(a.get('preview'), 80)}" for a in pdet["method_anchors"])
+                m_str = "; ".join(f"`{a['paragraph_id']}`: {_md_escape(a.get('preview'), 90)}" for a in pdet["method_anchors"])
                 lines.append(f"- **Methods anchors**: {m_str}")
             for f in np.get("quality_flags") or []:
                 if isinstance(f, dict) and f.get("hit"):
-                    lines.append(f"- **Flag `{f.get('code')}`**: {_md_escape(f.get('reason'), 220)}")
+                    lines.append(f"- **Flag `{f.get('code')}`**: {_md_escape(f.get('reason'), 240)}")
             lines.append("")
 
-    if rs.get("anomalies") or rs.get("human_handoff"):
-        lines.append("## 7. Anomalies & Human Handoff")
+    # 7. Verifiable Assertion Cards (Tier 1 & Tier 2)
+    clean_cards = [
+        np for np in (result.get("nanopubs") or []) if str(np.get("nanopub_id") or "") not in flagged_ids
+    ]
+    if clean_cards:
+        lines.append("## 7. Verified & Scoped Assertion Cards (Tier 1 & Tier 2)")
         lines.append("")
+        for np in clean_cards:
+            loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
+            src = np.get("source") if isinstance(np.get("source"), dict) else {}
+            pdet = np.get("provenance_detail") if isinstance(np.get("provenance_detail"), dict) else {}
+            tier_label = _TIER_BADGE.get(str(np.get("trust_tier") or ""), str(np.get("trust_tier") or "Tier 2"))
+            span = (
+                f" [{pdet['char_span'][0]}:{pdet['char_span'][1]}]"
+                if isinstance(pdet.get("char_span"), list) and len(pdet["char_span"]) == 2
+                else ""
+            )
+            page_part = f" p.{loc.get('page')}" if loc.get("page") and str(loc.get("page")).lower() != "unreported" else ""
+            lines.append(
+                f"### `{np.get('nanopub_id')}` · {tier_label} (`{loc.get('source_document_id')}` §`{loc.get('paragraph_id')}`{page_part}{span})"
+            )
+            lines.append(f"- **Triple**: `{_md_escape(np.get('subject'), 90)}` — `{np.get('relation_type')}` ({np.get('relation_direction')}) → `{_md_escape(np.get('object'), 110)}`")
+            lines.append(f"- **Author claim**: {_md_escape(np.get('author_claim'), 320)}")
+            lines.append(f"- **Evidence-backed claim**: {_md_escape(np.get('evidence_backed_claim'), 320)}")
+            lines.append(f"- **Scope & Confidence**: {_md_escape(np.get('claim_scope'), 220)} | `{np.get('statement_type')}` · `{np.get('evidence_type')}` · `{np.get('confidence')}`")
+            lines.append(f"- **Minimal evidence**: \"{_md_escape(np.get('minimal_evidence'), 360)}\"")
+            if pdet.get("method_anchors"):
+                m_str = "; ".join(f"`{a['paragraph_id']}`: {_md_escape(a.get('preview'), 90)}" for a in pdet["method_anchors"])
+                lines.append(f"- **Methods anchors**: {m_str}")
+            if src.get("paper") and str(src.get("paper")).lower() != "unreported":
+                lines.append(f"- **Source**: {_md_escape(src.get('paper'), 100)} ({src.get('year', 'unreported')}, `{src.get('identifier', 'unreported')}`)")
+            lines.append("")
+
+    uncertainties = result.get("uncertainty") or []
+    if rs.get("anomalies") or rs.get("human_handoff") or uncertainties:
+        lines.append("## 8. Uncertainty, Anomalies & Human Handoff")
+        lines.append("")
+        for u in uncertainties:
+            if isinstance(u, dict):
+                cat = u.get("type") or u.get("category") or "boundary"
+                desc = u.get("detail") or u.get("description") or ""
+                nid_tag = f" (`{u['nanopub_id']}`)" if u.get("nanopub_id") else ""
+                lines.append(f"- **[{cat}]**{nid_tag}: {_md_escape(desc, 240)}")
+            else:
+                lines.append(f"- {_md_escape(u, 240)}")
         for a in rs.get("anomalies") or []:
-            lines.append(f"- `{_md_escape(a, 200)}`")
+            lines.append(f"- Anomaly: `{_md_escape(a, 200)}`")
         if rs.get("human_handoff"):
             lines.append(f"- **Human handoff**: {rs['human_handoff']}")
         lines.append("")
