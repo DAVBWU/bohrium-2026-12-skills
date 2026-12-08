@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from common import default_input_dir, default_output_dir, default_work_dir, ensure_dir, load_list_any, read_json, skill_root, write_json
-from query_graph import build_supporting_paths
+from common import default_input_dir, default_output_dir, default_work_dir, ensure_dir, load_list_any, normalize_str, read_json, skill_root, write_json
+from query_graph import build_supporting_paths, run_queries, synthesize_fallback_queries
 
 
 def _run(script: str, argv: List[str]) -> Dict[str, Any]:
@@ -26,8 +26,8 @@ def _run(script: str, argv: List[str]) -> Dict[str, Any]:
     return {"script": script, "returncode": proc.returncode, "stdout": parsed, "stderr": (proc.stderr or "").strip() or None}
 
 
-def _enrich_existing_queries(work_dir: Path) -> bool:
-    """If the Agent already wrote >=3 substantive queries in query_results.json, preserve them and enrich supporting_paths."""
+def _enrich_existing_queries(work_dir: Path, input_dir: Path) -> bool:
+    """Preserve substantive Agent-authored queries in query_results.json, enrich supporting_paths, and supplement up to >=3 if needed."""
     qp = work_dir / "query_results.json"
     if not qp.exists():
         return False
@@ -36,14 +36,20 @@ def _enrich_existing_queries(work_dir: Path) -> bool:
     except Exception:
         return False
     qlist = qobj.get("queries") if isinstance(qobj, dict) else (qobj if isinstance(qobj, list) else [])
-    if not isinstance(qlist, list) or len(qlist) < 3:
+    if not isinstance(qlist, list) or not qlist:
         return False
-    if not all(isinstance(q, dict) and str(q.get("answer_summary") or "").strip() for q in qlist):
+    valid_q = [q for q in qlist if isinstance(q, dict) and str(q.get("answer_summary") or "").strip()]
+    if not valid_q:
         return False
     nodes, _ = load_list_any(work_dir / "nodes_draft.json", "nodes")
     ep = work_dir / "edges_gated.json" if (work_dir / "edges_gated.json").exists() else work_dir / "edges_draft.json"
     edges, _ = load_list_any(ep, "edges")
-    for q in qlist:
+    align, _ = load_list_any(work_dir / "alignment_log.json", "alignment_log")
+    gate_obj = read_json(work_dir / "gate_table.json") if (work_dir / "gate_table.json").exists() else {}
+    im = read_json(work_dir / "input_manifest.json") if (work_dir / "input_manifest.json").exists() else {}
+    sources = im.get("authoritative_documents") or [] if isinstance(im, dict) else []
+
+    for q in valid_q:
         if not q.get("supporting_paths"):
             q["supporting_paths"] = build_supporting_paths(
                 q.get("subgraph_node_ids") or [],
@@ -51,7 +57,25 @@ def _enrich_existing_queries(work_dir: Path) -> bool:
                 nodes,
                 edges,
             )
-    write_json(qp, {"queries": qlist, "query_source": "agent_authored_enriched"})
+
+    # If Agent wrote 1-2 great queries, supplement with fallback queries to reach >=3 (including unknowable boundary)
+    if len(valid_q) < 3 and nodes:
+        existing_ids = {str(q.get("query_id") or "") for q in valid_q}
+        fallback_specs = synthesize_fallback_queries(nodes, edges, align, gate_obj)
+        fallback_ans = run_queries(fallback_specs, nodes, edges, align, gate_obj, sources)
+        has_unk = any(normalize_str(q.get("result_status")) == "unknowable" for q in valid_q)
+        # Prioritize an unknowable boundary query first if missing
+        fallback_ans.sort(key=lambda x: (0 if (not has_unk and normalize_str(x.get("result_status")) == "unknowable") else 1))
+        for fq in fallback_ans:
+            if len(valid_q) >= 3:
+                break
+            fq_id = str(fq.get("query_id") or f"Q{len(valid_q) + 1}")
+            if fq_id in existing_ids:
+                fq["query_id"] = f"Q_SUPP_{len(valid_q) + 1}"
+            valid_q.append(fq)
+            existing_ids.add(str(fq["query_id"]))
+
+    write_json(qp, {"queries": valid_q, "query_source": "agent_authored_enriched"})
     return True
 
 
@@ -65,6 +89,7 @@ def main() -> int:
     ap.add_argument("--queries-file", type=Path, default=None)
     ap.add_argument("--force-query", action="store_true", help="Re-run query_graph.py even if Agent-authored query_results.json already exists")
     ap.add_argument("--extra-fields", type=Path, default=None)
+    ap.add_argument("--case-id", type=str, default="")
     ap.add_argument("--retracted-source", action="append", default=[])
     ap.add_argument("--status", default="success", choices=["success", "partial", "unknowable", "refused"])
     ap.add_argument("--reason", default="graph_built_with_queries")
@@ -97,7 +122,7 @@ def main() -> int:
         inc_args.extend(["--retracted-source", rs])
     stages.append(_run("incremental_update.py", inc_args))
 
-    if not args.force_query and not args.queries_file and _enrich_existing_queries(args.work_dir):
+    if not args.force_query and not args.queries_file and _enrich_existing_queries(args.work_dir, args.input_dir):
         stages.append({"script": "query_graph.py", "returncode": 0, "stdout": {"preserved_agent_queries": True}, "stderr": None})
     else:
         qg_args = ["--work-dir", str(args.work_dir), "--input-dir", str(args.input_dir)]
@@ -115,8 +140,11 @@ def main() -> int:
     ]
     if args.case:
         asm_args.extend(["--case", str(args.case)])
-    if args.extra_fields and args.extra_fields.exists():
-        asm_args.extend(["--extra-fields", str(args.extra_fields)])
+    if args.case_id:
+        asm_args.extend(["--case-id", args.case_id])
+    extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
+    if extra_p:
+        asm_args.extend(["--extra-fields", str(extra_p)])
     stages.append(_run("assemble_result.py", asm_args))
 
     stages.append(_run("validate_result.py", ["--work-dir", str(args.work_dir), "--output-dir", str(args.output_dir)]))

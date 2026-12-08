@@ -2261,10 +2261,10 @@ def synthesize_fallback_queries(
                 "question": f"When both papers discuss {term}, do they use the same physical sample, setup, or experimental conditions?",
             }
         )
-    # 3) Cross-paper outperforms / comparability query
+    # 3) Cross-paper outperforms / comparability query (prefer methods, else any distinct-paper objects)
     methods = [n for n in nodes if normalize_str(n.get("entity_type")) == "method"]
     by_src: Dict[str, Dict[str, Any]] = {}
-    for m in methods:
+    for m in (methods or nodes):
         sid = str(m.get("source_id") or "")
         if sid and sid not in by_src:
             by_src[sid] = m
@@ -2278,16 +2278,23 @@ def synthesize_fallback_queries(
                 "question": f"Can we conclude that {m1} in the first paper outperforms {m2} in the second paper under comparable conditions?",
             }
         )
-    # Pad to 3 with main conclusion/metric queries if needed
-    concls = [n for n in nodes if normalize_str(n.get("entity_type")) in {"conclusion", "metric"}]
-    for idx, c in enumerate(concls, start=1):
+    # Pad to 3 with main conclusion/metric/entity queries if needed
+    priority_nodes = [n for n in nodes if normalize_str(n.get("entity_type")) in {"conclusion", "metric"}] + [
+        n for n in nodes if normalize_str(n.get("entity_type")) not in {"conclusion", "metric"}
+    ]
+    seen_lbls = set()
+    for idx, c in enumerate(priority_nodes, start=1):
         if len(specs) >= 3:
             break
-        lbl = c.get("normalized_label") or c.get("surface_form") or "the primary finding"
+        lbl = str(c.get("normalized_label") or c.get("surface_form") or "the primary finding")
+        key = (normalize_str(lbl), str(c.get("source_id") or ""))
+        if key in seen_lbls:
+            continue
+        seen_lbls.add(key)
         specs.append(
             {
                 "query_id": f"auto-q-finding-{idx}",
-                "question": f"What evidence supports {lbl}, and under what scope or conditions does it hold?",
+                "question": f"What evidence in {c.get('source_id') or 'the corpus'} supports {lbl}, and under what scope or conditions does it hold?",
             }
         )
     return specs

@@ -1,9 +1,22 @@
 # Literature Knowledge Graph Audit Report — `EXAMPLE-kg-sei-operando-001`
 
-- **Run Status**: `success` — regenerated_example_outputs_v3
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — bundled_example_verified
 - **Graph Size**: `16` nodes · `12` kept edges · `1` gate-rejected edges · `4` alignment records · `3` queries
 - **Trust Tiers**: Tier 1 Verified `25` | Tier 2 Scoped/Inferred `2` | Tier 3 Flagged `1`
 - **Provenance Grounding**: ID verified `28/28` (`100.0%`), quotes grounded `28`, reported numerics verified `1/1`
+
+## 0. Automated Verification Ledger (`8/8` passed)
+
+| Check | Status | Evidence / Count |
+| :--- | :---: | :--- |
+| `contract_coverage` | `pass` | Populated 11/11 output_contract keys |
+| `provenance_locators` | `pass` | 16 nodes, 12 edges; missing_provenance_errors=0 |
+| `quote_grounding` | `pass` | Verbatim/token quote grounding 28/28 (rate=1.0) |
+| `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 1/1 |
+| `primary_secondary_metadata_isolation` | `pass` | Distinct sources=2 (EXAMPLE-paper-primary, EXAMPLE-paper-secondary); primary_metadata_on_secondary_leaks=0 |
+| `no_invented_pdf_pages` | `pass` | has_pdf=False; invented_non_pdf_page_entries=0 |
+| `comparability_gate_and_alignment_legality` | `pass` | alignment_records=4, rejected_edges=1, legality_errors=0 |
+| `reader_query_coverage_and_uncertainty` | `pass` | answered_queries=3 (with_paths=3), uncertainty_items=2 |
 
 ## 1. Paper-Scoped Knowledge Graph View
 

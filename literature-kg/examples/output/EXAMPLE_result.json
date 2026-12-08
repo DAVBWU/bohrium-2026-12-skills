@@ -4,7 +4,9 @@
   "method": "conditional-claim-nodes-gated-relations",
   "run_status": {
     "status": "success",
-    "reason": "regenerated_example_outputs_v3",
+    "parse_status": "ok",
+    "case_status": "complete",
+    "reason": "bundled_example_verified",
     "anomalies": [],
     "human_handoff": ""
   },
@@ -2366,6 +2368,54 @@
     },
     "n_issues": 0
   },
+  "verification": {
+    "overall_pass": true,
+    "passed_count": 8,
+    "failed_count": 0,
+    "total_checks": 8,
+    "checks": [
+      {
+        "id": "contract_coverage",
+        "status": "pass",
+        "detail": "Populated 11/11 output_contract keys"
+      },
+      {
+        "id": "provenance_locators",
+        "status": "pass",
+        "detail": "16 nodes, 12 edges; missing_provenance_errors=0"
+      },
+      {
+        "id": "quote_grounding",
+        "status": "pass",
+        "detail": "Verbatim/token quote grounding 28/28 (rate=1.0)"
+      },
+      {
+        "id": "numeric_grounding",
+        "status": "pass",
+        "detail": "Reported numerics verified against cited paragraphs: 1/1"
+      },
+      {
+        "id": "primary_secondary_metadata_isolation",
+        "status": "pass",
+        "detail": "Distinct sources=2 (EXAMPLE-paper-primary, EXAMPLE-paper-secondary); primary_metadata_on_secondary_leaks=0"
+      },
+      {
+        "id": "no_invented_pdf_pages",
+        "status": "pass",
+        "detail": "has_pdf=False; invented_non_pdf_page_entries=0"
+      },
+      {
+        "id": "comparability_gate_and_alignment_legality",
+        "status": "pass",
+        "detail": "alignment_records=4, rejected_edges=1, legality_errors=0"
+      },
+      {
+        "id": "reader_query_coverage_and_uncertainty",
+        "status": "pass",
+        "detail": "answered_queries=3 (with_paths=3), uncertainty_items=2"
+      }
+    ]
+  },
   "sources": [
     {
       "source_id": "EXAMPLE-paper-primary",
@@ -2408,27 +2458,27 @@
   ],
   "change_log": [
     {
-      "ts": "2026-12-07T15:07:20.073395+00:00",
+      "ts": "2026-12-08T00:51:12.644845+00:00",
       "event": "assemble_result",
       "partial": false,
       "status": "success",
-      "reason": "regenerated_example_outputs_v3"
+      "reason": "bundled_example_verified"
     }
   ],
   "graph_export": {
     "meta": {
-      "json_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json",
-      "graphml_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.graphml",
-      "jsonld_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.jsonld",
-      "report_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\kg_report.md",
-      "obsidian_md_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\kg_obsidian.md",
+      "json_path": "/app/output/graph_export.json",
+      "graphml_path": "/app/output/graph_export.graphml",
+      "jsonld_path": "/app/output/graph_export.jsonld",
+      "report_md_path": "/app/output/kg_report.md",
+      "obsidian_md_path": "/app/output/kg_obsidian.md",
       "n_nodes": 16,
       "n_edges": 12
     },
     "format": "json_node_edge_table",
     "n_nodes": 16,
     "n_edges": 12,
-    "path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json"
+    "path": "/app/output/graph_export.json"
   },
   "output_contract_passthrough": {
     "mode": "top_level_contract_coverage_audit",
@@ -2458,8 +2508,10 @@
       "gate_table",
       "graph_export_path"
     ],
+    "mirrored_alias_keys": [],
     "empty_or_null_keys": [],
-    "all_keys_present": true
+    "all_keys_present": true,
+    "all_keys_populated": true
   },
   "entity_resolution_summary": {
     "n_abbreviations_mined": 9,
@@ -2468,5 +2520,5 @@
     "n_temporal_drift_alerts": 0,
     "total_alignment_records": 4
   },
-  "graph_export_path": "C:\\Users\\DAVB\\AppData\\Local\\Temp\\tmp_muqpbbc\\out\\graph_export.json"
+  "graph_export_path": "/app/output/graph_export.json"
 }

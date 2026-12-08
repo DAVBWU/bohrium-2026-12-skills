@@ -103,12 +103,75 @@ def _differing_instance_dims(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
     return diffs
 
 
+def _normalize_draft_keys(
+    nodes: List[Dict[str, Any]],
+    edges: List[Dict[str, Any]],
+    auth_meta_by_sid: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> None:
+    """Normalize common LLM draft field aliases and strictly hydrate missing per-source metadata (never crossing papers)."""
+    meta_map = auth_meta_by_sid or {}
+    for idx, n in enumerate(nodes, start=1):
+        if not isinstance(n, dict):
+            continue
+        if not n.get("node_id") and n.get("id"):
+            n["node_id"] = str(n["id"])
+        if not n.get("source_id") and (n.get("source_document_id") or n.get("doc_id")):
+            n["source_id"] = str(n.get("source_document_id") or n.get("doc_id"))
+        if not n.get("surface_form") and (n.get("label") or n.get("name")):
+            n["surface_form"] = str(n.get("label") or n.get("name"))
+        if not n.get("entity_type") and n.get("type"):
+            n["entity_type"] = str(n["type"])
+        if not n.get("quote") and (n.get("evidence") or n.get("snippet")):
+            n["quote"] = str(n.get("evidence") or n.get("snippet"))
+        if not n.get("normalized_label") and n.get("surface_form"):
+            n["normalized_label"] = n["surface_form"]
+        # Hydrate missing source_metadata strictly from THIS node's exact source_id in corpus-manifest
+        sid = str(n.get("source_id") or "")
+        if sid and sid in meta_map:
+            sm = n.get("source_metadata")
+            if not isinstance(sm, dict) or not any(sm.get(k) for k in ("identifier", "doi", "paper", "title")):
+                m = meta_map[sid]
+                n["source_metadata"] = {
+                    "paper": m.get("title") or m.get("paper") or "unreported",
+                    "authors": m.get("authors") or "unreported",
+                    "year": str(m.get("year") or "unreported"),
+                    "identifier": m.get("doi") or m.get("identifier") or "unreported",
+                    "license": m.get("license") or "unreported",
+                }
+    for idx, e in enumerate(edges, start=1):
+        if not isinstance(e, dict):
+            continue
+        if not e.get("edge_id") and e.get("id"):
+            e["edge_id"] = str(e["id"])
+        if not e.get("subject_id"):
+            for k in ("source", "from", "head", "from_id"):
+                if e.get(k):
+                    e["subject_id"] = str(e[k])
+                    break
+        if not e.get("object_id"):
+            for k in ("target", "to", "tail", "to_id"):
+                if e.get(k):
+                    e["object_id"] = str(e[k])
+                    break
+        if not e.get("relation_type"):
+            for k in ("relation", "predicate", "label", "type"):
+                if e.get(k):
+                    e["relation_type"] = str(e[k])
+                    break
+        if not e.get("source_id") and (e.get("source_document_id") or e.get("doc_id")):
+            e["source_id"] = str(e.get("source_document_id") or e.get("doc_id"))
+        if not e.get("quote") and (e.get("evidence") or e.get("snippet")):
+            e["quote"] = str(e.get("evidence") or e.get("snippet"))
+
+
 def resolve(
     nodes: List[Dict[str, Any]],
     edges: List[Dict[str, Any]],
     existing_alignment: List[Dict[str, Any]],
     para_map: Optional[Dict[str, Any]] = None,
+    auth_meta_by_sid: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
+    _normalize_draft_keys(nodes, edges, auth_meta_by_sid=auth_meta_by_sid)
     abbr_index = mine_abbreviations(para_map or {})
     alignment = [dict(a) for a in (existing_alignment or []) if isinstance(a, dict)]
     logged_pairs: Set[Tuple[str, str]] = set()
@@ -295,7 +358,19 @@ def main() -> int:
     alignment, _ = load_list_any(align_p, "alignment_log")
     para_map = read_json(pmap_p) if pmap_p.exists() else {}
 
-    res = resolve(nodes, edges, alignment, para_map)
+    # Load authoritative per-source metadata from input_manifest.json (strictly keyed by exact source_id)
+    auth_meta_by_sid: Dict[str, Dict[str, Any]] = {}
+    im_p = args.work_dir / "input_manifest.json"
+    if im_p.exists():
+        im = read_json(im_p)
+        if isinstance(im, dict):
+            for d in im.get("authoritative_documents") or []:
+                if isinstance(d, dict):
+                    sid = str(d.get("source_id") or d.get("source_document_id") or d.get("id") or "")
+                    if sid:
+                        auth_meta_by_sid[sid] = d
+
+    res = resolve(nodes, edges, alignment, para_map, auth_meta_by_sid=auth_meta_by_sid)
     write_json(args.work_dir / "nodes_draft.json", {"nodes": res["nodes"]})
     write_json(args.work_dir / "edges_draft.json", {"edges": res["edges"]})
     if args.auto_append_alignment or not align_p.exists():

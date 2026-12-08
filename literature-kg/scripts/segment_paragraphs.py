@@ -38,12 +38,13 @@ def _infer_modality(text: str, pid: str = "", explicit: str = "") -> str:
 
 
 def _paras_from_material_obj(obj: Dict[str, Any], fallback_source: str) -> List[Dict[str, Any]]:
-    source_id = str(obj.get("source_id") or obj.get("source_document_id") or fallback_source)
+    default_source = str(obj.get("source_id") or obj.get("source_document_id") or obj.get("doc_id") or fallback_source)
     out: List[Dict[str, Any]] = []
 
-    def _emit_list(plist: List[Any], sec_hint: str = "") -> None:
+    def _emit_list(plist: List[Any], sec_hint: str = "", sec_source: str = "") -> None:
         for i, p in enumerate(plist, 1):
             if isinstance(p, str):
+                p_source = sec_source or default_source
                 pid = f"p-{len(out) + 1:03d}"
                 text = p
                 section = sec_hint
@@ -51,6 +52,13 @@ def _paras_from_material_obj(obj: Dict[str, Any], fallback_source: str) -> List[
                 origin = "generated"
                 mod = _infer_modality(text, pid)
             elif isinstance(p, dict):
+                p_source = str(
+                    p.get("source_id")
+                    or p.get("source_document_id")
+                    or p.get("doc_id")
+                    or sec_source
+                    or default_source
+                )
                 pid = str(p.get("paragraph_id") or p.get("id") or f"p-{len(out) + 1:03d}")
                 text = str(p.get("text") or p.get("content") or "")
                 section = str(p.get("section") or sec_hint or "")
@@ -61,9 +69,9 @@ def _paras_from_material_obj(obj: Dict[str, Any], fallback_source: str) -> List[
                 continue
             out.append(
                 {
-                    "source_id": source_id,
+                    "source_id": p_source,
                     "paragraph_id": pid,
-                    "namespaced_id": f"{source_id}:{pid}",
+                    "namespaced_id": f"{p_source}:{pid}",
                     "section": section,
                     "modality": mod,
                     "text": text,
@@ -78,19 +86,21 @@ def _paras_from_material_obj(obj: Dict[str, Any], fallback_source: str) -> List[
         for sec in obj["sections"]:
             if isinstance(sec, dict):
                 stitle = str(sec.get("title") or sec.get("heading") or "")
+                ssrc = str(sec.get("source_id") or sec.get("source_document_id") or "")
                 if isinstance(sec.get("paragraphs"), list):
-                    _emit_list(sec["paragraphs"], sec_hint=stitle)
+                    _emit_list(sec["paragraphs"], sec_hint=stitle, sec_source=ssrc)
     # Multimodal tables / figures / formulas embedded in JSON
     for key, mod_name in (("tables", "table"), ("figures", "figure_caption"), ("formulas", "formula")):
         for idx, item in enumerate(obj.get(key) or [], 1):
             if isinstance(item, dict):
+                item_src = str(item.get("source_id") or item.get("source_document_id") or default_source)
                 pid = str(item.get("id") or item.get(f"{mod_name}_id") or f"{mod_name}-{idx:02d}")
                 txt = str(item.get("caption") or item.get("text") or item.get("content") or json.dumps(item, ensure_ascii=False))
                 out.append(
                     {
-                        "source_id": source_id,
+                        "source_id": item_src,
                         "paragraph_id": pid,
-                        "namespaced_id": f"{source_id}:{pid}",
+                        "namespaced_id": f"{item_src}:{pid}",
                         "section": str(item.get("section") or key),
                         "modality": mod_name,
                         "text": txt,
@@ -273,38 +283,61 @@ def main() -> int:
     xml_meta: List[Dict[str, Any]] = []
     pdf_anomalies: List[Dict[str, Any]] = []
 
-    # Map DOI -> source_id from corpus-manifest.json if available
+    # Map DOI -> source_id and authoritative primary/secondary source_ids from corpus-manifest.json
     doi_to_sid: Dict[str, str] = {}
+    primary_sid = "primary_paper"
     secondary_sid = "secondary_paper"
     manifest_p = input_dir / "corpus-manifest.json"
     if manifest_p.exists():
         mobj = read_json(manifest_p)
-        for d in (mobj.get("documents") if isinstance(mobj, dict) else []) or []:
-            if isinstance(d, dict) and d.get("source_id"):
-                if d.get("doi"):
-                    doi_to_sid[normalize_str(d["doi"])] = str(d["source_id"])
-                if normalize_str(d.get("role")) == "secondary":
-                    secondary_sid = str(d["source_id"])
+        docs_m = (
+            (mobj.get("documents") or mobj.get("sources") or mobj.get("papers"))
+            if isinstance(mobj, dict)
+            else (mobj if isinstance(mobj, list) else [])
+        )
+        for d in docs_m or []:
+            if isinstance(d, dict):
+                sid_val = d.get("source_id") or d.get("source_document_id") or d.get("id")
+                if not sid_val:
+                    continue
+                if d.get("doi") or d.get("identifier"):
+                    doi_to_sid[normalize_str(d.get("doi") or d.get("identifier"))] = str(sid_val)
+                role = normalize_str(d.get("role"))
+                if role == "primary":
+                    primary_sid = str(sid_val)
+                elif role == "secondary":
+                    secondary_sid = str(sid_val)
 
     # 1. Primary and secondary material JSON files
-    for fname, fallback in [("primary-material.json", "primary_paper"), ("secondary-material.json", secondary_sid)]:
+    for fname, fallback in [("primary-material.json", primary_sid), ("secondary-material.json", secondary_sid)]:
         fp = input_dir / fname
         if fp.exists():
             obj = read_json(fp)
             if isinstance(obj, dict):
                 paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(obj, fallback))
 
-    # 2. Combined material.json (may have documents[] or paragraphs[])
+    # 2. Combined material.json (may have documents/papers/sources/articles list or per-paragraph source_id list)
     mat_p = input_dir / "material.json"
     if mat_p.exists():
         mat = read_json(mat_p)
         if isinstance(mat, dict):
-            if isinstance(mat.get("documents"), list):
-                for d in mat["documents"]:
+            bundle = None
+            for lk in ("documents", "papers", "articles", "sources"):
+                if isinstance(mat.get(lk), list) and mat[lk]:
+                    bundle = mat[lk]
+                    break
+            if bundle is not None:
+                for d in bundle:
                     if isinstance(d, dict) and (d.get("paragraphs") or d.get("sections")):
-                        paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(d, str(d.get("source_id") or "doc")))
+                        d_sid = str(d.get("source_id") or d.get("source_document_id") or d.get("id") or "doc")
+                        paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(d, d_sid))
             elif mat.get("paragraphs") or mat.get("sections"):
-                paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(mat, str(mat.get("source_id") or "material")))
+                paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(mat, str(mat.get("source_id") or primary_sid)))
+        elif isinstance(mat, list):
+            for d in mat:
+                if isinstance(d, dict) and (d.get("paragraphs") or d.get("sections")):
+                    d_sid = str(d.get("source_id") or d.get("source_document_id") or d.get("id") or "doc")
+                    paragraphs = _merge_paragraphs(paragraphs, _paras_from_material_obj(d, d_sid))
 
     # 3. JATS XML files (secondary-publisher.xml or any *.xml) -> multimodal tables/figures/formulas + cross-check
     for xp in sorted(input_dir.rglob("*.xml")):

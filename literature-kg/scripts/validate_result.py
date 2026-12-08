@@ -109,6 +109,11 @@ def validate_result(obj: Dict[str, Any], output_dir: Path | None = None) -> Dict
     if not [q for q in queries if normalize_str(q.get("result_status")) == "unknowable"]:
         warnings.append({"type": "no_unknowable_query"})
 
+    ocp = obj.get("output_contract_passthrough")
+    if isinstance(ocp, dict) and ocp.get("empty_or_null_keys"):
+        warnings.append({"type": "unfilled_output_contract_keys", "keys": ocp["empty_or_null_keys"]})
+
+    ver = obj.get("verification")
     return {
         "ok": len(errors) == 0,
         "n_errors": len(errors),
@@ -118,6 +123,8 @@ def validate_result(obj: Dict[str, Any], output_dir: Path | None = None) -> Dict
         "n_nodes": len(nodes),
         "n_edges": len(edges),
         "n_queries": len(queries),
+        "verification_passed": ver.get("passed_count") if isinstance(ver, dict) else None,
+        "verification_total": ver.get("total_checks") if isinstance(ver, dict) else None,
     }
 
 

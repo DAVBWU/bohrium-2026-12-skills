@@ -7,7 +7,7 @@
     "xsd": "http://www.w3.org/2001/XMLSchema#"
   },
   "@id": "urn:literature-kg:EXAMPLE-kg-sei-operando-001",
-  "prov:generatedAtTime": "2026-12-07T15:07:20.081057+00:00",
+  "prov:generatedAtTime": "2026-12-08T00:51:12.649452+00:00",
   "kg:caseId": "EXAMPLE-kg-sei-operando-001",
   "kg:alignmentLog": [
     {

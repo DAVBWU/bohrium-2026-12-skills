@@ -111,17 +111,57 @@ def classify(path: Path, input_root: Path) -> Dict[str, Any]:
     }
 
 
-def _extract_contract_keys(contract: Any) -> List[str]:
+def _extract_contract_details(contract: Any) -> List[Dict[str, Any]]:
+    details: List[Dict[str, Any]] = []
     if isinstance(contract, list):
-        return [str(x) for x in contract if isinstance(x, str)]
+        return [{"key": str(x), "expected_type": "any", "required": True, "description": ""} for x in contract if isinstance(x, str)]
     if isinstance(contract, dict):
-        if isinstance(contract.get("properties"), dict):
-            return list(contract["properties"].keys())
-        return [
-            k for k in contract.keys()
-            if k not in {"properties", "required", "type", "additionalProperties", "$schema", "definitions"}
-        ]
-    return []
+        req_set = {str(x) for x in (contract.get("required") or []) if isinstance(x, str)}
+        props = contract.get("properties")
+        if isinstance(props, dict):
+            for k, spec in props.items():
+                if isinstance(spec, dict):
+                    details.append(
+                        {
+                            "key": str(k),
+                            "expected_type": str(spec.get("type") or "any"),
+                            "required": (str(k) in req_set) if req_set else True,
+                            "description": str(spec.get("description") or ""),
+                        }
+                    )
+                else:
+                    details.append({"key": str(k), "expected_type": str(spec or "any"), "required": (str(k) in req_set) if req_set else True, "description": ""})
+            for rk in contract.get("required") or []:
+                if isinstance(rk, str) and rk not in props:
+                    details.append({"key": rk, "expected_type": "any", "required": True, "description": ""})
+            return details
+        for k, spec in contract.items():
+            if k in {"properties", "required", "type", "additionalProperties", "$schema", "definitions", "title", "description"}:
+                continue
+            if isinstance(spec, dict):
+                details.append({"key": str(k), "expected_type": str(spec.get("type") or "any"), "required": True, "description": str(spec.get("description") or "")})
+            else:
+                details.append({"key": str(k), "expected_type": str(spec or "any"), "required": True, "description": ""})
+    return details
+
+
+def _extract_contract_keys(contract: Any) -> List[str]:
+    return [d["key"] for d in _extract_contract_details(contract)]
+
+
+def _extract_task_requirements(input_dir: Path, task_rels: List[str]) -> Dict[str, Any]:
+    req_outputs: List[str] = []
+    for rel in task_rels:
+        p = input_dir / rel
+        try:
+            txt = p.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        for m in re.finditer(r"/app/output/[A-Za-z0-9._/-]+", txt):
+            val = m.group(0).rstrip(".,;:`'\")")
+            if val not in req_outputs:
+                req_outputs.append(val)
+    return {"mentioned_output_paths": req_outputs}
 
 
 def discover(input_dir: Path) -> Dict[str, Any]:
@@ -164,11 +204,14 @@ def discover(input_dir: Path) -> Dict[str, Any]:
         except Exception:
             continue
         if isinstance(cobj, dict):
+            contract_details = _extract_contract_details(cobj.get("output_contract"))
             case_summary = {
                 "case_path": str(cpath),
                 "case_id": cobj.get("case_id") or cobj.get("id") or "",
-                "output_contract_keys": _extract_contract_keys(cobj.get("output_contract")),
+                "output_contract_keys": [d["key"] for d in contract_details],
+                "output_contract_details": contract_details,
                 "comparability_dimensions": cobj.get("comparability_dimensions") or cobj.get("gate_dimensions") or [],
+                "queries_suggested": cobj.get("queries_suggested") or cobj.get("queries") or [],
                 "n_queries_suggested": len(cobj.get("queries_suggested") or cobj.get("queries") or []),
             }
             if cobj.get("doi") or cobj.get("title_paper") or cobj.get("authors"):
@@ -187,7 +230,11 @@ def discover(input_dir: Path) -> Dict[str, Any]:
             mobj = read_json(mpath)
         except Exception:
             continue
-        docs = mobj.get("documents") if isinstance(mobj, dict) else (mobj if isinstance(mobj, list) else [])
+        docs = (
+            (mobj.get("documents") or mobj.get("sources") or mobj.get("papers"))
+            if isinstance(mobj, dict)
+            else (mobj if isinstance(mobj, list) else [])
+        )
         for d in docs or []:
             if not isinstance(d, dict):
                 continue
@@ -195,7 +242,7 @@ def discover(input_dir: Path) -> Dict[str, Any]:
             if str(d.get("role") or "").lower() == "primary" or not primary_meta.get("source_id"):
                 if str(d.get("role") or "").lower() == "primary":
                     primary_meta = {
-                        "source_id": d.get("source_id"),
+                        "source_id": d.get("source_id") or d.get("source_document_id") or d.get("id"),
                         "doi": d.get("doi") or d.get("identifier") or primary_meta.get("doi"),
                         "title": d.get("title") or primary_meta.get("title"),
                         "authors": d.get("authors") or primary_meta.get("authors"),
@@ -219,18 +266,24 @@ def discover(input_dir: Path) -> Dict[str, Any]:
                 }
             )
 
+    task_reqs = _extract_task_requirements(input_dir, by_role.get("task", []))
+    has_pdf = bool(by_role.get("pdf"))
+
     return {
         "input_dir": str(input_dir),
         "exists": True,
+        "has_pdf": has_pdf,
         "files": files,
         "by_role": by_role,
         "case_summary": case_summary,
+        "task_requirements": task_reqs,
         "authoritative_documents": auth_docs,
         "primary_meta": primary_meta,
         "pdf_tools": detect_pdf_tools(),
         "anomalies": anomalies,
         "discovered_at": datetime.now(timezone.utc).isoformat(),
         "notes": [
+            "Read case.json output_contract and task.md FIRST; ensure every required top-level JSON key is non-empty.",
             "Root DOI/title/authors in case.json belong to PRIMARY paper only.",
             "Secondary publisher XML preserves inline formulas, tables, and figure captions for cross-checking.",
             "If no PDF page numbers exist, set page='unreported' on all nodes and edges.",
@@ -249,10 +302,39 @@ def main() -> int:
     manifest = discover(input_dir)
     out = work_dir / "input_manifest.json"
     write_json(out, manifest)
+    # Persist contract checklist so Agent sees exact output_contract keys immediately
+    cs = manifest.get("case_summary") or {}
+    checklist = {
+        "case_id": cs.get("case_id") or "",
+        "output_contract_details": cs.get("output_contract_details") or [],
+        "mentioned_output_paths": (manifest.get("task_requirements") or {}).get("mentioned_output_paths") or [],
+        "authoritative_source_ids": [
+            str(d.get("source_id") or d.get("source_document_id") or d.get("id") or "")
+            for d in (manifest.get("authoritative_documents") or [])
+            if isinstance(d, dict) and (d.get("source_id") or d.get("source_document_id") or d.get("id"))
+        ],
+        "has_pdf": bool(manifest.get("has_pdf")),
+        "queries_suggested": cs.get("queries_suggested") or [],
+    }
+    write_json(work_dir / "contract_checklist.json", checklist)
     # Persist auto-discovered primary_meta if not already written
     if manifest.get("primary_meta") and not (work_dir / "primary_meta.json").exists():
         write_json(work_dir / "primary_meta.json", manifest["primary_meta"])
-    print(json.dumps({"wrote": str(out), "n_files": len(manifest.get("files", [])), "n_auth_docs": len(manifest.get("authoritative_documents", []))}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "wrote": str(out),
+                "contract_checklist": str(work_dir / "contract_checklist.json"),
+                "case_id": checklist["case_id"],
+                "n_files": len(manifest.get("files", [])),
+                "n_auth_docs": len(manifest.get("authoritative_documents", [])),
+                "authoritative_source_ids": checklist["authoritative_source_ids"],
+                "output_contract_keys": cs.get("output_contract_keys") or [],
+                "has_pdf": checklist["has_pdf"],
+            },
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

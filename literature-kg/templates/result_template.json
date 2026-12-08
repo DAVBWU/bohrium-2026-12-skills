@@ -4,6 +4,8 @@
   "method": "conditional-claim-nodes-gated-relations",
   "run_status": {
     "status": "partial",
+    "parse_status": "ok",
+    "case_status": "incomplete",
     "reason": "template_initialized",
     "anomalies": [],
     "human_handoff": ""
@@ -22,6 +24,7 @@
     "tier3_flagged_review": 0
   },
   "provenance_verification": {},
+  "verification": {},
   "sources": [],
   "uncertainty": [],
   "change_log": [],

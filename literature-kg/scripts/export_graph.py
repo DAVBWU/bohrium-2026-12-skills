@@ -280,7 +280,7 @@ def build_kg_report(result: Dict[str, Any]) -> str:
     lines = [
         f"# Literature Knowledge Graph Audit Report — `{case_id}`",
         "",
-        f"- **Run Status**: `{rs.get('status', 'partial')}` — {rs.get('reason') or 'n/a'}",
+        f"- **Run Status**: `{rs.get('status', 'partial')}` (parse=`{rs.get('parse_status', 'ok')}`, case=`{rs.get('case_status', 'complete')}`) — {rs.get('reason') or 'n/a'}",
         f"- **Graph Size**: `{len(nodes)}` nodes · `{len(edges)}` kept edges · `{len(rejected)}` gate-rejected edges · `{len(alignment)}` alignment records · `{len(queries)}` queries",
         f"- **Trust Tiers**: Tier 1 Verified `{tts.get('tier1_verified_direct', 0)}` | Tier 2 Scoped/Inferred `{tts.get('tier2_scoped_or_inferred', 0)}` | Tier 3 Flagged `{tts.get('tier3_flagged_review', 0)}`",
     ]
@@ -292,6 +292,16 @@ def build_kg_report(result: Dict[str, Any]) -> str:
             f"reported numerics verified `{s.get('numeric_verified', 0)}/{s.get('numeric_checked', 0)}`"
         )
     lines.append("")
+
+    ver = result.get("verification")
+    if isinstance(ver, dict) and ver.get("checks"):
+        lines.append(f"## 0. Automated Verification Ledger (`{ver.get('passed_count', 0)}/{ver.get('total_checks', 0)}` passed)")
+        lines.append("")
+        lines.append("| Check | Status | Evidence / Count |")
+        lines.append("| :--- | :---: | :--- |")
+        for chk in ver["checks"]:
+            lines.append(f"| `{chk.get('id')}` | `{chk.get('status')}` | {_md_esc(chk.get('detail'), 140)} |")
+        lines.append("")
 
     # 1. Anti-Hairball Scoped Subgraph
     lines.append("## 1. Paper-Scoped Knowledge Graph View")

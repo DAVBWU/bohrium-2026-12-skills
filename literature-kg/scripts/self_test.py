@@ -417,6 +417,181 @@ class TestLiteratureKGSkill(unittest.TestCase):
             self.assertTrue(all(len(q.get("supporting_paths") or []) >= 0 for q in res["queries"]))
             for fname in ("result.json", "graph_export.json", "graph_export.graphml", "graph_export.jsonld", "kg_report.md", "kg_obsidian.md"):
                 self.assertTrue((out_dir / fname).exists(), f"Missing export: {fname}")
+            self.assertTrue(res["verification"]["overall_pass"])
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+
+    def test_13_contract_alias_mirroring_verification_ledger_and_material_source_ids(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            work_dir.mkdir()
+
+            case_obj = {
+                "case_id": "KG-CONTRACT-13",
+                "output_contract": {
+                    "type": "object",
+                    "properties": {
+                        "case_id": {"type": "string"},
+                        "entities": {"type": "array"},
+                        "relations": {"type": "array"},
+                        "query_results": {"type": "array"},
+                        "alignments": {"type": "array"},
+                        "summary": {"type": "string"},
+                        "status": {"type": "string"},
+                        "verification": {"type": "object"},
+                        "evidence": {"type": "array"},
+                    },
+                    "required": ["case_id", "entities", "relations", "query_results", "alignments", "summary", "status", "verification", "evidence"],
+                },
+            }
+            (in_dir / "case.json").write_text(json.dumps(case_obj), encoding="utf-8")
+            (in_dir / "corpus-manifest.json").write_text(
+                json.dumps(
+                    {
+                        "documents": [
+                            {"source_id": "DOC_PRIM", "role": "primary", "title": "Primary Paper", "authors": "A. One", "year": "2024", "doi": "10.1/prim"},
+                            {"source_id": "DOC_SEC", "role": "secondary", "title": "Secondary Paper", "authors": "B. Two", "year": "2025", "doi": "10.1/sec"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Combined material.json with per-paragraph source_id (must NOT create phantom 'material' source!)
+            (in_dir / "material.json").write_text(
+                json.dumps(
+                    {
+                        "paragraphs": [
+                            {"source_id": "DOC_PRIM", "paragraph_id": "p1", "text": "Catalyst X achieved 91.2% yield under protocol A."},
+                            {"source_id": "DOC_SEC", "paragraph_id": "p1", "text": "Catalyst X achieved 78.5% yield under protocol B."},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            chk = common.read_json(work_dir / "contract_checklist.json")
+            self.assertIn("entities", [d["key"] for d in chk["output_contract_details"]])
+            self.assertFalse(chk["has_pdf"])
+
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            self.assertEqual(sorted(pmap["sources"]), ["DOC_PRIM", "DOC_SEC"])
+            self.assertNotIn("material", pmap["sources"])
+
+            # Draft nodes WITHOUT source_metadata (must hydrate strictly per source_id) + shorthand edge keys
+            common.write_json(
+                work_dir / "nodes_draft.json",
+                {
+                    "nodes": [
+                        {
+                            "id": "n1",
+                            "type": "material",
+                            "label": "Catalyst X",
+                            "source_document_id": "DOC_PRIM",
+                            "paragraph_id": "p1",
+                            "snippet": "Catalyst X achieved 91.2% yield under protocol A.",
+                            "evidence_backed_claim": "Catalyst X achieved 91.2% yield under protocol A.",
+                            "claim_scope": {"protocol": "protocol A"},
+                            "confidence": "reported",
+                        },
+                        {
+                            "id": "n2",
+                            "type": "material",
+                            "label": "Catalyst X",
+                            "source_document_id": "DOC_SEC",
+                            "paragraph_id": "p1",
+                            "snippet": "Catalyst X achieved 78.5% yield under protocol B.",
+                            "evidence_backed_claim": "Catalyst X achieved 78.5% yield under protocol B.",
+                            "claim_scope": {"protocol": "protocol B"},
+                            "confidence": "reported",
+                        },
+                    ]
+                },
+            )
+            common.write_json(
+                work_dir / "edges_draft.json",
+                {
+                    "edges": [
+                        {
+                            "id": "e1",
+                            "from": "n1",
+                            "to": "n2",
+                            "predicate": "compares",
+                            "source_id": "DOC_SEC",
+                            "paragraph_id": "p1",
+                            "quote": "Catalyst X achieved 78.5% yield under protocol B.",
+                            "evidence_strength": "direct_evidence",
+                            "confidence": "reported",
+                        }
+                    ]
+                },
+            )
+            common.write_json(
+                work_dir / "alignment_log.json",
+                {
+                    "alignment_log": [
+                        {
+                            "alignment_id": "a1",
+                            "decision": "not_merged",
+                            "left_node_id": "n1",
+                            "right_node_id": "n2",
+                            "left_surface": "Catalyst X",
+                            "right_surface": "Catalyst X",
+                            "rationale": "Different protocols A vs B across two papers.",
+                        }
+                    ]
+                },
+            )
+            # Only 1 Agent-authored query -> run_checks MUST preserve it AND supplement to >=3!
+            common.write_json(
+                work_dir / "query_results.json",
+                {
+                    "queries": [
+                        {
+                            "query_id": "Q1",
+                            "question": "Why are the two Catalyst X nodes kept separate?",
+                            "result_status": "answered",
+                            "answer_summary": "DOC_PRIM uses protocol A (91.2%) while DOC_SEC uses protocol B (78.5%), so they are logged as not_merged.",
+                            "subgraph_node_ids": ["n1", "n2"],
+                            "subgraph_edge_ids": ["e1"],
+                            "evidence": [{"source_id": "DOC_PRIM", "paragraph_id": "p1", "quote": "Catalyst X achieved 91.2% yield under protocol A."}],
+                            "unknowns": [],
+                        }
+                    ]
+                },
+            )
+
+            p3 = _run_script(
+                "run_checks.py",
+                ["--input-dir", str(in_dir), "--work-dir", str(work_dir), "--output-dir", str(out_dir), "--case", str(in_dir / "case.json")],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+            # Strict per-source metadata hydration without cross-paper leak
+            n_by_id = {n["node_id"]: n for n in res["nodes"]}
+            self.assertEqual(n_by_id["n1"]["source_metadata"]["identifier"], "10.1/prim")
+            self.assertEqual(n_by_id["n2"]["source_metadata"]["identifier"], "10.1/sec")
+            # All 9 official alias keys populated!
+            ocp = res["output_contract_passthrough"]
+            self.assertTrue(ocp["all_keys_populated"], f"Empty keys: {ocp['empty_or_null_keys']}")
+            self.assertEqual(len(res["entities"]), 2)
+            self.assertEqual(len(res["relations"]), 1)
+            self.assertGreaterEqual(len(res["query_results"]), 3)
+            self.assertEqual(res["query_results"][0]["query_id"], "Q1")
+            self.assertEqual(res["status"], "success")
+            self.assertTrue(len(res["summary"]) > 20)
+            # Decoupled parse_status / case_status + 8-point verification ledger
+            self.assertEqual(res["run_status"]["parse_status"], "ok")
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            self.assertTrue(res["verification"]["overall_pass"])
+            self.assertEqual(res["verification"]["passed_count"], 8)
+            rep_md = (out_dir / "kg_report.md").read_text(encoding="utf-8")
+            self.assertIn("Automated Verification Ledger (`8/8` passed)", rep_md)
 
 
 if __name__ == "__main__":
