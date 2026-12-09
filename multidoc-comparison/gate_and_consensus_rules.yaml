@@ -124,7 +124,20 @@ claim_overbroad_audit_rule:
 corpus_hygiene_rules:
   off_topic_document:
     code: off_topic_document_excluded
-    rule: "Exclude irrelevant/off-topic papers from cross-document synthesis and log via --anomaly."
+    rule: "corpus_hygiene.py flags TF-IDF off-topic outliers in doc_index.json; exclude irrelevant papers from cross-document synthesis and log via --anomaly."
   duplicate_paper_version:
     code: duplicate_paper_version
-    rule: "Deduplicate preprint vs peer-reviewed versions of the same study (keep latest/peer-reviewed) so one study is never double-counted as true_agreement."
+    rule: "corpus_hygiene.py detects preprint vs peer-reviewed versions via 5-gram containment/DOI/numeric signature; validate_consensus.py blocks double-counting duplicate versions as true_agreement."
+
+comparable_clique_and_taxonomy_rules:
+  maximal_comparable_subsets:
+    algorithm: "Bron-Kerbosch maximal cliques over gate-passing cross-document pairs"
+    within_subset_synthesis: "Compute unit-aligned min/median/max and direction_concordance ONLY inside cliques with >=2 independent studies; cross-clique pooling remains strictly forbidden."
+  conflict_taxonomy_classes:
+    - unit_scale_artifact
+    - single_reporting_gap
+    - single_factor_design_divergence
+    - multi_factor_confounded
+    - matched_condition_true_contradiction
+  direction_strength_calibration:
+    rule: "Flag positive conclusion_direction or unhedged causal claims when cited paragraph reports p > 0.05, non-significance, FDR failure, or narrow scope (in vitro, pilot)."

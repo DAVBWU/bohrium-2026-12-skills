@@ -19,7 +19,7 @@
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (false_conflict), demonstrating domain-agnostic transfer of two-level alignment and question-scoped consensus without modifying skill scripts.
+Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (multi_factor_confounded false_conflict), demonstrating domain-agnostic transfer of two-level alignment, comparable cliques, and conflict taxonomy without modifying skill scripts.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -76,6 +76,21 @@ Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fa
 | `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S2: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
 | `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `units` | ✅ comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S3: `72.0` | Units match canonically ('points_0_100' == 'points_0_100'). |
 
+### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis
+
+| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `subset_01` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_survey_S2` (metric:not_comparable, units:not_comparable, budget:not_comparable, sampl… |
+| `subset_02` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S2`, `EXAMPLE_survey_S3` | `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
+
+### Conflict Root-Cause Taxonomy
+
+| Pair | Root-Cause Class | Uniquely Attributable | Recommended Verification Action |
+| :--- | :--- | :---: | :--- |
+| `EXAMPLE_survey_S1` vs `EXAMPLE_survey_S2` | `multi_factor_confounded` | no | 5 design dimensions differ simultaneously (metric, units, budget, sample_population, protocol); outcome disagreement is… |
+| `EXAMPLE_survey_S1` vs `EXAMPLE_survey_S3` | `matched_condition_true_contradiction` | no | Declared required conditions match, yet outcomes contradict; investigate unmeasured confounders (e.g., protocol impleme… |
+| `EXAMPLE_survey_S2` vs `EXAMPLE_survey_S3` | `multi_factor_confounded` | no | 5 design dimensions differ simultaneously (metric, units, budget, sample_population, protocol); outcome disagreement is… |
+
 ## 4. Conditional Consensus & Cross-Document Evidence Cards
 
 ### `SQ1_math_score_same_protocol` — 🔴 TRUE CONTRADICTION (Matched Conditions)
@@ -107,7 +122,19 @@ Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fa
   - `EXAMPLE_survey_S3` `[§EXAMPLE_survey_S3:p012]`: "nearly doubles math mastery within two weeks"
   - `EXAMPLE_survey_S1` `[§EXAMPLE_survey_S1:p010]`: "78 ... 71"
 
-## 5. Uncertainties, Anomalies & Human Handoff
+## 5. Stratified Spot-Check Sampling Audit (`7` High-Risk & Stratified Cells)
+
+| Stratum | Document | Paragraph | Ref | Recorded Value | Char Span | Source Snippet |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `true_contradiction` | `EXAMPLE_survey_S1` | `§EXAMPLE_survey_S1:p010` | `SQ1_math_score_same_protocol` | true_contradiction | `[26, 28]` | 78 (SD 9). Control mea |
+| `true_contradiction` | `EXAMPLE_survey_S3` | `§EXAMPLE_survey_S3:p010` | `SQ1_math_score_same_protocol` | true_contradiction | `[15, 17]` | 72 (SD 8); control mea |
+| `citation_distortion` | `EXAMPLE_survey_S3` | `§EXAMPLE_survey_S3:p012` | `SQ3_citation` | citation_distortion | `[239, 283]` | nearly doubles math mastery within two weeks—an overstatement re |
+| `citation_distortion` | `EXAMPLE_survey_S1` | `§EXAMPLE_survey_S1:p010` | `SQ3_citation` | citation_distortion | — | 78 ... 71 |
+| `stratified_reported_numeric` | `EXAMPLE_survey_S1` | `§EXAMPLE_survey_S1:p010` | `metric.metric_value` | 78 | `[0, 28]` | Tutored mean math score = 78 (SD 9). Control mea |
+| `stratified_reported_numeric` | `EXAMPLE_survey_S2` | `§EXAMPLE_survey_S2:p010` | `metric.metric_value` | 3.4 | `[0, 23]` | Bootcamp GPA mean = 3.4; comparison mean = |
+| `stratified_reported_numeric` | `EXAMPLE_survey_S3` | `§EXAMPLE_survey_S3:p010` | `metric.metric_value` | 72 | `[0, 17]` | Tutored mean = 72 (SD 8); control mea |
+
+## 6. Uncertainties, Anomalies & Human Handoff
 
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S1`, `data.dataset_version`, `§EXAMPLE_survey_S1:p008`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S1.
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S2`, `data.dataset_version`, `§EXAMPLE_survey_S2:p006`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S2.

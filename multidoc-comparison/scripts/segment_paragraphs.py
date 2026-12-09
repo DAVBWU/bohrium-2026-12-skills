@@ -18,10 +18,12 @@ from common import (
     ensure_dir,
     is_probably_metadata_file,
     is_probably_workorder,
+    load_merged_workorder,
     read_json,
     read_text,
     write_json,
 )
+from corpus_hygiene import analyze_corpus_hygiene
 
 PARA_SPLIT_RE = re.compile(r"(?:\r?\n[ \t]*){2,}")
 
@@ -534,8 +536,12 @@ def build_paragraph_map_payload(
     }
 
 
-def write_reader_artifacts(payload: Dict[str, Any], work_dir: Path) -> Tuple[Path, Path]:
-    """Emit tiny doc_index.json (<2KB) + per-doc indexed_docs/<doc_id>.txt so DeepSeek never opens raw paragraph_map.json."""
+def write_reader_artifacts(
+    payload: Dict[str, Any],
+    work_dir: Path,
+    input_dir: Optional[Path] = None,
+) -> Tuple[Path, Path]:
+    """Emit tiny doc_index.json (<2KB), corpus_hygiene.json, and per-doc indexed_docs/<doc_id>.txt."""
     indexed_dir = ensure_dir(work_dir / "indexed_docs")
     by_doc = payload.get("by_document") or {}
     index_docs: List[Dict[str, Any]] = []
@@ -566,6 +572,15 @@ def write_reader_artifacts(payload: Dict[str, Any], work_dir: Path) -> Tuple[Pat
                 "anomalies": dmeta.get("anomalies") or [],
             }
         )
+
+    # Run deterministic offline corpus hygiene scan (duplicate multi-version + off-topic alerts)
+    wo = load_merged_workorder(None, work_dir, input_dir)
+    task_text = ""
+    if input_dir and (input_dir / "task.md").is_file():
+        task_text = (input_dir / "task.md").read_text(encoding="utf-8", errors="ignore")
+    hygiene = analyze_corpus_hygiene(payload, workorder=wo, task_text=task_text)
+    write_json(work_dir / "corpus_hygiene.json", hygiene)
+
     idx_path = work_dir / "doc_index.json"
     write_json(
         idx_path,
@@ -573,6 +588,7 @@ def write_reader_artifacts(payload: Dict[str, Any], work_dir: Path) -> Tuple[Pat
             "n_documents": len(index_docs),
             "documents": index_docs,
             "anomalies": payload.get("anomalies") or [],
+            "hygiene_alerts": hygiene.get("alerts") or [],
             "hint": "Read each paper via /app/work/indexed_docs/<doc_id>.txt instead of opening full paragraph_map.json.",
         },
     )
@@ -731,7 +747,7 @@ def main() -> int:
 
     payload = build_paragraph_map_payload(docs, all_anomalies, input_root=args.input_dir)
     write_json(out_path, payload)
-    idx_path, _ = write_reader_artifacts(payload, args.work_dir)
+    idx_path, _ = write_reader_artifacts(payload, args.work_dir, input_dir=args.input_dir)
     n_paras = sum(int(d.get("n_paragraphs") or 0) for d in payload["documents"])
     print(
         json.dumps(

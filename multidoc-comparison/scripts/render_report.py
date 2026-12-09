@@ -68,7 +68,7 @@ def _format_bullet_item(item: Any, fallback_label: str) -> str:
     if item.get("paragraph_id"):
         ctx_parts.append(f"`§{item['paragraph_id']}`")
     ctx = f" ({', '.join(ctx_parts)})" if ctx_parts else ""
-    detail = item.get("detail") or item.get("reason") or item.get("message")
+    detail = item.get("detail") or item.get("reason") or item.get("message") or item.get("action")
     if not detail:
         if item.get("count") is not None:
             detail = f"count={item['count']}"
@@ -253,6 +253,51 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             )
         lines.append("")
 
+    # Sub-section 3b: Comparable Subsets (Maximal Cliques) & Safe Within-Subset Synthesis
+    subsets = result.get("comparable_subsets") or []
+    if subsets:
+        lines.append("### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis")
+        lines.append("")
+        lines.append("| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
+        for s in subsets[:12]:
+            sid = s.get("subset_id") or "subset"
+            mems = ", ".join(f"`{m}`" for m in (s.get("member_entities") or []))
+            dims = ", ".join(f"`{d}`" for d in (s.get("matched_dimensions") or [])) or "—"
+            conc = str(s.get("direction_concordance") or "unreported")
+            if s.get("candidate_true_contradiction"):
+                conc = f"🔴 `{conc}`"
+            q = s.get("within_subset_quantitative_summary")
+            if isinstance(q, dict):
+                q_str = (
+                    f"{q.get('min')}–{q.get('max')} {q.get('canonical_unit')} "
+                    f"(median={q.get('median')}, n={q.get('n_numeric_studies')}, {q.get('synthesis_confidence')})"
+                )
+            elif s.get("quantitative_pooling_suppressed_reason"):
+                q_str = f"suppressed ({s['quantitative_pooling_suppressed_reason']})"
+            else:
+                q_str = "n/a (qualitative / <2 aligned numerics)"
+            excl_list = s.get("excluded_entities") or []
+            excl_str = "; ".join(
+                f"`{e['entity_id']}` ({', '.join(e.get('blocking_gates') or [])})" for e in excl_list[:3]
+            ) or "—"
+            lines.append(f"| `{sid}` | {mems} | {dims} | {conc} | {_md_escape(q_str, 95)} | {_md_escape(excl_str, 95)} |")
+        lines.append("")
+
+    # Sub-section 3c: Conflict Root-Cause Taxonomy
+    taxonomy = result.get("conflict_taxonomy") or []
+    if taxonomy:
+        lines.append("### Conflict Root-Cause Taxonomy")
+        lines.append("")
+        lines.append("| Pair | Root-Cause Class | Uniquely Attributable | Recommended Verification Action |")
+        lines.append("| :--- | :--- | :---: | :--- |")
+        for t in taxonomy[:20]:
+            pair = " vs ".join(f"`{d}`" for d in (t.get("document_ids") or []))
+            rc = f"`{t.get('root_cause_class')}`"
+            ua = "yes" if t.get("uniquely_attributable") else "no"
+            lines.append(f"| {pair} | {rc} | {ua} | {_md_escape(t.get('verification_action'), 120)} |")
+        lines.append("")
+
     # Section 4: Conditional Consensus & Evidence Cards
     consensus = result.get("conditional_consensus") or []
     lines.append("## 4. Conditional Consensus & Cross-Document Evidence Cards")
@@ -286,11 +331,15 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
         lines.append("_No conditional consensus entries recorded._")
         lines.append("")
 
-    # Section 5/6: Claim Overbroad Audit + Uncertainties, Anomalies & Handoff (no skipped section numbers)
+    # Section 5+: Claim Overbroad Audit, Direction/Strength & Hygiene Alerts, Stratified Spot-Check Audit, Uncertainties
     audits = result.get("claim_overbroad_audit") or []
+    dir_audits = result.get("direction_strength_audit") or []
+    hyg = result.get("corpus_hygiene") or {}
+    hyg_alerts = (hyg.get("duplicate_version_pairs") or []) + (hyg.get("off_topic_candidates") or [])
+    sampling = result.get("sampling_audit") or []
     next_sec = 5
-    if audits:
-        lines.append(f"## {next_sec}. Author Claim Over-Broadness Audit (`claim_overbroad_audit`)")
+    if audits or dir_audits or hyg_alerts:
+        lines.append(f"## {next_sec}. Claim Over-Broadness, Direction Calibration & Corpus Hygiene Audits")
         lines.append("")
         for a in audits:
             lines.append(f"- **`{a.get('audit_id', 'audit')}`** (`{a.get('source_document_id')}` `[§{a.get('paragraph_id')}]`):")
@@ -299,6 +348,24 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             if a.get("evidence_backed_claim"):
                 lines.append(f"  - *Evidence-backed claim*: {_md_escape(a['evidence_backed_claim'], 200)}")
             lines.append(f"  - *Reason*: {_md_escape(a.get('reason'), 200)}")
+        for da in dir_audits:
+            lines.append(_format_bullet_item(da, "Direction/Strength"))
+        for ha in hyg_alerts:
+            lines.append(_format_bullet_item(ha, "Corpus Hygiene"))
+        lines.append("")
+        next_sec += 1
+
+    if sampling:
+        lines.append(f"## {next_sec}. Stratified Spot-Check Sampling Audit (`{len(sampling)}` High-Risk & Stratified Cells)")
+        lines.append("")
+        lines.append("| Stratum | Document | Paragraph | Ref | Recorded Value | Char Span | Source Snippet |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        for sp in sampling[:15]:
+            span_s = f"`{sp['char_span']}`" if sp.get("char_span") else "—"
+            lines.append(
+                f"| `{sp.get('stratum')}` | `{sp.get('source_document_id')}` | `§{sp.get('paragraph_id')}` | "
+                f"`{sp.get('ref')}` | {_md_escape(sp.get('recorded_value'), 35)} | {span_s} | {_md_escape(sp.get('source_snippet'), 90)} |"
+            )
         lines.append("")
         next_sec += 1
 
@@ -316,6 +383,12 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             lines.append(_format_bullet_item(an, "Anomaly"))
     if rs.get("human_handoff"):
         lines.append(f"- **Human Handoff**: {rs['human_handoff']}")
+    inc_diff = result.get("incremental_diff")
+    if isinstance(inc_diff, dict) and inc_diff:
+        lines.append(
+            f"- **Incremental Update Diff**: added docs `{inc_diff.get('added_documents') or []}`, "
+            f"+{inc_diff.get('n_added_cells', 0)} cells, {inc_diff.get('n_changed_or_new_pairs', 0)} new/changed pairs"
+        )
     lines.append("")
 
     return "\n".join(lines)

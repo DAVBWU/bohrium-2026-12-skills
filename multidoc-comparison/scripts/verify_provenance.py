@@ -208,12 +208,19 @@ def _parse_numeric_value(val: Any) -> Optional[float]:
         return float(val)
     if isinstance(val, str):
         s = _normalize_sci_text(val).strip().replace(",", "")
+        s = re.sub(r"^[~≈<>≤≥]+\s*", "", s)
+        # Handle "91.5 ± 1.2" or "91.5 +/- 1.2" -> primary measurement 91.5
+        if "±" in s:
+            s = s.split("±", 1)[0].strip()
+        elif "+/-" in s:
+            s = s.split("+/-", 1)[0].strip()
         if s.endswith("%"):
             s = s[:-1].strip()
-        m_sci = re.fullmatch(r"(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10\s*\^\s*([+-]?\d+)", s)
+        m_sci = re.fullmatch(r"(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))", s)
         if m_sci:
             try:
-                return float(m_sci.group(1)) * (10.0 ** int(m_sci.group(2)))
+                exp = m_sci.group(2) if m_sci.group(2) is not None else m_sci.group(3)
+                return float(m_sci.group(1)) * (10.0 ** int(exp))
             except (ValueError, OverflowError):
                 return None
         m_pow = re.fullmatch(r"10\s*\^\s*([+-]?\d+)", s)
@@ -234,6 +241,7 @@ def _number_matches_any(
     candidates: Set[float],
     unit: Optional[str] = None,
     raw_candidates: Optional[Set[float]] = None,
+    allow_diff: bool = True,
 ) -> bool:
     targets = {target}
     u = (unit or "").strip().lower()
@@ -253,9 +261,9 @@ def _number_matches_any(
         for c in candidates:
             if abs(t - c) <= tol:
                 return True
-    # Allow simple pairwise difference ONLY on raw source numbers (never percent-expanded ones)
+    # Allow simple pairwise difference ONLY on raw source numbers in the cited paragraph (never cross-paragraph!)
     diff_pool = raw_candidates if raw_candidates is not None else candidates
-    if 2 <= len(diff_pool) <= 20:
+    if allow_diff and 2 <= len(diff_pool) <= 20:
         cand_list = list(diff_pool)
         for i in range(len(cand_list)):
             for j in range(i + 1, len(cand_list)):
@@ -370,6 +378,34 @@ def _check_quote_grounded(quote: Optional[str], para_text: str) -> Tuple[bool, f
     return (overlap >= 0.55), round(overlap, 3), "token_overlap"
 
 
+def _find_char_span(quote: Optional[str], para_text: str) -> Optional[List[int]]:
+    """Compute exact character offsets [start, end] for quote_or_locator inside paragraph text."""
+    if not quote or not para_text:
+        return None
+    q_str = str(quote).strip()
+    if not q_str or (_LOCATOR_ONLY_RE.match(q_str) and len(q_str) <= 60):
+        return None
+    pos = para_text.find(q_str)
+    if pos != -1:
+        return [pos, pos + len(q_str)]
+    pos = para_text.lower().find(q_str.lower())
+    if pos != -1:
+        return [pos, pos + len(q_str)]
+    # Whitespace-flexible match handles PDF intra-paragraph line wraps
+    toks = [t for t in re.split(r"\s+", q_str) if t]
+    if 2 <= len(toks) <= 60:
+        m = re.search(r"\s+".join(re.escape(t) for t in toks), para_text, re.I)
+        if m:
+            return [m.start(), m.end()]
+    # Fallback to longest ellipsis chunk
+    chunks = sorted([c.strip() for c in re.split(r"\.{2,}|…", q_str) if len(c.strip()) >= 10], key=len, reverse=True)
+    for ch in chunks:
+        pos = para_text.lower().find(ch.lower())
+        if pos != -1:
+            return [pos, pos + len(ch)]
+    return None
+
+
 def verify(
     records: List[Dict[str, Any]],
     para_map: Dict[str, Any],
@@ -378,6 +414,23 @@ def verify(
     by_doc, pid_to_docs = _build_lookup(para_map)
     known_docs = set(by_doc.keys())
     issues: List[Dict[str, Any]] = []
+    cell_spans: Dict[str, List[int]] = {}
+    doc_para_num_cache: Dict[str, List[Tuple[str, Set[float], Set[float]]]] = {}
+
+    def _find_numeric_in_other_same_doc_para(doc: str, skip_pid: str, target: float, unit: Optional[str]) -> Optional[str]:
+        if doc not in doc_para_num_cache:
+            doc_para_num_cache[doc] = [
+                (opid, *_extract_number_sets(str(orec.get("text") or "")))
+                for opid, orec in (by_doc.get(doc) or {}).items()
+                if isinstance(orec, dict) and str(orec.get("text") or "").strip()
+            ]
+        for opid, r_nums, e_nums in doc_para_num_cache[doc]:
+            if opid == skip_pid:
+                continue
+            # Require direct match (allow_diff=False) on cross-paragraph fallback so unrelated Methods numbers never cancel out
+            if _number_matches_any(target, e_nums, unit, raw_candidates=r_nums, allow_diff=False):
+                return opid
+        return None
 
     id_verified = 0
     quote_checked = 0
@@ -490,6 +543,9 @@ def verify(
             ok_q, score, method = _check_quote_grounded(quote, para_text)
             if ok_q:
                 quote_grounded += 1
+                span = _find_char_span(quote, para_text)
+                if span is not None and fp:
+                    cell_spans[f"{doc_id}|{pid}|{fp}"] = span
             else:
                 issues.append(
                     {
@@ -506,7 +562,7 @@ def verify(
                     }
                 )
 
-        # Numeric grounding for confidence == 'reported'
+        # Numeric grounding for confidence == 'reported' (with same-document Methods/Table paragraph fallback)
         if conf == "reported":
             num_val = _parse_numeric_value(cell.get("value"))
             if num_val is not None:
@@ -515,24 +571,46 @@ def verify(
                 if _number_matches_any(num_val, para_nums, cell.get("unit"), raw_candidates=raw_nums):
                     numeric_verified += 1
                 else:
-                    issues.append(
-                        {
-                            "scope": "matrix",
-                            "index": idx,
-                            "field_path": fp,
-                            "source_document_id": doc_id,
-                            "paragraph_id": pid,
-                            "type": "reported_numeric_not_in_paragraph",
-                            "severity": "error",
-                            "value": cell.get("value"),
-                            "unit": cell.get("unit"),
-                            "detail": (
-                                f"Cell marked confidence='reported' with numeric value {cell.get('value')!r} "
-                                f"(unit={cell.get('unit')!r}), but this number was not found in paragraph {pid!r}. "
-                                "Fix paragraph_id, fix value, or mark confidence='inferred' if calculated."
-                            ),
-                        }
-                    )
+                    other_pid = _find_numeric_in_other_same_doc_para(doc_id, str(pid), num_val, cell.get("unit"))
+                    if other_pid is not None:
+                        numeric_verified += 1
+                        issues.append(
+                            {
+                                "scope": "matrix",
+                                "index": idx,
+                                "field_path": fp,
+                                "source_document_id": doc_id,
+                                "paragraph_id": pid,
+                                "matched_paragraph_id": other_pid,
+                                "type": "numeric_in_other_same_doc_paragraph",
+                                "severity": "warning",
+                                "value": cell.get("value"),
+                                "unit": cell.get("unit"),
+                                "detail": (
+                                    f"Numeric value {cell.get('value')!r} was not in {pid!r}, but WAS verified in "
+                                    f"same-document paragraph {other_pid!r}; consider updating paragraph_id."
+                                ),
+                            }
+                        )
+                    else:
+                        issues.append(
+                            {
+                                "scope": "matrix",
+                                "index": idx,
+                                "field_path": fp,
+                                "source_document_id": doc_id,
+                                "paragraph_id": pid,
+                                "type": "reported_numeric_not_in_paragraph",
+                                "severity": "error",
+                                "value": cell.get("value"),
+                                "unit": cell.get("unit"),
+                                "detail": (
+                                    f"Cell marked confidence='reported' with numeric value {cell.get('value')!r} "
+                                    f"(unit={cell.get('unit')!r}), but this number was not found in paragraph {pid!r} "
+                                    f"or any other paragraph of {doc_id!r}. Fix value or mark confidence='inferred'."
+                                ),
+                            }
+                        )
 
     # Verify consensus evidence locators
     ev_total = 0
@@ -606,6 +684,9 @@ def verify(
                 ok_q, score, _ = _check_quote_grounded(e.get("quote_or_locator"), para_text)
                 if ok_q:
                     ev_quote_grounded += 1
+                    span = _find_char_span(e.get("quote_or_locator"), para_text)
+                    if span is not None and qid:
+                        cell_spans[f"{doc_id}|{pid}|{qid}"] = span
                 else:
                     issues.append(
                         {
@@ -642,9 +723,11 @@ def verify(
             "evidence_quote_checked": ev_quote_checked,
             "evidence_quote_grounded": ev_quote_grounded,
             "id_grounding_rate": grounding_rate,
+            "char_spans_found": len(cell_spans),
             "n_errors": len(hard_errors),
             "n_warnings": len(warnings),
         },
+        "cell_spans": cell_spans,
         "issues": issues,
     }
 

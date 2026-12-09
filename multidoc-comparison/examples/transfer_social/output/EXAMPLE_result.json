@@ -1397,6 +1397,7 @@
       "evidence_quote_checked": 8,
       "evidence_quote_grounded": 8,
       "id_grounding_rate": 1.0,
+      "char_spans_found": 53,
       "n_errors": 0,
       "n_warnings": 0
     },
@@ -1445,7 +1446,7 @@
       }
     ]
   },
-  "synthesis_notes": "Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (false_conflict), demonstrating domain-agnostic transfer of two-level alignment and question-scoped consensus without modifying skill scripts.",
+  "synthesis_notes": "Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (multi_factor_confounded false_conflict), demonstrating domain-agnostic transfer of two-level alignment, comparable cliques, and conflict taxonomy without modifying skill scripts.",
   "sources": [
     {
       "source_document_id": "EXAMPLE_survey_S1",
@@ -1513,7 +1514,7 @@
       "note": "Empty template; Agent fills incrementally and writes early partial results."
     },
     {
-      "ts": "2026-12-08T15:37:41.464273+00:00",
+      "ts": "2026-12-09T16:34:52.819282+00:00",
       "step": "assemble_result",
       "note": "synthetic_example_verified",
       "case_status": "complete",
@@ -1557,6 +1558,231 @@
     "active_total": 18,
     "both_unreported_omitted": 9,
     "truncated": false
+  },
+  "comparable_subsets": [
+    {
+      "subset_id": "subset_01",
+      "scope": "full_active_gates",
+      "quantitative_pooling_allowed": false,
+      "member_entities": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "member_documents": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "matched_dimensions": [
+        "budget",
+        "metric",
+        "protocol",
+        "sample_population",
+        "task",
+        "units"
+      ],
+      "shared_condition_signature": {
+        "budget": "one TA per 20 students",
+        "metric": "standardized_math_score",
+        "protocol": "remote_weekly|45min_video|TA_per_20|one_term",
+        "sample_population": "grade-8",
+        "task": "education_tutoring_outcome",
+        "units": "points_0_100"
+      },
+      "direction_concordance": "unanimous_positive",
+      "candidate_true_contradiction": true,
+      "within_subset_quantitative_summary": null,
+      "excluded_entities": [
+        {
+          "entity_id": "EXAMPLE_survey_S2",
+          "blocking_gates": [
+            "metric:not_comparable",
+            "units:not_comparable",
+            "budget:not_comparable",
+            "sample_population:not_comparable",
+            "protocol:not_comparable"
+          ]
+        }
+      ],
+      "quantitative_pooling_suppressed_reason": "true_contradiction_do_not_pool_or_average"
+    },
+    {
+      "subset_id": "subset_02",
+      "scope": "question_scope:SQ3_citation",
+      "quantitative_pooling_allowed": false,
+      "member_entities": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "member_documents": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "matched_dimensions": [
+        "task"
+      ],
+      "shared_condition_signature": {
+        "task": "education_tutoring_outcome"
+      },
+      "direction_concordance": "unanimous_positive",
+      "candidate_true_contradiction": true,
+      "within_subset_quantitative_summary": null,
+      "excluded_entities": [],
+      "quantitative_pooling_suppressed_reason": "qualitative_scope_only_active_condition_gates_failed"
+    }
+  ],
+  "cross_subset_bridges": [
+    {
+      "between_subsets": [
+        "subset_01",
+        "subset_02"
+      ],
+      "cross_subset_pooling_allowed": false,
+      "bridge_dimensions_differing": [
+        "budget",
+        "metric",
+        "protocol",
+        "sample_population",
+        "units"
+      ]
+    }
+  ],
+  "conflict_taxonomy": [
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S2"
+      ],
+      "root_cause_class": "multi_factor_confounded",
+      "uniquely_attributable": false,
+      "differing_dimensions": [
+        "metric",
+        "units",
+        "budget",
+        "sample_population",
+        "protocol"
+      ],
+      "reporting_gap_dimensions": [],
+      "verification_action": "5 design dimensions differ simultaneously (metric, units, budget, sample_population, protocol); outcome disagreement is confounded and CANNOT be attributed to a single variable."
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "root_cause_class": "matched_condition_true_contradiction",
+      "uniquely_attributable": false,
+      "differing_dimensions": [],
+      "reporting_gap_dimensions": [],
+      "verification_action": "Declared required conditions match, yet outcomes contradict; investigate unmeasured confounders (e.g., protocol implementation details, measurement calibration, or hidden subgroup differences)."
+    },
+    {
+      "document_ids": [
+        "EXAMPLE_survey_S2",
+        "EXAMPLE_survey_S3"
+      ],
+      "root_cause_class": "multi_factor_confounded",
+      "uniquely_attributable": false,
+      "differing_dimensions": [
+        "metric",
+        "units",
+        "budget",
+        "sample_population",
+        "protocol"
+      ],
+      "reporting_gap_dimensions": [],
+      "verification_action": "5 design dimensions differ simultaneously (metric, units, budget, sample_population, protocol); outcome disagreement is confounded and CANNOT be attributed to a single variable."
+    }
+  ],
+  "sampling_audit": [
+    {
+      "stratum": "true_contradiction",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "ref": "SQ1_math_score_same_protocol",
+      "recorded_value": "true_contradiction",
+      "char_span": [
+        26,
+        28
+      ],
+      "source_snippet": "78 (SD 9). Control mea"
+    },
+    {
+      "stratum": "true_contradiction",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p010",
+      "ref": "SQ1_math_score_same_protocol",
+      "recorded_value": "true_contradiction",
+      "char_span": [
+        15,
+        17
+      ],
+      "source_snippet": "72 (SD 8); control mea"
+    },
+    {
+      "stratum": "citation_distortion",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p012",
+      "ref": "SQ3_citation",
+      "recorded_value": "citation_distortion",
+      "char_span": [
+        239,
+        283
+      ],
+      "source_snippet": "nearly doubles math mastery within two weeks—an overstatement re"
+    },
+    {
+      "stratum": "citation_distortion",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "ref": "SQ3_citation",
+      "recorded_value": "citation_distortion",
+      "char_span": null,
+      "source_snippet": "78 ... 71"
+    },
+    {
+      "stratum": "stratified_reported_numeric",
+      "source_document_id": "EXAMPLE_survey_S1",
+      "paragraph_id": "EXAMPLE_survey_S1:p010",
+      "ref": "metric.metric_value",
+      "recorded_value": 78,
+      "char_span": [
+        0,
+        28
+      ],
+      "source_snippet": "Tutored mean math score = 78 (SD 9). Control mea"
+    },
+    {
+      "stratum": "stratified_reported_numeric",
+      "source_document_id": "EXAMPLE_survey_S2",
+      "paragraph_id": "EXAMPLE_survey_S2:p010",
+      "ref": "metric.metric_value",
+      "recorded_value": 3.4,
+      "char_span": [
+        0,
+        23
+      ],
+      "source_snippet": "Bootcamp GPA mean = 3.4; comparison mean ="
+    },
+    {
+      "stratum": "stratified_reported_numeric",
+      "source_document_id": "EXAMPLE_survey_S3",
+      "paragraph_id": "EXAMPLE_survey_S3:p010",
+      "ref": "metric.metric_value",
+      "recorded_value": 72,
+      "char_span": [
+        0,
+        17
+      ],
+      "source_snippet": "Tutored mean = 72 (SD 8); control mea"
+    }
+  ],
+  "corpus_hygiene": {
+    "n_documents_scanned": 3,
+    "n_alerts": 0,
+    "duplicate_version_pairs": [],
+    "off_topic_candidates": []
   },
   "export_paths": {
     "report_md": "comparison_report.md",

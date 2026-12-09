@@ -22,12 +22,10 @@
 2. **分篇抽取与多实验组隔离**  
    对照 `field_dictionary.yaml` 逐篇抽取研究对象、数据、方法、实验条件、评价指标、结论、局限，以及 `author_claim`、`evidence_backed_claim`、`claim_scope`、`claim_overbroad` 四个主张层字段，每篇单独写入 `/app/work/extractions/<source_document_id>.json`。按篇拆写可避免多篇文献集中输出时触发单次响应长度限制。同一论文包含多个指标、数据集或实验组时，通过 `arm_id` 区分记录，文档级公共字段会自动继承到各实验组。
 
-3. **原文核验与可比性门禁**  
-   `verify_provenance.py` 对照 `paragraph_map.json` 逐条检查矩阵单元格与共识证据，核对 `source_document_id` 与 `paragraph_id` 的归属关系、引文片段匹配度，以及标记为 `reported` 的数值是否在对应段落中出现。  
-   `comparability_gate.py` 按默认维度（`task`、`metric`、`units`、`material`、`pollutant`、`budget`、`sample_population`、`protocol`、`dataset_version`）合并工作单指定的额外维度，对跨篇实体逐对评估：
-   - 单位比较前统一书写变体（如 `mg L⁻¹` 与 `mg/L`、`mW·cm⁻²` 与 `mW/cm2`、`℃` 与 `°C`），同量纲 SI 单位及温标（`°C`、`K`、`°F`）执行确定性换算，换算值标注 `confidence="inferred"` 并保留原始读数；未定义换算关系的单位组合判为 `not_comparable`。
-   - `protocol` 与 `sample_population` 依据短键（`comparable_key`、`protocol_key`、`sample_population_key`）或结构化条件字段比对，不以长段叙述直接做文本相等判断。
-   - 门禁输出同步生成成对的 `conflict_attributions`（列出差异维度与单边缺失维度），并拦截跨不可比条件的数值平均或排序。
+3. **语料洁净、原文核验、可比子集团与冲突谱系**  
+   `corpus_hygiene.py` 在段落切分阶段自动检测同文多版本（如预印本与期刊版，5-gram 包含度与 DOI/标题/数值指纹）及疑似离题文献，预警直接写入 `doc_index.json`，并由 `validate_consensus.py` 阻断同一研究的两个版本被双计为独立 `true_agreement`。  
+   `verify_provenance.py` 对照 `paragraph_map.json` 逐条检查段号归属、引文字符偏移（`char_span`）及 `reported` 数值（支持同篇论文 Methods/Table 跨段回溯提示，精准拦截整篇文档不存在的虚构数值）。  
+   `comparability_gate.py` 按默认 9 项维度并入工作单维度执行单位规范化、确定性换算与反非法池化检查；随后 `comparable_subsets.py` 基于 **Bron–Kerbosch 最大团算法**自动划分极大可比子集（`comparable_subsets`），在子集内部输出单位对齐后的范围/中位数/方向一致性及排除证人，并生成五类冲突根因谱系（`conflict_taxonomy`）、结论方向强度校准（`direction_strength_audit`）与带 `char_span` 的分层抽样复核包（`sampling_audit`）。
 
 4. **条件化共识校验与结果交付**  
    `validate_consensus.py` 按每个问题的 `required_gate_dimensions` 审核五类跨篇判断：`true_agreement`、`false_conflict`、`true_contradiction`、`citation_distortion`、`unreported_or_unknowable`。  
@@ -77,6 +75,13 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
 
 ```bash
 python3 -B scripts/self_test.py
+python3 -B scripts/eval_benchmark.py
+
+# Incrementally add a new paper to an existing result.json without re-extracting prior papers
+python3 -B scripts/incremental_update.py \
+  --existing-result /app/output/result.json \
+  --add-extractions /app/work/extractions/new_paper.json \
+  --work-dir /app/work --output-dir /app/output
 ```
 
 `examples/`（材料光催化）与 `examples/transfer_social/`（教育辅导研究）为合成示例及示意输出（`EXAMPLE_result.json`、`EXAMPLE_comparison_report.md`），用于展示接口格式与脚本复现。
@@ -99,12 +104,10 @@ Single-paper summaries and narrative reviews without field alignment are outside
 2. **Per-Paper Extraction and Multi-Arm Isolation**  
    Following `field_dictionary.yaml`, each paper is extracted into its own shard under `/app/work/extractions/<source_document_id>.json`, covering object, data, method, condition, metric, conclusion, limitation, and claim-layer fields (`author_claim`, `evidence_backed_claim`, `claim_scope`, `claim_overbroad`). Per-paper shards avoid output truncation on larger corpora. When a paper reports multiple metrics, datasets, or experimental arms, distinct `arm_id` values isolate records while inheriting shared document-level fields.
 
-3. **Provenance Verification and Comparability Gates**  
-   `verify_provenance.py` checks every matrix cell and consensus citation against `paragraph_map.json`, validating document ownership of each `paragraph_id`, quote overlap, and presence of numeric values marked `confidence="reported"` in the cited paragraph.  
-   `comparability_gate.py` evaluates default dimensions (`task`, `metric`, `units`, `material`, `pollutant`, `budget`, `sample_population`, `protocol`, `dataset_version`) together with workorder-specified dimensions:
-   - Unit notation variants (`mg L⁻¹` vs `mg/L`, `mW·cm⁻²` vs `mW/cm2`, `℃` vs `°C`) are normalized prior to comparison. Exact SI families and temperature scales (`°C`, `K`, `°F`) are converted deterministically with converted magnitudes marked `confidence="inferred"`; incompatible unit pairs resolve to `not_comparable`.
-   - `protocol` and `sample_population` compare short normalized keys (`comparable_key`, `protocol_key`, `sample_population_key`) or structured condition subfields rather than raw prose equality.
-   - Pairwise `conflict_attributions` summarize incompatible and one-sided unreported dimensions, and anti-pooling checks reject averaging or ranking across failed gates.
+3. **Corpus Hygiene, Provenance Verification, Comparable Cliques & Conflict Taxonomy**  
+   `corpus_hygiene.py` runs automatically during paragraph indexing to flag multi-version duplicates (e.g., preprint vs. journal via 5-gram containment and header DOI/title signals) and potential off-topic outliers in `doc_index.json`; `validate_consensus.py` blocks double-counting duplicate versions as independent `true_agreement`.  
+   `verify_provenance.py` checks every matrix cell and consensus citation against `paragraph_map.json`, validating document ownership, exact `char_span` quote offsets, and numeric values marked `confidence="reported"` (with non-blocking same-document Methods/Table fallback warnings and hard errors for document-absent fabrications).  
+   `comparability_gate.py` evaluates default + workorder dimensions with deterministic SI/temperature/budget unit conversions and anti-pooling guards; `comparable_subsets.py` then enumerates maximal comparable cliques (Bron–Kerbosch), computes safe unit-aligned ranges only inside gate-passing non-contradicted cliques, classifies pairs into a 5-class conflict root-cause taxonomy, calibrates conclusion direction/strength against caveats, and emits a stratified spot-check `sampling_audit`.
 
 4. **Consensus Validation and Deliverables**  
    `validate_consensus.py` checks each entry against its `required_gate_dimensions` across five classes: `true_agreement`, `false_conflict`, `true_contradiction`, `citation_distortion`, and `unreported_or_unknowable`.  
@@ -148,6 +151,13 @@ When `run_checks.py` exits non-zero, resolve the flagged items and re-run; `--me
 
 ```bash
 python3 -B scripts/self_test.py
+python3 -B scripts/eval_benchmark.py
+
+# Incrementally add a new paper to an existing result.json without re-extracting prior papers
+python3 -B scripts/incremental_update.py \
+  --existing-result /app/output/result.json \
+  --add-extractions /app/work/extractions/new_paper.json \
+  --work-dir /app/work --output-dir /app/output
 ```
 
 `examples/` (photocatalysis) and `examples/transfer_social/` (education studies) contain synthetic inputs and sample outputs (`EXAMPLE_result.json`, `EXAMPLE_comparison_report.md`) illustrating the interface and verification workflow.

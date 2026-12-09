@@ -110,6 +110,7 @@ def main() -> int:
 
     # 3. Conditional consensus validation (ONLY when consensus draft is passed on this invocation)
     val_path = args.work_dir / "consensus_validation.json"
+    hygiene_path = args.work_dir / "corpus_hygiene.json"
     ran_consensus = False
     if args.consensus and args.consensus.exists() and gates_path.exists():
         ran_consensus = True
@@ -123,9 +124,32 @@ def main() -> int:
         ]
         if args.workorder:
             val_args.extend(["--workorder", str(args.workorder)])
+        if hygiene_path.exists():
+            val_args.extend(["--hygiene", str(hygiene_path)])
         if args.auto_fix:
             val_args.append("--auto-fix")
         stages.append(_run_py("validate_consensus.py", val_args))
+
+    # 3b. Comparable cliques, within-subset quantitative synthesis, conflict taxonomy & stratified sampling audit
+    subsets_path = args.work_dir / "subset_synthesis.json"
+    if gates_path.exists():
+        sub_args = [
+            "--extractions",
+            str(args.extractions),
+            "--gates",
+            str(gates_path),
+            "--work-dir",
+            str(args.work_dir),
+        ]
+        if ran_consensus and val_path.exists():
+            sub_args.extend(["--consensus", str(val_path)])
+        elif args.consensus and args.consensus.exists():
+            sub_args.extend(["--consensus", str(args.consensus)])
+        if prov_path.exists():
+            sub_args.extend(["--provenance", str(prov_path)])
+        if pmap.exists():
+            sub_args.extend(["--paragraph-map", str(pmap)])
+        stages.append(_run_py("comparable_subsets.py", sub_args))
 
     # 4. Assemble final result.json + render comparison_report.md + comparison_matrix.csv
     asm_args = [
@@ -147,6 +171,10 @@ def main() -> int:
         asm_args.extend(["--consensus", str(args.consensus)])
     if prov_path.exists():
         asm_args.extend(["--provenance", str(prov_path)])
+    if subsets_path.exists():
+        asm_args.extend(["--subsets", str(subsets_path)])
+    if hygiene_path.exists():
+        asm_args.extend(["--hygiene", str(hygiene_path)])
     extra_p = args.extra_fields if (args.extra_fields and args.extra_fields.exists()) else (args.work_dir / "contract_fields.json" if (args.work_dir / "contract_fields.json").exists() else None)
     if extra_p:
         asm_args.extend(["--extra-fields", str(extra_p)])

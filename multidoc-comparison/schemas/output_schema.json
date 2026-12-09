@@ -154,6 +154,41 @@
     "claim_overbroad_audit": {
       "type": "array",
       "items": { "type": "object", "additionalProperties": true }
+    },
+    "comparable_subsets": {
+      "type": "array",
+      "description": "Maximal comparable cliques (Bron-Kerbosch) with safe unit-aligned within-subset descriptive summaries and minimal-cut exclusion witnesses.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "cross_subset_bridges": {
+      "type": "array",
+      "description": "Dimensions separating distinct comparable cliques (cross-clique pooling forbidden).",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "conflict_taxonomy": {
+      "type": "array",
+      "description": "Actionable 5-class conflict root-cause taxonomy (unit_scale_artifact, single_reporting_gap, single_factor_design_divergence, multi_factor_confounded, matched_condition_true_contradiction, plus multi_reporting_gap and comparable_aligned).",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "direction_strength_audit": {
+      "type": "array",
+      "description": "Audit flags when recorded conclusion_direction or claim strength drops statistical caveats (p>0.05, in vitro, pilot) from the cited paragraph.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "corpus_hygiene": {
+      "type": "object",
+      "description": "Offline duplicate multi-version paper detection and off-topic outlier scan summary.",
+      "additionalProperties": true
+    },
+    "sampling_audit": {
+      "type": "array",
+      "description": "Deterministic stratified spot-check audit pack with exact char_span offsets for rapid human verification.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "incremental_diff": {
+      "type": "object",
+      "description": "Audit diff produced by incremental_update.py when adding new papers without re-extracting existing papers.",
+      "additionalProperties": true
     }
   }
 }

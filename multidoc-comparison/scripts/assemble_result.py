@@ -50,12 +50,15 @@ _MANAGED_UNCERTAINTY_TYPES = {
 _MANAGED_CONTRACT_ALIASES = {
     "matrix",
     "comparison_table",
+    "method_matrix",
     "extracted_fields",
     "cells",
     "table",
     "gates",
     "comparability",
     "comparability_checks",
+    "comparable_subsets",
+    "subsets",
     "conflicts",
     "conflict_explanations",
     "disagreements",
@@ -64,13 +67,16 @@ _MANAGED_CONTRACT_ALIASES = {
     "question_answers",
     "conclusions",
     "findings",
+    "evidence_cards",
     "summary",
     "answer",
+    "conclusion",
     "synthesis",
     "executive_summary",
     "evidence",
     "provenance",
     "citations",
+    "sampling_audit",
     "status",
     "execution_status",
     "uncertainties",
@@ -310,13 +316,20 @@ def _mirror_semantic_contract_value(
     kl = str(key or "").strip().lower()
     if kl in {"matrix", "comparison_table", "extracted_fields", "cells", "table"}:
         return result.get("comparison_matrix") or []
+    if kl == "method_matrix":
+        return [
+            c for c in (result.get("comparison_matrix") or [])
+            if isinstance(c, dict) and str(c.get("field_path") or "").startswith(("object.", "data.", "method.", "condition.", "metric."))
+        ]
     if kl in {"gates", "comparability", "comparability_checks"}:
         return result.get("comparability_gates") or []
+    if kl in {"comparable_subsets", "subsets"}:
+        return result.get("comparable_subsets") or []
     if kl in {"conflicts", "conflict_explanations", "disagreements"}:
         return result.get("conflict_attributions") or []
-    if kl in {"consensus", "answers", "question_answers", "conclusions", "findings"}:
+    if kl in {"consensus", "answers", "question_answers", "conclusions", "findings", "evidence_cards"}:
         return result.get("conditional_consensus") or []
-    if kl in {"summary", "answer", "synthesis", "executive_summary"}:
+    if kl in {"summary", "answer", "conclusion", "synthesis", "executive_summary"}:
         s = _build_grounded_summary(result)
         if expected_type == "object":
             return {
@@ -329,6 +342,8 @@ def _mirror_semantic_contract_value(
     if kl in {"evidence", "provenance", "citations"}:
         ev = _build_evidence_items(result)
         return ev if ev else default_v
+    if kl == "sampling_audit":
+        return result.get("sampling_audit") or []
     if kl in {"status", "execution_status"}:
         if expected_type == "object":
             return result.get("run_status") or default_v
@@ -611,6 +626,8 @@ def main() -> int:
     ap.add_argument("--gates", type=Path, default=None, help="comparability_gates.json")
     ap.add_argument("--consensus", type=Path, default=None, help="consensus list or validation JSON")
     ap.add_argument("--provenance", type=Path, default=None, help="provenance_verification.json")
+    ap.add_argument("--subsets", type=Path, default=None, help="subset_synthesis.json (cliques, taxonomy, sampling audit)")
+    ap.add_argument("--hygiene", type=Path, default=None, help="corpus_hygiene.json (duplicate versions & off-topic alerts)")
     ap.add_argument("--uncertainties", type=Path, default=None, help="Optional JSON list of extra scientific uncertainties")
     ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract fields")
     ap.add_argument("--case-id", default=None, help="Explicit case_id override (useful when only task.md exists)")
@@ -768,6 +785,31 @@ def main() -> int:
                     "issues": pv_issues[:20],
                 }
             )
+
+    subsets_p = args.subsets if (args.subsets and args.subsets.exists()) else (args.work_dir / "subset_synthesis.json" if (args.work_dir / "subset_synthesis.json").exists() else None)
+    if subsets_p:
+        sub_obj = read_json(subsets_p)
+        result["comparable_subsets"] = sub_obj.get("comparable_subsets") or []
+        if sub_obj.get("cross_subset_bridges"):
+            result["cross_subset_bridges"] = sub_obj["cross_subset_bridges"]
+        else:
+            result.pop("cross_subset_bridges", None)
+        result["conflict_taxonomy"] = sub_obj.get("conflict_taxonomy") or []
+        if sub_obj.get("direction_strength_audit"):
+            result["direction_strength_audit"] = sub_obj["direction_strength_audit"]
+        else:
+            result.pop("direction_strength_audit", None)
+        result["sampling_audit"] = sub_obj.get("sampling_audit") or []
+
+    hygiene_p = args.hygiene if (args.hygiene and args.hygiene.exists()) else (args.work_dir / "corpus_hygiene.json" if (args.work_dir / "corpus_hygiene.json").exists() else None)
+    if hygiene_p:
+        hyg = read_json(hygiene_p)
+        result["corpus_hygiene"] = {
+            "n_documents_scanned": hyg.get("n_documents_scanned", 0),
+            "n_alerts": hyg.get("n_alerts", 0),
+            "duplicate_version_pairs": hyg.get("duplicate_version_pairs") or [],
+            "off_topic_candidates": hyg.get("off_topic_candidates") or [],
+        }
 
     if args.synthesis_notes:
         result["synthesis_notes"] = args.synthesis_notes

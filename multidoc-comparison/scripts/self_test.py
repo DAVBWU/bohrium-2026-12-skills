@@ -787,8 +787,9 @@ class TestMultiDocSkill(unittest.TestCase):
             self.assertEqual([s["source_document_id"] for s in res["sources"]], ["PA", "PB"])
             self.assertTrue(any(a.get("type") == "off_topic_document_excluded" for a in res["run_status"]["anomalies"]))
             rep_md = (out_dir / "comparison_report.md").read_text(encoding="utf-8")
-            self.assertIn("## 5. Uncertainties, Anomalies & Human Handoff", rep_md)
-            self.assertNotIn("## 6.", rep_md)
+            self.assertIn("## 5. Stratified Spot-Check Sampling Audit", rep_md)
+            self.assertIn("## 6. Uncertainties, Anomalies & Human Handoff", rep_md)
+            self.assertIn("0.00035–0.00035 s^-1", rep_md)
 
     def test_13_pass2_cold_audit_regressions(self):
         # P0-2: indexed_docs puts section/page OUTSIDE [§pid]
@@ -954,6 +955,96 @@ class TestMultiDocSkill(unittest.TestCase):
             self.assertEqual(rc.returncode, 1, f"Expected exit 1 on fabricated reported numeric: {rc.stdout}")
             self.assertIn("provenance_errors=1", rc.stdout)
             self.assertTrue((w_dir / "gates_summary.json").is_file())
+
+    def test_14_v3_cliques_hygiene_taxonomy_sampling_and_incremental(self):
+        # Run the full 8-scenario offline ablation suite + verify end-to-end report rendering & char_span sampling
+        import eval_benchmark
+
+        bm = eval_benchmark.run_ablation()
+        self.assertTrue(bm["all_passed"], f"Ablation failed: {bm['scenarios']}")
+        self.assertEqual(bm["ablation_3way"]["3_skill_full"]["passed"], 8)
+        self.assertGreater(
+            bm["ablation_3way"]["3_skill_full"]["pass_rate"],
+            bm["ablation_3way"]["2_naive_pairwise_rules"]["pass_rate"],
+        )
+
+        # Verify ± measurement parsing & same-doc fallback do not trigger false provenance errors
+        pmap = {
+            "by_document": {
+                "DocM": {
+                    "p1": {"text": "Methods: n = 64 subjects tested in vitro."},
+                    "p2": {"text": "Results: accuracy reached 91.5 ± 1.2% (p = 0.01)."},
+                }
+            }
+        }
+        rep = verify_provenance.verify(
+            [
+                {"source_document_id": "DocM", "field_path": "metric.metric_value", "value": "91.5 ± 1.2", "unit": "%", "paragraph_id": "p2", "quote_or_locator": "accuracy reached 91.5 ± 1.2%", "confidence": "reported"},
+                {"source_document_id": "DocM", "field_path": "data.sample_size", "value": 64, "paragraph_id": "p2", "confidence": "reported"},
+            ],
+            pmap,
+        )
+        self.assertTrue(rep["ok"], rep)
+        self.assertEqual(rep["summary"]["numeric_verified_cells"], 2)
+        self.assertEqual(rep["summary"]["char_spans_found"], 1)
+        self.assertTrue(any(x.get("type") == "numeric_in_other_same_doc_paragraph" for x in rep["issues"]))
+
+        # Pass 3 adversarial regressions:
+        # 1) P0-2: shared cited DOI in References must NOT trigger false duplicate; short critique quoting long paper must NOT trigger
+        import corpus_hygiene, comparable_subsets
+
+        ref_pmap = {
+            "by_document": {
+                "Alpha": {"p1": {"text": "Graphene oxide photocatalytic degradation of rhodamine dye. " + ("x " * 120) + " References: Fujishima & Honda (1972) doi: 10.1038/238037a0."}},
+                "Beta": {"p1": {"text": "Bismuth vanadate photoelectrochemical water splitting anode. " + ("y " * 120) + " References: Fujishima & Honda (1972) doi: 10.1038/238037a0."}},
+            }
+        }
+        hyg_ref = corpus_hygiene.analyze_corpus_hygiene(ref_pmap)
+        self.assertEqual(hyg_ref["duplicate_version_pairs"], [], f"False shared-reference DOI duplicate: {hyg_ref}")
+
+        # 2) P1-1: _coercible_float rejects ranges ('40-60'), censored bounds ('< 5'), and prose ('3 replicate runs')
+        self.assertIsNone(comparable_subsets._coercible_float("40-60"))
+        self.assertIsNone(comparable_subsets._coercible_float("< 5"))
+        self.assertIsNone(comparable_subsets._coercible_float("3 replicate runs"))
+        self.assertAlmostEqual(comparable_subsets._coercible_float("3.5 × 10⁻⁴"), 0.00035, places=8)
+
+        # 3) P1-4: Cross-paragraph pairwise subtraction (250 - 180 = 70) must NOT mask hallucinated 70% in Results
+        halluc_pmap = {
+            "by_document": {
+                "D_hal": {
+                    "p_methods": {"text": "Reactor volume was 250 mL and run duration was 180 min."},
+                    "p_results": {"text": "Conversion remained stable at 42%."},
+                }
+            }
+        }
+        rep_hal = verify_provenance.verify(
+            [{"source_document_id": "D_hal", "field_path": "metric.metric_value", "value": 70, "unit": "%", "paragraph_id": "p_results", "confidence": "reported"}],
+            halluc_pmap,
+        )
+        self.assertFalse(rep_hal["ok"], f"Cross-paragraph diff masked hallucination: {rep_hal}")
+
+        # 4) P1-2: Bron-Kerbosch finds full 10-paper clique on a 10x3 multi-arm graph (30 entities)
+        adj = {f"P{i}#a{k}": set() for i in range(10) for k in range(3)}
+        # Arm a0 forms a 10-paper clique; a1/a2 form cross-doc 2-cliques
+        for i in range(10):
+            for j in range(i + 1, 10):
+                adj[f"P{i}#a0"].add(f"P{j}#a0")
+                adj[f"P{j}#a0"].add(f"P{i}#a0")
+        for i in range(0, 10, 2):
+            adj[f"P{i}#a1"].add(f"P{i+1}#a1")
+            adj[f"P{i+1}#a1"].add(f"P{i}#a1")
+        clqs = []
+        comparable_subsets._bron_kerbosch(set(), set(adj.keys()), set(), adj, clqs, limit=128, budget=[5000])
+        self.assertEqual(max(len(c) for c in clqs), 10)
+
+        # 5) P1-5: Chinese bigram tokenization produces real token counts (not placeholder=True)
+        zh_pmap = {
+            "by_document": {
+                "ZhA": {"p1": {"text": "本研究在紫外光照射条件下考察了二氧化钛光催化剂对罗丹明染料的降解效率并系统比较了不同温度与投加量的影响。"}},
+            }
+        }
+        hyg_zh = corpus_hygiene.analyze_corpus_hygiene(zh_pmap)
+        self.assertEqual(hyg_zh["n_active_text_docs"], 1)
 
 
 if __name__ == "__main__":

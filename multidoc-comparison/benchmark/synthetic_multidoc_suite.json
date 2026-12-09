@@ -1,0 +1,52 @@
+{
+  "suite_name": "offline_synthetic_multidoc_ablation_8",
+  "disclaimer": "Offline synthetic regression and 3-way ablation suite (purely synthetic texts). Not derived from official hidden competition cases.",
+  "scenarios": [
+    {
+      "id": "S1_clique_and_unit_alignment",
+      "description": "4-paper corpus: P1 (0.5 g/L, 92%), P2 (500 mg/L, 94%), P3 (0.5 g/L, 88%) form a verified 3-paper comparable clique on RhB after exact unit alignment; P4 tests MB dye and is excluded with minimal-cut witness pollutant:not_comparable.",
+      "expected_max_clique_docs": ["P1", "P2", "P3"],
+      "expected_excluded_doc": "P4",
+      "expected_unit_converted": true,
+      "expected_within_subset_median": 92.0
+    },
+    {
+      "id": "S2_illegal_cross_dye_pooling",
+      "description": "Proposed numeric mean pooling across P1 (RhB) and P4 (MB) must be blocked by anti-pooling gate.",
+      "expected_blocked": true
+    },
+    {
+      "id": "S3_both_unreported_required_gate",
+      "description": "Claiming true_contradiction when required dimension 'protocol' is unreported on BOTH sides must be rejected by validate_consensus.",
+      "expected_rejected": true
+    },
+    {
+      "id": "S4_duplicate_preprint_pseudo_agreement",
+      "description": "arXiv v1 preprint and published journal v2 of the same study share >60% 5-gram containment; corpus_hygiene detects same_study_multi_version and validate_consensus blocks true_agreement between them.",
+      "expected_duplicate_detected": true,
+      "expected_pseudo_agreement_blocked": true
+    },
+    {
+      "id": "S5_off_topic_outlier_detection",
+      "description": "Among 3 photocatalysis papers plus 1 unrelated medieval linguistics paper, corpus_hygiene flags the unrelated document as potential_off_topic_document.",
+      "expected_off_topic_doc": "OffTopic_Ling"
+    },
+    {
+      "id": "S6_multi_factor_confounded_taxonomy",
+      "description": "Two papers diverging simultaneously on pollutant, protocol, and budget are classified as multi_factor_confounded (uniquely_attributable=false).",
+      "expected_root_cause": "multi_factor_confounded"
+    },
+    {
+      "id": "S7_direction_caveat_and_numeric_hallucination",
+      "description": "Audit catches positive conclusion_direction contradicting 'p = 0.27, did not reach statistical significance' AND catches fabricated reported numeric (77.7%) absent from document while allowing same-doc Methods fallback.",
+      "expected_direction_warning": true,
+      "expected_hallucination_error": true,
+      "expected_same_doc_fallback_ok": true
+    },
+    {
+      "id": "S8_incremental_fifth_paper_update",
+      "description": "Adding a 5th RhB paper (P5, 90%) via incremental_update.py expands the comparable clique from 3 to 4 papers without re-extracting P1-P4 and records incremental_diff.",
+      "expected_updated_clique_size": 4
+    }
+  ]
+}

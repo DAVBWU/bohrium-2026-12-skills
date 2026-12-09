@@ -33,9 +33,11 @@ python3 -B /skills/weekly-skill/scripts/assemble_result.py \
 
 Inspect **only** the compact reader files (never print or dump raw `/app/work/paragraph_map.json`):
 1. `/app/work/contract_checklist.json` (required keys, `case_id`, questions, extra gate dimensions)
-2. `/app/work/doc_index.json` (authoritative `source_document_id`, paragraph counts, parse anomalies)
+2. `/app/work/doc_index.json` (authoritative `source_document_id`, paragraph counts, parse anomalies, and automatic `hygiene_alerts` for duplicate paper versions or potential off-topic outliers)
 3. `/input/task.md` (if present)
-4. Per-paper clean indexed text in `/app/work/indexed_docs/<doc_id>.txt` (each paragraph prefixed with `[§<paragraph_id>]`)
+4. Per-paper clean indexed text in `/app/work/indexed_docs/<doc_id>.txt` (each paragraph prefixed with `[§<paragraph_id>]`, with section/page metadata outside brackets)
+
+- **Corpus hygiene alerts (`doc_index.json`):** If `same_study_multi_version` flags a preprint + journal pair of the same study, keep the recommended canonical version (pass `--anomaly duplicate_paper_version:<old>=><new>`) so the same study is never double-counted as `true_agreement`. If `potential_off_topic_document` appears, inspect and exclude truly irrelevant papers (`--anomaly off_topic_document_excluded:<doc_id>`).
 
 - **PDFs (`pdf_needs_runtime_parse` / `pdf_low_text_density_possible_scan`):** Run environment `pdf-text` / `pdf-render` / `ocr` on the PDF, save to `/app/work/<doc_id>.txt`, and ingest via `segment_paragraphs.py --work-dir /app/work --ingest-text <source_document_id> /app/work/<doc_id>.txt`.
 - **Fewer than 2 relevant corpus documents:** Set `--status refused` (or `unknowable`), state why in `--reason`, write `result.json`, and stop.
@@ -77,7 +79,7 @@ python3 -B /skills/weekly-skill/scripts/run_checks.py \
   --status partial --reason "level1_extractions_and_gates_done"
 ```
 
-Inspect `/app/work/provenance_verification.json` and `/app/work/gates_summary.json` (never dump raw `/app/work/comparability_gates.json`). Fix any `cross_document_paragraph_mismatch` or `reported_numeric_not_in_paragraph` once; do not loop on non-blocking warnings for figure/table locators or unindexed PDFs.
+Inspect `/app/work/provenance_verification.json`, `/app/work/gates_summary.json`, and `/app/work/subset_synthesis.json` (never dump raw `/app/work/comparability_gates.json`). Use `comparable_subsets` (maximal comparable cliques + unit-aligned within-subset summaries + exclusion witnesses) and `conflict_taxonomy` (`unit_scale_artifact`, `single_reporting_gap`, `single_factor_design_divergence`, `multi_factor_confounded`, `matched_condition_true_contradiction`) to inform Step 3. Fix any `cross_document_paragraph_mismatch`, `reported_numeric_not_in_paragraph`, or `direction_strength_audit` caveat once; do not loop on non-blocking warnings for same-document Methods fallback (`numeric_in_other_same_doc_paragraph`), figure/table locators, or unindexed PDFs.
 
 ### Step 3 — Draft question-scoped conditional consensus & custom contract fields
 
@@ -93,7 +95,7 @@ Inspect `/app/work/provenance_verification.json` and `/app/work/gates_summary.js
 
 Required fields per entry: `question_id`, `classification`, `gate_status`, `required_gate_dimensions`, `document_ids` (`>= 2` distinct base docs for cross-doc classes; use `doc_id#arm_id` if paper uses named arms), `author_claim_layer`, `evidence_backed_layer`, `explanation`, and `evidence[{source_document_id, paragraph_id, quote_or_locator}]`.
 
-2. If `contract_checklist.json` lists custom top-level keys in `output_contract`, write grounded values to `/app/work/contract_fields.json`. `assemble_result.py` loads `/app/work/contract_fields.json` automatically and refreshes semantic aliases (`matrix`, `comparison_table`, `gates`, `conflicts`, `consensus`, `answers`, `summary`, `evidence`, `status`, `verification`, `uncertainties`, `exports`).
+2. If `contract_checklist.json` lists custom top-level keys in `output_contract`, write grounded values to `/app/work/contract_fields.json`. `assemble_result.py` loads `/app/work/contract_fields.json` automatically and refreshes semantic aliases (`matrix`, `comparison_table`, `method_matrix`, `gates`, `comparable_subsets`, `conflicts`, `consensus`, `evidence_cards`, `answers`, `summary`, `answer`, `conclusion`, `evidence`, `sampling_audit`, `status`, `verification`, `uncertainties`, `exports`).
 
 ### Step 4 — Verify, assemble final `result.json`, and render reports
 
@@ -144,4 +146,5 @@ Check `verification`, `run_status.case_status`, and `output_contract_passthrough
 
 - **Skill root**: `/skills/weekly-skill` · **Input**: `/input/` (`MULTIDOC_INPUT_DIR`) · **Work**: `/app/work` (`MULTIDOC_WORK_DIR`) · **Output**: `/app/output` (`MULTIDOC_OUTPUT_DIR`)
 - **Budget**: **64** requests · **900s** · **16,384** tokens/response · **Python 3 stdlib only** (`python3 -B`), offline.
-- Read `/app/work/indexed_docs/<doc_id>.txt` instead of raw `paragraph_map.json`; shard 5–10 papers as one file per paper in `/app/work/extractions/`; run `scripts/run_checks.py` for single-command verification, assembly, and report rendering.
+- **Incremental paper addition:** When adding new papers to an existing `/app/output/result.json` without re-extracting prior papers, run `scripts/incremental_update.py --existing-result /app/output/result.json --add-extractions <new_shard.json> --work-dir /app/work --output-dir /app/output`.
+- Read `/app/work/indexed_docs/<doc_id>.txt` instead of raw `paragraph_map.json`; shard 5–10 papers as one file per paper in `/app/work/extractions/`; run `scripts/run_checks.py` for single-command gates, maximal comparable cliques, conflict taxonomy, provenance/direction verification, stratified sampling audit, assembly, and report rendering.

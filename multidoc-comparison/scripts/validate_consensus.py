@@ -173,14 +173,43 @@ def _workorder_question_ids(workorder: Optional[Dict[str, Any]]) -> List[str]:
     return out
 
 
+def _build_duplicate_study_map(hygiene: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """Map duplicate/multi-version document IDs to their canonical study ID so one study is never double-counted."""
+    parent: Dict[str, str] = {}
+
+    def _find(x: str) -> str:
+        while parent.get(x, x) != x:
+            parent[x] = parent.get(parent[x], parent[x])
+            x = parent[x]
+        return x
+
+    for pair in (hygiene or {}).get("duplicate_version_pairs") or []:
+        if not isinstance(pair, dict):
+            continue
+        docs = [str(d) for d in (pair.get("document_ids") or []) if d]
+        canon = str(pair.get("recommended_canonical") or (docs[0] if docs else ""))
+        for d in docs:
+            parent.setdefault(d, d)
+        if canon:
+            parent.setdefault(canon, canon)
+            rc = _find(canon)
+            for d in docs:
+                rd = _find(d)
+                if rd != rc:
+                    parent[rd] = rc
+    return {k: _find(k) for k in parent}
+
+
 def validate_entries(
     consensus: List[Dict[str, Any]],
     gates_obj: Dict[str, Any],
     workorder: Optional[Dict[str, Any]] = None,
+    hygiene: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, Any]]:
     errors: List[Dict[str, Any]] = []
     gate_row_index = index_gate_rows(gates_obj)
     full_pair = build_full_pair_status_index(gates_obj)
+    dup_study_map = _build_duplicate_study_map(hygiene)
     available_entities = list(gates_obj.get("entities_compared") or [])
     if not available_entities:
         ent_set = set()
@@ -228,6 +257,23 @@ def validate_entries(
                     "entry": c,
                 }
             )
+        elif cls in REQUIRES_COMPARABLE and dup_study_map:
+            independent_studies = sorted({dup_study_map.get(d, d) for d in distinct_base_docs})
+            if len(independent_studies) < 2:
+                errors.append(
+                    {
+                        "index": i,
+                        "question_id": qid,
+                        "type": "duplicate_version_pseudo_agreement",
+                        "severity": "error",
+                        "detail": (
+                            f"Documents {distinct_base_docs} were flagged by corpus_hygiene as multiple versions of "
+                            f"the same study ({independent_studies}); deduplicate to the canonical version instead of "
+                            f"claiming independent cross-document {cls!r}."
+                        ),
+                        "entry": c,
+                    }
+                )
 
         # Citation distortion MUST cite evidence from BOTH citing paper and cited original paper (distinct base docs!)
         distinct_ev_base_docs = sorted({_base_doc(d) for d in ev_docs})
@@ -474,6 +520,7 @@ def main() -> int:
     ap.add_argument("--consensus", type=Path, required=True)
     ap.add_argument("--gates", type=Path, required=True)
     ap.add_argument("--workorder", type=Path, default=None, help="Optional workorder to verify question coverage")
+    ap.add_argument("--hygiene", type=Path, default=None, help="Optional corpus_hygiene.json to block duplicate-version double-counting")
     ap.add_argument("--work-dir", type=Path, default=default_work_dir())
     ap.add_argument("--auto-fix", action="store_true")
     args = ap.parse_args()
@@ -487,13 +534,15 @@ def main() -> int:
 
     gates_obj = read_json(args.gates)
     workorder = load_merged_workorder(args.workorder, args.work_dir)
+    hygiene_p = args.hygiene if (args.hygiene and args.hygiene.exists()) else (args.work_dir / "corpus_hygiene.json" if (args.work_dir / "corpus_hygiene.json").exists() else None)
+    hygiene = read_json(hygiene_p) if hygiene_p else None
 
-    errors = validate_entries(consensus, gates_obj, workorder)
+    errors = validate_entries(consensus, gates_obj, workorder, hygiene=hygiene)
     hard = [e for e in errors if e.get("severity") == "error"]
 
     if args.auto_fix:
         fixed = auto_reject_fix(consensus, errors)
-        errors_after = validate_entries(fixed, gates_obj, workorder)
+        errors_after = validate_entries(fixed, gates_obj, workorder, hygiene=hygiene)
         hard_after = [e for e in errors_after if e.get("severity") == "error"]
         fixed = finalize_entries(fixed)
         errors_out = errors + [

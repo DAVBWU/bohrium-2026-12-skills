@@ -19,7 +19,7 @@
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/protocol comparability gates (false_conflict, no pooling); matched-condition comparisons distinguish true_contradiction from citation_distortion, and Paper A's over-broad universality claim is isolated in claim_overbroad_audit.
+Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/protocol comparability gates (false_conflict, no pooling); matched-condition comparisons distinguish true_contradiction from citation_distortion, comparable_subsets isolates valid cliques while suppressing pooling on contradicted or cross-dye scopes, and Paper A's over-broad universality claim is isolated in claim_overbroad_audit.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -100,6 +100,21 @@ Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/p
 | `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
 | `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_B: `62.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
 
+### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis
+
+| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `subset_01` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric`, `pollutant`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_paper_B` (pollutant:not_comparable, sample_population:not_comparable, protocol:not_co… |
+| `subset_02` | `EXAMPLE_paper_A`, `EXAMPLE_paper_B`, `EXAMPLE_paper_C` | `metric`, `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
+
+### Conflict Root-Cause Taxonomy
+
+| Pair | Root-Cause Class | Uniquely Attributable | Recommended Verification Action |
+| :--- | :--- | :---: | :--- |
+| `EXAMPLE_paper_A` vs `EXAMPLE_paper_B` | `multi_factor_confounded` | no | 4 design dimensions differ simultaneously (pollutant, sample_population, protocol, dye); outcome disagreement is confou… |
+| `EXAMPLE_paper_A` vs `EXAMPLE_paper_C` | `matched_condition_true_contradiction` | no | Declared required conditions match, yet outcomes contradict; investigate unmeasured confounders (e.g., protocol impleme… |
+| `EXAMPLE_paper_B` vs `EXAMPLE_paper_C` | `multi_factor_confounded` | no | 4 design dimensions differ simultaneously (pollutant, sample_population, protocol, dye); outcome disagreement is confou… |
+
 ## 4. Conditional Consensus & Cross-Document Evidence Cards
 
 ### `Q1_removal_efficiency_same_condition` — 🔴 TRUE CONTRADICTION (Matched Conditions)
@@ -153,14 +168,30 @@ Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/p
   - `EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p017]`: "mean removal efficiency at 60 minutes was 95% ... TOC was not measured"
   - `EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p021]`: "mineralization endpoints (TOC) ... were not reported"
 
-## 5. Author Claim Over-Broadness Audit (`claim_overbroad_audit`)
+## 5. Claim Over-Broadness, Direction Calibration & Corpus Hygiene Audits
 
 - **`audit_overbroad_EXAMPLE_paper_A_EXAMPLE_paper_A_p019`** (`EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p019]`):
   - *Author claim*: These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater
   - *Evidence-backed claim*: Under RhB+UV+batch TiO2 at stated settings, 60 min removal was 95% vs ≤7% controls; TOC not measured
   - *Reason*: all organic dyes vs RhB-only evidence
 
-## 6. Uncertainties, Anomalies & Human Handoff
+## 6. Stratified Spot-Check Sampling Audit (`11` High-Risk & Stratified Cells)
+
+| Stratum | Document | Paragraph | Ref | Recorded Value | Char Span | Source Snippet |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `true_contradiction` | `EXAMPLE_paper_A` | `§EXAMPLE_paper_A:p017` | `Q1_removal_efficiency_same_condition` | true_contradiction | `[23, 68]` | mean removal efficiency at 60 minutes was 95% (standard deviation |
+| `true_contradiction` | `EXAMPLE_paper_C` | `§EXAMPLE_paper_C:p017` | `Q1_removal_efficiency_same_condition` | true_contradiction | `[0, 54]` | Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation |
+| `citation_distortion` | `EXAMPLE_paper_C` | `§EXAMPLE_paper_C:p020` | `Q4_citation_of_A_by_C` | citation_distortion | `[33, 102]` | nearly complete mineralization of RhB within 10 minutes under UV–TiO2. That trajectory is |
+| `citation_distortion` | `EXAMPLE_paper_A` | `§EXAMPLE_paper_A:p017` | `Q4_citation_of_A_by_C` | citation_distortion | `[23, 68]` | mean removal efficiency at 60 minutes was 95% (standard deviation |
+| `inferred_cell` | `EXAMPLE_paper_A` | `§EXAMPLE_paper_A:p013` | `data.split_protocol` | not_applicable_experimental_lab | `[272, 322]` | Sampling occurred at 0, 15, 30, 45, and 60 minutes. Removal efficiency |
+| `claim_overbroad` | `EXAMPLE_paper_A` | `§EXAMPLE_paper_A:p019` | `claim_overbroad` | yes | `[226, 276]` | universal excellence for removing all organic dyes in wastewater. |
+| `inferred_cell` | `EXAMPLE_paper_B` | `§EXAMPLE_paper_B:p013` | `data.split_protocol` | not_applicable_experimental_lab | `[240, 256]` | after 60 minutes. Triplicate means a |
+| `inferred_cell` | `EXAMPLE_paper_C` | `§EXAMPLE_paper_C:p013` | `data.split_protocol` | not_applicable_experimental_lab | `[182, 203]` | percent at 60 minutes. Means of three rep |
+| `stratified_reported_numeric` | `EXAMPLE_paper_A` | `§EXAMPLE_paper_A:p017` | `metric.metric_value` | 95 | `[23, 68]` | mean removal efficiency at 60 minutes was 95% (standard deviation |
+| `stratified_reported_numeric` | `EXAMPLE_paper_B` | `§EXAMPLE_paper_B:p017` | `metric.metric_value` | 62 | `[5, 29]` | MB removal at 60 minutes under visible light |
+| `stratified_reported_numeric` | `EXAMPLE_paper_C` | `§EXAMPLE_paper_C:p017` | `metric.metric_value` | 41 | `[0, 54]` | Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation |
+
+## 7. Uncertainties, Anomalies & Human Handoff
 
 - **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `data.dataset_version`, `§EXAMPLE_paper_A:p021`): Field 'data.dataset_version' is unreported in EXAMPLE_paper_A.
 - **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `condition.reading_endpoint`, `§EXAMPLE_paper_A:p017`): Field 'condition.reading_endpoint' is unreported in EXAMPLE_paper_A.
