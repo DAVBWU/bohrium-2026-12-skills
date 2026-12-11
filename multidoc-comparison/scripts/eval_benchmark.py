@@ -28,8 +28,10 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import common  # noqa: E402
+import comparability_gate  # noqa: E402
 import comparable_subsets  # noqa: E402
 import corpus_hygiene  # noqa: E402
+import corpus_radar  # noqa: E402
 import validate_consensus  # noqa: E402
 import verify_provenance  # noqa: E402
 
@@ -424,6 +426,79 @@ def run_ablation() -> Dict[str, Any]:
             }
         )
 
+    # --- Multidoc 4.0 live verification probes ---
+    # Probe 1: Pre-extraction Alignment Radar & Automated In-Corpus Citation-Fidelity Auditor
+    cit_pmap = {
+        "by_document": {
+            "Smith2022": {
+                "Smith2022:p001": {"text": "Title: Pilot evaluation of Catalyst M on methylene blue (MB). Authors: J. Smith; K. Chen (2022)."},
+                "Smith2022:p002": {"text": "In this in vitro pilot study (n = 18), Catalyst M degraded methylene blue (MB) by 62% under UV, while Rhodamine B degradation showed no statistically significant improvement (p = 0.24)."},
+            },
+            "Lee2024": {
+                "Lee2024:p001": {"text": "Title: Follow-up benchmark. Authors: H. Lee (2024)."},
+                "Lee2024:p002": {"text": "As demonstrated by Smith et al. (2022), Catalyst M is broadly effective across all dyes and achieved 95% removal on Rhodamine B."},
+            },
+        }
+    }
+    radar_p = corpus_radar.build_alignment_radar(cit_pmap)
+    cit_hits = [a for a in radar_p["citation_fidelity_audit"] if a.get("distortion_signals")]
+    probe_radar_ok = (
+        radar_p["corpus_acronyms"].get("mb") == "methylene blue"
+        and len(cit_hits) >= 1
+        and "caveat_erasure" in cit_hits[0]["distortion_signals"]
+        and "numeric_drift" in cit_hits[0]["distortion_signals"]
+    )
+
+    # Probe 2: Corpus-grounded acronym + physical-unit equivalence recovers comparable clique
+    ext_acr = [
+        {"source_document_id": "A1", "field_path": "condition.pollutant", "value": "Methylene blue (MB)", "paragraph_id": "A1:p1", "confidence": "reported"},
+        {"source_document_id": "A1", "field_path": "condition.dosage", "value": "0.1 g/L", "paragraph_id": "A1:p1", "confidence": "reported"},
+        {"source_document_id": "A2", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "A2:p1", "confidence": "reported"},
+        {"source_document_id": "A2", "field_path": "condition.dosage", "value": "100 mg/L", "paragraph_id": "A2:p1", "confidence": "reported"},
+    ]
+    idx_acr, _ = comparability_gate.index_extractions(ext_acr)
+    rows_acr = comparability_gate.gate_pair("A1", "A2", idx_acr, ["pollutant", "dosage"], alias_map=radar_p["corpus_acronyms"])
+    by_dim_acr = {r["dimension"]: r for r in rows_acr}
+    probe_equiv_ok = (
+        by_dim_acr["pollutant"]["status"] == "comparable"
+        and by_dim_acr["dosage"]["status"] == "comparable"
+        and by_dim_acr["dosage"].get("match_basis") == "unit_normalized_equivalence"
+    )
+
+    # Probe 3: Counterfactual harmonization barrier + Mermaid comparability graph from S1
+    excl_p4 = next((e for e in (top_subset.get("excluded_entities") or []) if e.get("entity_id") == "P4"), {})
+    mermaid_s1 = str(res_s1.get("mermaid_comparability_graph") or "")
+    probe_barrier_mermaid_ok = (
+        excl_p4.get("barrier_type") == "irreducible_experimental_divergence"
+        and bool(excl_p4.get("counterfactual_impact"))
+        and "flowchart LR" in mermaid_s1
+        and "subgraph" in mermaid_s1
+    )
+
+    # Probe 4: p-value inequality bound grounding (p < 0.01 vs p = 0.003 passes; p < 0.001 vs p = 0.24 MUST fail)
+    pv_bound_ok = verify_provenance.verify(
+        [{"source_document_id": "B1", "field_path": "metric.p_value", "value": "p < 0.01", "paragraph_id": "p1", "confidence": "reported"}],
+        {"by_document": {"B1": {"p1": {"text": "Catalyst M increased yield by 18% (t(47) = 3.2, p = 0.003)."}}}},
+    )
+    pv_bound_bad = verify_provenance.verify(
+        [{"source_document_id": "B1", "field_path": "metric.p_value", "value": "p < 0.001", "paragraph_id": "p1", "confidence": "reported"}],
+        {"by_document": {"B1": {"p1": {"text": "Catalyst M showed no significant difference (p = 0.24)."}}}},
+    )
+    probe_pbound_ok = bool(
+        pv_bound_ok["ok"]
+        and pv_bound_ok["summary"]["numeric_verified_cells"] == 1
+        and (not pv_bound_bad["ok"])
+        and any(x.get("type") == "reported_numeric_not_in_paragraph" for x in pv_bound_bad["issues"])
+    )
+
+    probes = {
+        "citation_fidelity_radar_ok": probe_radar_ok,
+        "acronym_and_unit_equivalence_ok": probe_equiv_ok,
+        "counterfactual_barrier_and_mermaid_ok": probe_barrier_mermaid_ok,
+        "pvalue_bound_grounding_ok": probe_pbound_ok,
+        "all_probes_pass": probe_radar_ok and probe_equiv_ok and probe_barrier_mermaid_ok and probe_pbound_ok,
+    }
+
     n = len(results)
     b_pass = sum(1 for r in results if r["baseline_pass"])
     n_pass = sum(1 for r in results if r["naive_pass"])
@@ -437,7 +512,8 @@ def run_ablation() -> Dict[str, Any]:
             "2_naive_pairwise_rules": {"passed": n_pass, "total": n, "pass_rate": round(n_pass / n, 4)},
             "3_skill_full": {"passed": s_pass, "total": n, "pass_rate": round(s_pass / n, 4)},
         },
-        "all_passed": s_pass == n,
+        "multidoc_4_0_probes": probes,
+        "all_passed": (s_pass == n) and probes["all_probes_pass"],
         "scenarios": results,
     }
 

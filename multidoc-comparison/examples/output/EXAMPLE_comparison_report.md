@@ -1,11 +1,11 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-DYE-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — synthetic_example_verified
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_4_0
 - **Example Tag**: `EXAMPLE_ONLY_synthetic_development`
 - **Deterministic Provenance Verification**: ID verified `88/88` cells (`100.0%`), Quote grounded `88/88`, Reported numerics grounded `3/3`
 
-## 0. Automated Verification Ledger (`7/7` passed)
+## 0. Automated Verification Ledger (`6/7` passed)
 
 | Check | Status | Evidence / Count |
 | :--- | :---: | :--- |
@@ -13,13 +13,13 @@
 | `multi_document_matrix_schema` | `pass` | documents=3, matrix_cells=88, matrix_errors=0 |
 | `provenance_and_quote_grounding` | `pass` | id_verified=88/88, quote_grounded=88/88 (rate=1.0), hard_errors=0 |
 | `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 3/3 |
-| `comparability_gates_and_no_illegal_pooling` | `pass` | active_gate_rows=29, conflict_attributions=3, anti_pooling_violations=0 |
+| `comparability_gates_and_no_illegal_pooling` | `warn` | active_gate_rows=29, conflict_attributions=3, anti_pooling_violations=1 |
 | `question_scoped_consensus_legality` | `pass` | consensus_entries=4, consensus_hard_errors=0 |
 | `claim_audit_and_report_exports` | `pass` | claim_overbroad_audit=1, uncertainty=9 |
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/protocol comparability gates (false_conflict, no pooling); matched-condition comparisons distinguish true_contradiction from citation_distortion, comparable_subsets isolates valid cliques while suppressing pooling on contradicted or cross-dye scopes, and Paper A's over-broad universality claim is isolated in claim_overbroad_audit.
+Photocatalytic dye degradation synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -100,11 +100,23 @@ Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/p
 | `EXAMPLE_paper_A vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_A: `95.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
 | `EXAMPLE_paper_B vs EXAMPLE_paper_C` | `units` | ✅ comparable | EXAMPLE_paper_B: `62.0` vs EXAMPLE_paper_C: `41.0` | Units match canonically ('%' == '%'). |
 
-### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis
+### Comparable Subsets (Maximal Cliques), Topology & Counterfactual Harmonization Barriers
 
-| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |
+```mermaid
+flowchart LR
+  subgraph SG_subset_01["subset_01 (matched/contradicted)"]
+    E_EXAMPLE_paper_A["EXAMPLE_paper_A"]
+    E_EXAMPLE_paper_C["EXAMPLE_paper_C"]
+  end
+  E_EXAMPLE_paper_B["EXAMPLE_paper_B"]
+  E_EXAMPLE_paper_A x--x|"TRUE CONTRADICTION"| E_EXAMPLE_paper_C
+  E_EXAMPLE_paper_A -.->|"confounded: pollutant,sample_populati…"| E_EXAMPLE_paper_B
+  E_EXAMPLE_paper_C -.->|"confounded: pollutant,sample_populati…"| E_EXAMPLE_paper_B
+```
+
+| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded & Counterfactual Barrier |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `subset_01` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric`, `pollutant`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_paper_B` (pollutant:not_comparable, sample_population:not_comparable, protocol:not_co… |
+| `subset_01` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric`, `pollutant`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_paper_B` ([irreducible_experimental_divergence] pollutant:not_comparable, sample_population:not_comparable, pr… |
 | `subset_02` | `EXAMPLE_paper_A`, `EXAMPLE_paper_B`, `EXAMPLE_paper_C` | `metric`, `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
 
 ### Conflict Root-Cause Taxonomy
@@ -202,3 +214,4 @@ Synthetic photocatalysis corpus (3 papers): Paper A and Paper B fail pollutant/p
 - **`unreported_gate_gap`** (`EXAMPLE_paper_B` vs `EXAMPLE_paper_C`, dim=`dataset_version`): Dimension 'dataset_version' is unreported on one side only; cannot confirm comparability.
 - **`unresolved_true_contradiction`** (`EXAMPLE_paper_A` vs `EXAMPLE_paper_C`, `Q1_removal_efficiency_same_condition`): Matched-condition contradiction on Q1_removal_efficiency_same_condition; root causal factor remains unresolved from declared conditions alone.
 - **`overbroad_claim_boundary`** (`EXAMPLE_paper_A`, `§EXAMPLE_paper_A:p019`): all organic dyes vs RhB-only evidence
+- **`anti_pooling_violations`**: count=1

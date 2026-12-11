@@ -24,6 +24,7 @@ from common import (
     write_json,
 )
 from corpus_hygiene import analyze_corpus_hygiene
+from corpus_radar import write_radar_artifacts
 
 PARA_SPLIT_RE = re.compile(r"(?:\r?\n[ \t]*){2,}")
 
@@ -292,6 +293,29 @@ def _try_extract_pdf_pages(path: Path, max_pages: int = 60, time_budget_s: float
     return None, None
 
 
+_MD_HEADING_RE = re.compile(r"^#{1,4}\s+(.+?)\s*$")
+_PLAIN_HEADING_RE = re.compile(
+    r"^(?:\d+(?:\.\d+)*\.?\s+)?"
+    r"(abstract|introduction|background|methods?|materials?\s+and\s+methods?|experimental|results?|discussion|limitations?|conclusions?|references|bibliography|acknowledg\w*|supplementary|appendix|"
+    r"摘要|引言|背景|方法|实验方法|材料与方法|结果|讨论|局限性?|结论|参考文献|致谢|附录)\b[:：]?\s*$",
+    re.I,
+)
+
+
+def _detect_section_heading(chunk: str) -> Optional[str]:
+    """Detect Markdown or standalone scholarly section heading to populate rec['section'] for .md/.txt/.pdf."""
+    s = (chunk or "").strip()
+    if not s or len(s) > 120 or "\n" in s:
+        return None
+    m = _MD_HEADING_RE.match(s)
+    if m:
+        return m.group(1).strip()[:80]
+    m2 = _PLAIN_HEADING_RE.match(s)
+    if m2:
+        return s[:80]
+    return None
+
+
 def _unwrap_pdf_chunk(chunk: str) -> str:
     s = re.sub(r"([a-z])-\n([a-z])", r"\1\2", chunk or "")
     return re.sub(r"[ \t]*\n[ \t]*", " ", s).strip()
@@ -300,20 +324,25 @@ def _unwrap_pdf_chunk(chunk: str) -> str:
 def segment_pdf_text_to_paragraphs(doc_id: str, pages: List[Tuple[int, str]], extractor: str) -> List[Dict[str, Any]]:
     paragraphs: List[Dict[str, Any]] = []
     seq = 0
+    cur_sec: Optional[str] = None
     for page_num, text in pages:
         for raw_chunk in paragraphs_from_text(text):
             chunk = _unwrap_pdf_chunk(raw_chunk)
             if not chunk:
                 continue
+            hd = _detect_section_heading(chunk)
+            if hd:
+                cur_sec = hd
             seq += 1
-            paragraphs.append(
-                {
-                    "paragraph_id": f"{doc_id}:page{page_num}_p{seq:03d}",
-                    "page": page_num,
-                    "text": chunk,
-                    "source": f"pdf_extracted_{extractor}",
-                }
-            )
+            rec: Dict[str, Any] = {
+                "paragraph_id": f"{doc_id}:page{page_num}_p{seq:03d}",
+                "page": page_num,
+                "text": chunk,
+                "source": f"pdf_extracted_{extractor}",
+            }
+            if cur_sec:
+                rec["section"] = cur_sec
+            paragraphs.append(rec)
     return paragraphs
 
 
@@ -481,10 +510,16 @@ def segment_file(
             return [{"source_document_id": doc_id, "path": str(path), "paragraphs": [], "anomalies": anomalies}]
         paras = paragraphs_from_text(text)
 
-    paragraphs = [
-        {"paragraph_id": f"{doc_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
-        for i, p in enumerate(paras, start=1)
-    ]
+    paragraphs = []
+    cur_sec: Optional[str] = None
+    for i, p in enumerate(paras, start=1):
+        hd = _detect_section_heading(p)
+        if hd:
+            cur_sec = hd
+        rec_p: Dict[str, Any] = {"paragraph_id": f"{doc_id}:p{i:03d}", "text": p, "source": "generated_stable_split"}
+        if cur_sec:
+            rec_p["section"] = cur_sec
+        paragraphs.append(rec_p)
     return [
         {
             "source_document_id": doc_id,
@@ -542,6 +577,7 @@ def write_reader_artifacts(
     input_dir: Optional[Path] = None,
 ) -> Tuple[Path, Path]:
     """Emit tiny doc_index.json (<2KB), corpus_hygiene.json, and per-doc indexed_docs/<doc_id>.txt."""
+    import hashlib
     indexed_dir = ensure_dir(work_dir / "indexed_docs")
     by_doc = payload.get("by_document") or {}
     index_docs: List[Dict[str, Any]] = []
@@ -550,7 +586,11 @@ def write_reader_artifacts(
         if not sid:
             continue
         pdict = by_doc.get(sid) or {}
-        safe_name = re.sub(r"[^A-Za-z0-9._-]+", "_", sid) + ".txt"
+        safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", sid).strip("_") or "doc"
+        if safe_stem != sid:
+            safe_name = f"{safe_stem}_{hashlib.sha1(sid.encode('utf-8')).hexdigest()[:6]}.txt"
+        else:
+            safe_name = f"{safe_stem}.txt"
         txt_path = indexed_dir / safe_name
         lines = [f"# Document: {sid} ({len(pdict)} paragraphs)", ""]
         for pid, rec in pdict.items():
@@ -580,6 +620,7 @@ def write_reader_artifacts(
         task_text = (input_dir / "task.md").read_text(encoding="utf-8", errors="ignore")
     hygiene = analyze_corpus_hygiene(payload, workorder=wo, task_text=task_text)
     write_json(work_dir / "corpus_hygiene.json", hygiene)
+    radar_md, _, radar_obj = write_radar_artifacts(payload, work_dir, workorder=wo)
 
     idx_path = work_dir / "doc_index.json"
     write_json(
@@ -589,7 +630,9 @@ def write_reader_artifacts(
             "documents": index_docs,
             "anomalies": payload.get("anomalies") or [],
             "hygiene_alerts": hygiene.get("alerts") or [],
-            "hint": "Read each paper via /app/work/indexed_docs/<doc_id>.txt instead of opening full paragraph_map.json.",
+            "alignment_radar_md": str(radar_md.name),
+            "n_citation_audits": len(radar_obj.get("citation_fidelity_audit") or []),
+            "hint": "Start with /app/work/alignment_radar.md + /app/work/indexed_docs/<doc_id>.txt instead of opening full paragraph_map.json.",
         },
     )
     return idx_path, indexed_dir
@@ -624,10 +667,17 @@ def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path, work_dir
         pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw.split("\x0c")) if pg.strip()]
         paras = segment_pdf_text_to_paragraphs(doc_id, pages, "ingested_text")
     else:
-        paras = [
-            {"paragraph_id": f"{doc_id}:p{i:03d}", "text": _unwrap_pdf_chunk(p), "source": "ingested_text"}
-            for i, p in enumerate(paragraphs_from_text(raw), start=1)
-        ]
+        paras = []
+        cur_sec_in: Optional[str] = None
+        for i, p in enumerate(paragraphs_from_text(raw), start=1):
+            chunk = _unwrap_pdf_chunk(p)
+            hd = _detect_section_heading(chunk)
+            if hd:
+                cur_sec_in = hd
+            rec_in: Dict[str, Any] = {"paragraph_id": f"{doc_id}:p{i:03d}", "text": chunk, "source": "ingested_text"}
+            if cur_sec_in:
+                rec_in["section"] = cur_sec_in
+            paras.append(rec_in)
 
     replaced = False
     for d in docs:

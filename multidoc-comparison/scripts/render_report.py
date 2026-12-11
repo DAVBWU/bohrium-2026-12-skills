@@ -253,36 +253,46 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             )
         lines.append("")
 
-    # Sub-section 3b: Comparable Subsets (Maximal Cliques) & Safe Within-Subset Synthesis
+    # Sub-section 3b: Comparable Subsets (Maximal Cliques), Mermaid Topology & Counterfactual Harmonization Barriers
     subsets = result.get("comparable_subsets") or []
-    if subsets:
-        lines.append("### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis")
+    mermaid = str(result.get("mermaid_comparability_graph") or "").strip()
+    if subsets or mermaid:
+        lines.append("### Comparable Subsets (Maximal Cliques), Topology & Counterfactual Harmonization Barriers")
         lines.append("")
-        lines.append("| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |")
-        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
-        for s in subsets[:12]:
-            sid = s.get("subset_id") or "subset"
-            mems = ", ".join(f"`{m}`" for m in (s.get("member_entities") or []))
-            dims = ", ".join(f"`{d}`" for d in (s.get("matched_dimensions") or [])) or "—"
-            conc = str(s.get("direction_concordance") or "unreported")
-            if s.get("candidate_true_contradiction"):
-                conc = f"🔴 `{conc}`"
-            q = s.get("within_subset_quantitative_summary")
-            if isinstance(q, dict):
-                q_str = (
-                    f"{q.get('min')}–{q.get('max')} {q.get('canonical_unit')} "
-                    f"(median={q.get('median')}, n={q.get('n_numeric_studies')}, {q.get('synthesis_confidence')})"
-                )
-            elif s.get("quantitative_pooling_suppressed_reason"):
-                q_str = f"suppressed ({s['quantitative_pooling_suppressed_reason']})"
-            else:
-                q_str = "n/a (qualitative / <2 aligned numerics)"
-            excl_list = s.get("excluded_entities") or []
-            excl_str = "; ".join(
-                f"`{e['entity_id']}` ({', '.join(e.get('blocking_gates') or [])})" for e in excl_list[:3]
-            ) or "—"
-            lines.append(f"| `{sid}` | {mems} | {dims} | {conc} | {_md_escape(q_str, 95)} | {_md_escape(excl_str, 95)} |")
-        lines.append("")
+        if mermaid:
+            lines.append("```mermaid")
+            lines.append(mermaid)
+            lines.append("```")
+            lines.append("")
+        if subsets:
+            lines.append("| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded & Counterfactual Barrier |")
+            lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
+            for s in subsets[:12]:
+                sid = s.get("subset_id") or "subset"
+                mems = ", ".join(f"`{m}`" for m in (s.get("member_entities") or []))
+                dims = ", ".join(f"`{d}`" for d in (s.get("matched_dimensions") or [])) or "—"
+                conc = str(s.get("direction_concordance") or "unreported")
+                if s.get("candidate_true_contradiction"):
+                    conc = f"🔴 `{conc}`"
+                q = s.get("within_subset_quantitative_summary")
+                if isinstance(q, dict):
+                    q_str = (
+                        f"{q.get('min')}–{q.get('max')} {q.get('canonical_unit')} "
+                        f"(median={q.get('median')}, n={q.get('n_numeric_studies')}, {q.get('synthesis_confidence')})"
+                    )
+                elif s.get("quantitative_pooling_suppressed_reason"):
+                    q_str = f"suppressed ({s['quantitative_pooling_suppressed_reason']})"
+                else:
+                    q_str = "n/a (qualitative / <2 aligned numerics)"
+                excl_list = s.get("excluded_entities") or []
+                excl_parts = []
+                for e in excl_list[:3]:
+                    bt = e.get("barrier_type")
+                    bt_s = f"[{bt}] " if bt else ""
+                    excl_parts.append(f"`{e['entity_id']}` ({bt_s}{', '.join(e.get('blocking_gates') or [])})")
+                excl_str = "; ".join(excl_parts) or "—"
+                lines.append(f"| `{sid}` | {mems} | {dims} | {conc} | {_md_escape(q_str, 95)} | {_md_escape(excl_str, 120)} |")
+            lines.append("")
 
     # Sub-section 3c: Conflict Root-Cause Taxonomy
     taxonomy = result.get("conflict_taxonomy") or []
@@ -331,13 +341,28 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
         lines.append("_No conditional consensus entries recorded._")
         lines.append("")
 
-    # Section 5+: Claim Overbroad Audit, Direction/Strength & Hygiene Alerts, Stratified Spot-Check Audit, Uncertainties
+    # Section 5+: Cross-Paper Citation-Fidelity Audit, Claim Overbroad Audit, Direction/Strength & Hygiene Alerts, Sampling Audit, Uncertainties
+    cit_audits = result.get("citation_fidelity_audit") or []
     audits = result.get("claim_overbroad_audit") or []
     dir_audits = result.get("direction_strength_audit") or []
     hyg = result.get("corpus_hygiene") or {}
     hyg_alerts = (hyg.get("duplicate_version_pairs") or []) + (hyg.get("off_topic_candidates") or [])
     sampling = result.get("sampling_audit") or []
     next_sec = 5
+    if cit_audits:
+        lines.append(f"## {next_sec}. Automated Cross-Paper Citation-Fidelity Audit")
+        lines.append("")
+        lines.append("| Citing Location | Cited Original | Status / Signals | Detail |")
+        lines.append("| :--- | :--- | :--- | :--- |")
+        for ca in cit_audits[:12]:
+            sigs = ", ".join(f"`{x}`" for x in (ca.get("distortion_signals") or [])) or "`verified_link`"
+            lines.append(
+                f"| `{ca.get('citing_document_id')}` `§{ca.get('citing_paragraph_id')}` | "
+                f"`{ca.get('cited_document_id')}` `§{ca.get('cited_paragraph_id')}` | "
+                f"{sigs} | {_md_escape(ca.get('detail'), 120)} |"
+            )
+        lines.append("")
+        next_sec += 1
     if audits or dir_audits or hyg_alerts:
         lines.append(f"## {next_sec}. Claim Over-Broadness, Direction Calibration & Corpus Hygiene Audits")
         lines.append("")

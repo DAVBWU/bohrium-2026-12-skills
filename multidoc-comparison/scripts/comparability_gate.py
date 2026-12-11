@@ -215,6 +215,61 @@ def lookup_cell(doc_fields: Dict[str, Dict[str, Any]], gate: str) -> Optional[Di
     return None
 
 
+_DIM_SCOPED_ALIASES: List[Tuple[Set[str], Dict[str, str]]] = [
+    (
+        {"pollutant", "dye", "material", "substrate", "catalyst", "contaminant"},
+        {
+            "mb": "methylene blue",
+            "rhb": "rhodamine b",
+            "rh b": "rhodamine b",
+            "mo": "methyl orange",
+            "tc": "tetracycline",
+        },
+    ),
+    (
+        {"metric", "subject_endpoint", "endpoint", "outcome"},
+        {
+            "f1": "f1 score",
+            "f1 score": "f1 score",
+            "f 1": "f1 score",
+            "acc": "accuracy",
+            "mae": "mean absolute error",
+            "rmse": "root mean square error",
+            "mse": "mean squared error",
+            "auroc": "area under roc curve",
+            "roc auc": "area under roc curve",
+            "auprc": "area under pr curve",
+            "pr auc": "area under pr curve",
+            "sbp": "systolic blood pressure",
+            "dbp": "diastolic blood pressure",
+            "os": "overall survival",
+            "pfs": "progression free survival",
+        },
+    ),
+    (
+        {"modality", "protocol", "condition", "illumination", "study_design"},
+        {
+            "uv": "ultraviolet",
+            "vis": "visible light",
+            "rct": "randomized controlled trial",
+        },
+    ),
+]
+_INLINE_ACR_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9\-\s]{2,48}?)\s*\(([A-Za-z0-9\-]{2,8})\)\s*$")
+
+
+def _lookup_builtin_alias(tok: str, dim: Optional[str] = None) -> Optional[str]:
+    if not tok:
+        return None
+    d = normalize_str(dim) if dim else ""
+    for dims, mapping in _DIM_SCOPED_ALIASES:
+        if d and d not in dims:
+            continue
+        if tok in mapping:
+            return mapping[tok]
+    return None
+
+
 def _norm_compare_token(v: Any) -> str:
     s = normalize_str(v)
     if not s:
@@ -222,14 +277,68 @@ def _norm_compare_token(v: Any) -> str:
     return re.sub(r"[_\-\s]+", " ", s).strip()
 
 
-def values_equal(a: Any, b: Any) -> bool:
+def _extract_inline_acronyms(idx: Dict[str, Dict[str, Dict[str, Any]]]) -> Dict[str, str]:
+    """Learn unambiguous inline 'Full Name (ACR)' definitions; drop any acronym with conflicting expansions."""
+    candidates: Dict[str, Set[str]] = {}
+    for fields in idx.values():
+        for cell in fields.values():
+            if not isinstance(cell, dict):
+                continue
+            for cand in (cell.get("value"), cell.get("comparable_key")):
+                if isinstance(cand, str):
+                    m = _INLINE_ACR_RE.match(cand)
+                    if m:
+                        full_t = _norm_compare_token(m.group(1))
+                        acr_t = _norm_compare_token(m.group(2))
+                        if full_t and acr_t and len(full_t) > len(acr_t):
+                            candidates.setdefault(acr_t, set()).add(full_t)
+    return {acr: next(iter(fulls)) for acr, fulls in candidates.items() if len(fulls) == 1}
+
+
+def _resolve_alias_token(
+    v: Any,
+    alias_map: Optional[Dict[str, str]] = None,
+    dim: Optional[str] = None,
+) -> Tuple[str, Optional[str]]:
+    """Return (canonical_token, match_source). Explicit inline full names NEVER get overridden by an acronym table."""
+    if isinstance(v, str):
+        m = _INLINE_ACR_RE.match(v)
+        if m:
+            full_t = _norm_compare_token(m.group(1))
+            bi_full = _lookup_builtin_alias(full_t, dim)
+            return (bi_full or full_t), "inline_acronym_expansion"
+    tok = _norm_compare_token(v)
+    if not tok:
+        return "", None
+    if alias_map and tok in alias_map:
+        return alias_map[tok], "corpus_acronym_equivalence"
+    bi = _lookup_builtin_alias(tok, dim)
+    if bi:
+        return bi, "scientific_alias_equivalence"
+    return tok, None
+
+
+def values_equal(
+    a: Any,
+    b: Any,
+    alias_map: Optional[Dict[str, str]] = None,
+    dim: Optional[str] = None,
+) -> Tuple[bool, Optional[str]]:
     na = _norm_compare_token(a)
     nb = _norm_compare_token(b)
-    return na == nb and na != ""
+    if na == nb and na != "":
+        return True, None
+    ca, src_a = _resolve_alias_token(a, alias_map, dim=dim)
+    cb, src_b = _resolve_alias_token(b, alias_map, dim=dim)
+    if ca and cb and ca == cb:
+        return True, (src_a or src_b or "corpus_acronym_equivalence")
+    return False, None
 
 
 _SHORT_PHRASE_PUNCT_RE = re.compile(r"[,;:.!?()\[\]\n]")
-_NUM_UNIT_RE = re.compile(r"^\s*(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*([A-Za-z%][A-Za-z0-9/\- %]*)\s*$")
+_NUM_UNIT_RE = re.compile(
+    r"^\s*(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?)\s*([A-Za-z%°℃℉μµ‰][A-Za-z0-9/\- %°℃℉μµ‰·⋅^⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]*)\s*$"
+)
 
 
 def _short_phrase_slug(val: Any) -> Optional[str]:
@@ -352,6 +461,7 @@ def gate_pair(
     ent_b: str,
     idx: Dict[str, Dict[str, Dict[str, Any]]],
     dimensions: List[str],
+    alias_map: Optional[Dict[str, str]] = None,
 ) -> List[Dict[str, Any]]:
     results = []
     fa = idx.get(ent_a, {})
@@ -480,7 +590,11 @@ def gate_pair(
             results.append(entry)
             continue
 
-        if dim == "budget":
+        pa = gate_compare_payload(ca)
+        pb = gate_compare_payload(cb)
+
+        # Support physical-unit quantity alignment ONLY when explicit comparable_key is not set on either side
+        if dim != "units" and dim not in KEY_COMPARE_DIMENSIONS and not (pa["has_key"] or pb["has_key"]):
             qa_ua = _parse_quantity_and_unit(ca)
             qb_ub = _parse_quantity_and_unit(cb)
             if qa_ua and qb_ub:
@@ -495,16 +609,14 @@ def gate_pair(
                         entry["unit_conversion"] = rec
                     if isinstance(cv, (int, float)) and abs(float(cv) - qb) <= max(1e-6, abs(qb) * 1e-3):
                         entry["status"] = "comparable"
-                        entry["notes"] = f"Budget matches ({qa} {ua} == {qb} {ub})."
+                        entry["match_basis"] = "unit_normalized_equivalence" if not conv.get("units_identical") else "exact_quantity"
+                        entry["notes"] = f"Dimension '{dim}' matches after unit normalization ({qa} {ua} == {qb} {ub})."
                     else:
                         entry["status"] = "not_comparable"
-                        entry["failing_gates"] = ["budget"]
-                        entry["notes"] = f"Budget differs after unit alignment ({qa} {ua} = {cv} {ub} vs {qb} {ub})."
+                        entry["failing_gates"] = [dim]
+                        entry["notes"] = f"Dimension '{dim}' differs after unit alignment ({qa} {ua} = {cv} {ub} vs {qb} {ub})."
                     results.append(entry)
                     continue
-
-        pa = gate_compare_payload(ca)
-        pb = gate_compare_payload(cb)
 
         if dim == "protocol":
             syn_a = synthesize_protocol_key(fa)
@@ -575,9 +687,13 @@ def gate_pair(
                 results.append(entry)
                 continue
 
-        if values_equal(pa.get("key"), pb.get("key")):
+        eq_ok, match_basis = values_equal(pa.get("key"), pb.get("key"), alias_map=alias_map, dim=dim)
+        if eq_ok:
             entry["status"] = "comparable"
-            if dim in KEY_COMPARE_DIMENSIONS and pa.get("narrative") and pb.get("narrative") and normalize_str(pa.get("narrative")) != normalize_str(pb.get("narrative")):
+            if match_basis:
+                entry["match_basis"] = match_basis
+                entry["notes"] = f"Values match for '{dim}' via {match_basis} ({pa.get('key')!r} <-> {pb.get('key')!r})."
+            elif dim in KEY_COMPARE_DIMENSIONS and pa.get("narrative") and pb.get("narrative") and normalize_str(pa.get("narrative")) != normalize_str(pb.get("narrative")):
                 entry["notes"] = f"comparable_key match for '{dim}' despite different narrative wording."
             else:
                 entry["notes"] = f"Values match for '{dim}'."
@@ -774,6 +890,8 @@ def compact_gate_row(row: Dict[str, Any]) -> Dict[str, Any]:
         out["compare_keys"] = ck
     if row.get("unit_conversion"):
         out["unit_conversion"] = row["unit_conversion"]
+    if row.get("match_basis"):
+        out["match_basis"] = row["match_basis"]
     prov = row.get("provenance")
     if isinstance(prov, dict):
         compact_prov = {}
@@ -833,6 +951,18 @@ def main() -> int:
     dimensions, workorder_explicit_dims = merge_gate_dimensions(workorder)
 
     idx, index_warnings = index_extractions(records)
+    # Build corpus-grounded acronym equivalence table from alignment_radar.json + extracted cells
+    alias_map: Dict[str, str] = {}
+    radar_p = args.work_dir / "alignment_radar.json"
+    if radar_p.exists():
+        try:
+            rad = read_json(radar_p)
+            if isinstance(rad, dict) and isinstance(rad.get("corpus_acronyms"), dict):
+                alias_map.update({str(k).lower(): str(v).lower() for k, v in rad["corpus_acronyms"].items() if k and v})
+        except Exception:
+            pass
+    alias_map.update(_extract_inline_acronyms(idx))
+
     entity_ids = sorted(idx.keys())
     gate_rows: List[Dict[str, Any]] = []
     pair_summaries: List[Dict[str, Any]] = []
@@ -844,7 +974,7 @@ def main() -> int:
         db, _ = split_entity_key(b)
         if da == db:
             continue
-        rows = gate_pair(a, b, idx, dimensions)
+        rows = gate_pair(a, b, idx, dimensions, alias_map=alias_map)
         gate_rows.extend(rows)
         pair_summaries.append(overall_pair_status(rows))
         conflict_attributions.append(build_conflict_attribution(rows))

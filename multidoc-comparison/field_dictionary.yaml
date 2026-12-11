@@ -1,8 +1,8 @@
-# Field dictionary for Two-Level Alignment (v2.0)
+# Field dictionary for Two-Level Alignment (v4.0)
 # Unified definitions so cell-by-cell comparison is meaningful across scientific domains.
 # All examples below are EXAMPLE / synthetic — not official case answers.
 
-version: "2.0.0"
+version: "4.0.0"
 language: en
 notes:
   - Field names are English; bilingual notes allowed in descriptions.
@@ -174,8 +174,18 @@ cell_record_schema:
     - reason
   confidence_values: [reported, inferred, unreported]
   notes:
-    - "verify_provenance.py checks that reported numeric values actually appear in the cited paragraph."
+    - "verify_provenance.py checks that reported numeric values (and p-value inequality bounds such as 'p < 0.01' vs. 'p = 0.003') are grounded in the cited paragraph."
     - "unreported: set value to null and confidence to unreported."
+
+multidoc_4_0_derived_artifacts:
+  corpus_acronyms:
+    description: "Unambiguous parenthetical acronym definitions mined by corpus_radar.py and auto-linked in comparability_gate.py."
+  citation_fidelity_audit:
+    description: "Automated in-corpus citation audit pairing citing_paragraph_id -> cited_paragraph_id and flagging caveat_erasure, polarity_flip, and numeric_drift."
+  mermaid_comparability_graph:
+    description: "Deterministic syntax-safe Mermaid flowchart LR encoding maximal comparable cliques and counterfactual harmonization barrier labels."
+  counterfactual_harmonization_barriers:
+    description: "Per-excluded-study barrier classification (resolvable_by_unit_conversion, resolvable_by_author_reporting, irreducible_experimental_divergence) with minimum_dimensions_to_harmonize and counterfactual_impact."
 
 claim_overbroad_audit:
   description: >

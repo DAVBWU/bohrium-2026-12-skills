@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -132,6 +133,87 @@ def _normalize_sci_text(text: str) -> str:
     return s
 
 
+_SCI_E_RE = re.compile(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))[eE]\s*([+-]?\d+)(?![0-9_])")
+_SCI_X10_RE = re.compile(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))(?![0-9_])")
+_SCI_POW10_RE = re.compile(r"(?<![A-Za-z0-9_])10\s*\^\s*([+-]?\d+)(?![0-9_])")
+_P_VAL_SRC_RE = re.compile(
+    r"(?<![A-Za-z0-9_])p\s*(<|<=|≤|=|>|>=|≥)\s*(?:(0?\.\d+)|(\d+(?:\.\d+)?)[eE]\s*([+-]?\d+)|(\d+(?:\.\d+)?)\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))|10\s*\^\s*([+-]?\d+))",
+    re.I,
+)
+_P_BOUND_CELL_RE = re.compile(
+    r"(?:^|(?<![A-Za-z0-9_])p\s*)(<|<=|≤|>|>=|≥)\s*(?:(0?\.\d+)|(\d+(?:\.\d+)?)[eE]\s*([+-]?\d+)|(\d+(?:\.\d+)?)\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))|10\s*\^\s*([+-]?\d+))",
+    re.I,
+)
+_EXPLICIT_P_INEQ_RE = re.compile(r"(?<![A-Za-z0-9_])p\s*(?:<|<=|≤|>|>=|≥)", re.I)
+_REF_SEC_RE = re.compile(r"\b(?:references|bibliography|acknowledg)\b|(?:参考文献|致谢)", re.I)
+
+
+def _parse_p_match(m: re.Match) -> Tuple[str, Optional[float]]:
+    op = (m.group(1) or "").strip()
+    try:
+        v: Optional[float] = None
+        if m.group(2):
+            v = float(m.group(2))
+        elif m.group(3) and m.group(4):
+            v = float(f"{m.group(3)}e{m.group(4)}")
+        elif m.group(5):
+            exp = m.group(6) if m.group(6) is not None else m.group(7)
+            v = float(m.group(5)) * (10.0 ** int(exp))
+        elif m.group(8) is not None:
+            v = 10.0 ** int(m.group(8))
+        if v is not None and math.isfinite(v):
+            return op, v
+    except (ValueError, OverflowError):
+        return op, None
+    return op, None
+
+
+def _is_p_bound_cell(cell_value: Any, field_path: str) -> bool:
+    if not isinstance(cell_value, str):
+        return False
+    s_cell = _normalize_sci_text(cell_value).strip()
+    m_c = _P_BOUND_CELL_RE.search(s_cell)
+    if not m_c:
+        return False
+    fp_l = (field_path or "").lower()
+    is_p_field = ("p_val" in fp_l) or ("pval" in fp_l) or ("significance" in fp_l)
+    if not _EXPLICIT_P_INEQ_RE.search(s_cell) and not is_p_field:
+        return False
+    _, bound = _parse_p_match(m_c)
+    return bound is not None and (0.0 < bound <= 0.5)
+
+
+def _p_bound_cell_satisfied(cell_value: Any, field_path: str, para_text: str) -> bool:
+    """Return True if a p-value inequality bound cell (e.g. 'p < 0.01' or 'p > 0.05') is mathematically satisfied by a reported p-value in para_text."""
+    if not _is_p_bound_cell(cell_value, field_path):
+        return False
+    s_cell = _normalize_sci_text(str(cell_value)).strip()
+    m_c = _P_BOUND_CELL_RE.search(s_cell)
+    if not m_c:
+        return False
+    c_op, bound = _parse_p_match(m_c)
+    if bound is None:
+        return False
+    s_para = _normalize_sci_text(para_text)
+    for m_p in _P_VAL_SRC_RE.finditer(s_para):
+        s_op, sp = _parse_p_match(m_p)
+        if sp is None or sp < 0.0:
+            continue
+        if c_op == "<":
+            if (s_op == "<" and sp <= bound + 1e-12) or (s_op in {"=", "<=", "≤"} and sp < bound - 1e-12):
+                return True
+        elif c_op in {"<=", "≤"}:
+            if s_op in {"=", "<", "<=", "≤"} and sp <= bound + 1e-12:
+                return True
+        elif c_op == ">":
+            if (s_op == ">" and sp >= bound - 1e-12) or (s_op in {"=", ">=", "≥"} and sp > bound + 1e-12):
+                return True
+        elif c_op in {">=", "≥"}:
+            if s_op in {"=", ">", ">=", "≥"} and sp >= bound - 1e-12:
+                return True
+    return False
+
+
 def _extract_number_sets(text: str) -> Tuple[Set[float], Set[float]]:
     """Return (raw_nums, expanded_nums) including sci-notation, APA leading-dot decimals, and % <-> fraction."""
     raw_nums: Set[float] = set()
@@ -139,40 +221,42 @@ def _extract_number_sets(text: str) -> Tuple[Set[float], Set[float]]:
     clean = _normalize_sci_text(text)
 
     # 1. Scientific notation: 1.2e-4, -3.5E+2, 1.2e-4M (allow trailing unit letters)
-    for m in re.finditer(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[eE]\s*([+-]?\d+)(?![0-9_])", clean):
+    for m in _SCI_E_RE.finditer(clean):
         try:
             v = float(f"{m.group(1)}e{m.group(2)}")
-            raw_nums.add(v)
-            expanded_nums.add(v)
-        except ValueError:
+            if math.isfinite(v):
+                raw_nums.add(v)
+                expanded_nums.add(v)
+        except (ValueError, OverflowError):
             continue
 
     # 2. Explicit × 10^k OR flattened PDF × 10-4 / × 10+5 (without caret)
-    for m in re.finditer(
-        r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))(?![0-9_])",
-        clean,
-    ):
+    for m in _SCI_X10_RE.finditer(clean):
         try:
             exp = m.group(2) if m.group(2) is not None else m.group(3)
             v = float(m.group(1)) * (10.0 ** int(exp))
-            raw_nums.add(v)
-            expanded_nums.add(v)
+            if math.isfinite(v):
+                raw_nums.add(v)
+                expanded_nums.add(v)
         except (ValueError, OverflowError):
             continue
 
     # 3. Bare powers of ten: 10^-4, 10^5
-    for m in re.finditer(r"(?<![A-Za-z0-9_])10\s*\^\s*([+-]?\d+)(?![0-9_])", clean):
+    for m in _SCI_POW10_RE.finditer(clean):
         try:
             v = 10.0 ** int(m.group(1))
-            raw_nums.add(v)
-            expanded_nums.add(v)
+            if math.isfinite(v):
+                raw_nums.add(v)
+                expanded_nums.add(v)
         except (ValueError, OverflowError):
             continue
 
+    # Mask scientific-notation spans so mantissas/exponents never leak as standalone numbers
+    clean_plain = _SCI_POW10_RE.sub(" ", _SCI_X10_RE.sub(" ", _SCI_E_RE.sub(" ", clean)))
     # 4. Standard decimals/integers (1,200.5, -3.4, 95%) AND APA leading-dot decimals (p = .001, r = -.42)
     for m in re.finditer(
         r"(?<![A-Za-z0-9_.])(-?\d{1,3}(?:,\d{3})*(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\.\d+)(\s*%)?",
-        clean,
+        clean_plain,
     ):
         raw = m.group(1).replace(",", "")
         try:
@@ -208,6 +292,7 @@ def _parse_numeric_value(val: Any) -> Optional[float]:
         return float(val)
     if isinstance(val, str):
         s = _normalize_sci_text(val).strip().replace(",", "")
+        s = re.sub(r"^(?:p\s*=\s*)", "", s, flags=re.I)
         s = re.sub(r"^[~≈<>≤≥]+\s*", "", s)
         # Handle "91.5 ± 1.2" or "91.5 +/- 1.2" -> primary measurement 91.5
         if "±" in s:
@@ -220,17 +305,20 @@ def _parse_numeric_value(val: Any) -> Optional[float]:
         if m_sci:
             try:
                 exp = m_sci.group(2) if m_sci.group(2) is not None else m_sci.group(3)
-                return float(m_sci.group(1)) * (10.0 ** int(exp))
+                v = float(m_sci.group(1)) * (10.0 ** int(exp))
+                return v if math.isfinite(v) else None
             except (ValueError, OverflowError):
                 return None
         m_pow = re.fullmatch(r"10\s*\^\s*([+-]?\d+)", s)
         if m_pow:
             try:
-                return 10.0 ** int(m_pow.group(1))
+                v = 10.0 ** int(m_pow.group(1))
+                return v if math.isfinite(v) else None
             except (ValueError, OverflowError):
                 return None
         try:
-            return float(s)
+            v = float(s)
+            return v if math.isfinite(v) else None
         except ValueError:
             return None
     return None
@@ -422,13 +510,27 @@ def verify(
             doc_para_num_cache[doc] = [
                 (opid, *_extract_number_sets(str(orec.get("text") or "")))
                 for opid, orec in (by_doc.get(doc) or {}).items()
-                if isinstance(orec, dict) and str(orec.get("text") or "").strip()
+                if isinstance(orec, dict)
+                and orec.get("source") != "placeholder"
+                and str(orec.get("text") or "").strip()
+                and not _REF_SEC_RE.search(str(orec.get("section") or ""))
             ]
         for opid, r_nums, e_nums in doc_para_num_cache[doc]:
             if opid == skip_pid:
                 continue
             # Require direct match (allow_diff=False) on cross-paragraph fallback so unrelated Methods numbers never cancel out
             if _number_matches_any(target, e_nums, unit, raw_candidates=r_nums, allow_diff=False):
+                return opid
+        return None
+
+    def _find_pbound_in_other_same_doc_para(doc: str, skip_pid: str, cell_val: Any, fpath: str) -> Optional[str]:
+        for opid, orec in (by_doc.get(doc) or {}).items():
+            if opid == skip_pid or not isinstance(orec, dict) or orec.get("source") == "placeholder":
+                continue
+            if _REF_SEC_RE.search(str(orec.get("section") or "")):
+                continue
+            otxt = str(orec.get("text") or "")
+            if otxt.strip() and _p_bound_cell_satisfied(cell_val, fpath, otxt):
                 return opid
         return None
 
@@ -562,17 +664,15 @@ def verify(
                     }
                 )
 
-        # Numeric grounding for confidence == 'reported' (with same-document Methods/Table paragraph fallback)
+        # Numeric grounding for confidence == 'reported' (check p-value bounds FIRST so bare '< 0.01' never bypasses)
         if conf == "reported":
-            num_val = _parse_numeric_value(cell.get("value"))
-            if num_val is not None:
+            if _is_p_bound_cell(cell.get("value"), str(fp or "")):
                 numeric_checked += 1
-                raw_nums, para_nums = _extract_number_sets(para_text)
-                if _number_matches_any(num_val, para_nums, cell.get("unit"), raw_candidates=raw_nums):
+                if _p_bound_cell_satisfied(cell.get("value"), str(fp or ""), para_text):
                     numeric_verified += 1
                 else:
-                    other_pid = _find_numeric_in_other_same_doc_para(doc_id, str(pid), num_val, cell.get("unit"))
-                    if other_pid is not None:
+                    other_p = _find_pbound_in_other_same_doc_para(doc_id, str(pid), cell.get("value"), str(fp or ""))
+                    if other_p is not None:
                         numeric_verified += 1
                         issues.append(
                             {
@@ -581,15 +681,11 @@ def verify(
                                 "field_path": fp,
                                 "source_document_id": doc_id,
                                 "paragraph_id": pid,
-                                "matched_paragraph_id": other_pid,
+                                "matched_paragraph_id": other_p,
+                                "value": cell.get("value"),
                                 "type": "numeric_in_other_same_doc_paragraph",
                                 "severity": "warning",
-                                "value": cell.get("value"),
-                                "unit": cell.get("unit"),
-                                "detail": (
-                                    f"Numeric value {cell.get('value')!r} was not in {pid!r}, but WAS verified in "
-                                    f"same-document paragraph {other_pid!r}; consider updating paragraph_id."
-                                ),
+                                "detail": f"Reported p-value bound {cell.get('value')!r} was not satisfied in cited paragraph {pid!r} but matched {other_p!r} of {doc_id!r}.",
                             }
                         )
                     else:
@@ -597,6 +693,49 @@ def verify(
                             {
                                 "scope": "matrix",
                                 "index": idx,
+                                "field_path": fp,
+                                "source_document_id": doc_id,
+                                "paragraph_id": pid,
+                                "value": cell.get("value"),
+                                "type": "reported_numeric_not_in_paragraph",
+                                "severity": "error",
+                                "detail": f"Reported p-value bound {cell.get('value')!r} is NOT satisfied by any p-value in cited paragraph {pid!r} or elsewhere in {doc_id!r}.",
+                            }
+                        )
+            else:
+                num_val = _parse_numeric_value(cell.get("value"))
+                if num_val is not None:
+                    numeric_checked += 1
+                    raw_nums, para_nums = _extract_number_sets(para_text)
+                    if _number_matches_any(num_val, para_nums, cell.get("unit"), raw_candidates=raw_nums):
+                        numeric_verified += 1
+                    else:
+                        other_pid = _find_numeric_in_other_same_doc_para(doc_id, str(pid), num_val, cell.get("unit"))
+                        if other_pid is not None:
+                            numeric_verified += 1
+                            issues.append(
+                                {
+                                    "scope": "matrix",
+                                    "index": idx,
+                                    "field_path": fp,
+                                    "source_document_id": doc_id,
+                                    "paragraph_id": pid,
+                                    "matched_paragraph_id": other_pid,
+                                    "type": "numeric_in_other_same_doc_paragraph",
+                                    "severity": "warning",
+                                    "value": cell.get("value"),
+                                    "unit": cell.get("unit"),
+                                    "detail": (
+                                        f"Numeric value {cell.get('value')!r} was not in {pid!r}, but WAS verified in "
+                                        f"same-document paragraph {other_pid!r}; consider updating paragraph_id."
+                                    ),
+                                }
+                            )
+                        else:
+                            issues.append(
+                                {
+                                    "scope": "matrix",
+                                    "index": idx,
                                 "field_path": fp,
                                 "source_document_id": doc_id,
                                 "paragraph_id": pid,

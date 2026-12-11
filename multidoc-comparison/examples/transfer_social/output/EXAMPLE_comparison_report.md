@@ -1,11 +1,11 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-SOC-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — synthetic_example_verified
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_4_0
 - **Example Tag**: `EXAMPLE_ONLY_transfer_social`
 - **Deterministic Provenance Verification**: ID verified `49/49` cells (`100.0%`), Quote grounded `49/49`, Reported numerics grounded `3/3`
 
-## 0. Automated Verification Ledger (`7/7` passed)
+## 0. Automated Verification Ledger (`6/7` passed)
 
 | Check | Status | Evidence / Count |
 | :--- | :---: | :--- |
@@ -13,13 +13,13 @@
 | `multi_document_matrix_schema` | `pass` | documents=3, matrix_cells=49, matrix_errors=0 |
 | `provenance_and_quote_grounding` | `pass` | id_verified=49/49, quote_grounded=49/49 (rate=1.0), hard_errors=0 |
 | `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 3/3 |
-| `comparability_gates_and_no_illegal_pooling` | `pass` | active_gate_rows=18, conflict_attributions=3, anti_pooling_violations=0 |
+| `comparability_gates_and_no_illegal_pooling` | `warn` | active_gate_rows=18, conflict_attributions=3, anti_pooling_violations=1 |
 | `question_scoped_consensus_legality` | `pass` | consensus_entries=3, consensus_hard_errors=0 |
 | `claim_audit_and_report_exports` | `pass` | claim_overbroad_audit=0, uncertainty=4 |
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fail metric, units, budget, sample_population, and protocol gates where experimental designs diverge (multi_factor_confounded false_conflict), demonstrating domain-agnostic transfer of two-level alignment, comparable cliques, and conflict taxonomy without modifying skill scripts.
+Cross-study education tutoring synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -76,11 +76,23 @@ Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fa
 | `EXAMPLE_survey_S2 vs EXAMPLE_survey_S3` | `task` | ✅ comparable | EXAMPLE_survey_S2: `education_tutoring_outcome` vs EXAMPLE_survey_S3: `education_tutoring_outcome` | Values match for 'task'. |
 | `EXAMPLE_survey_S1 vs EXAMPLE_survey_S3` | `units` | ✅ comparable | EXAMPLE_survey_S1: `78.0` vs EXAMPLE_survey_S3: `72.0` | Units match canonically ('points_0_100' == 'points_0_100'). |
 
-### Comparable Subsets (Maximal Cliques) & Within-Subset Safe Synthesis
+### Comparable Subsets (Maximal Cliques), Topology & Counterfactual Harmonization Barriers
 
-| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded (Blocking Gates) |
+```mermaid
+flowchart LR
+  subgraph SG_subset_01["subset_01 (matched/contradicted)"]
+    E_EXAMPLE_survey_S1["EXAMPLE_survey_S1"]
+    E_EXAMPLE_survey_S3["EXAMPLE_survey_S3"]
+  end
+  E_EXAMPLE_survey_S2["EXAMPLE_survey_S2"]
+  E_EXAMPLE_survey_S1 x--x|"TRUE CONTRADICTION"| E_EXAMPLE_survey_S3
+  E_EXAMPLE_survey_S1 -.->|"confounded: metric,units"| E_EXAMPLE_survey_S2
+  E_EXAMPLE_survey_S3 -.->|"confounded: metric,units"| E_EXAMPLE_survey_S2
+```
+
+| Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded & Counterfactual Barrier |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `subset_01` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_survey_S2` (metric:not_comparable, units:not_comparable, budget:not_comparable, sampl… |
+| `subset_01` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_survey_S2` ([irreducible_experimental_divergence] metric:not_comparable, units:not_comparable, budget:not_comp… |
 | `subset_02` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S2`, `EXAMPLE_survey_S3` | `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
 
 ### Conflict Root-Cause Taxonomy
@@ -140,3 +152,4 @@ Synthetic social/education domain-transfer corpus (3 studies): S1, S2, and S3 fa
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S2`, `data.dataset_version`, `§EXAMPLE_survey_S2:p006`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S2.
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S3`, `data.dataset_version`, `§EXAMPLE_survey_S3:p008`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S3.
 - **`unresolved_true_contradiction`** (`EXAMPLE_survey_S1` vs `EXAMPLE_survey_S3`, `SQ1_math_score_same_protocol`): Matched-condition contradiction on SQ1_math_score_same_protocol; root causal factor remains unresolved from declared conditions alone.
+- **`anti_pooling_violations`**: count=1

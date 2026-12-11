@@ -135,6 +135,11 @@
       "description": "Optional summary when both_unreported or overflow gate rows are compacted out of result.json.",
       "additionalProperties": true
     },
+    "conflict_attributions_summary": {
+      "type": "object",
+      "description": "Optional summary when pairwise conflict attributions are compacted out of result.json.",
+      "additionalProperties": true
+    },
     "synthesis_notes": { "type": "string" },
     "sources": {
       "type": "array",
@@ -189,6 +194,20 @@
       "type": "object",
       "description": "Audit diff produced by incremental_update.py when adding new papers without re-extracting existing papers.",
       "additionalProperties": true
+    },
+    "citation_fidelity_audit": {
+      "type": "array",
+      "description": "Automated in-corpus citation fidelity audit pairing citing sentences with original cited paragraphs to detect caveat erasure, polarity flips, and numeric drift.",
+      "items": { "type": "object", "additionalProperties": true }
+    },
+    "corpus_acronyms": {
+      "type": "object",
+      "description": "Corpus-learned parenthetical acronym definitions used transparently during comparability gate normalization.",
+      "additionalProperties": { "type": "string" }
+    },
+    "mermaid_comparability_graph": {
+      "type": "string",
+      "description": "Deterministic Mermaid flowchart LR visualizing maximal comparable cliques, 1-factor barrier edges, and matched-condition contradictions."
     }
   }
 }

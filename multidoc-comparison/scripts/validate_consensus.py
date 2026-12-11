@@ -587,6 +587,14 @@ def main() -> int:
                 "ok": out["ok"],
                 "n_hard_errors": out["n_hard_errors"],
                 "n_warnings": len([e for e in clean_errors if e.get("severity") == "warning"]),
+                "errors_preview": [
+                    {
+                        "question_id": e.get("question_id"),
+                        "type": e.get("type"),
+                        "detail": str(e.get("detail") or "")[:180],
+                    }
+                    for e in hard[:3]
+                ],
             },
             ensure_ascii=False,
         )

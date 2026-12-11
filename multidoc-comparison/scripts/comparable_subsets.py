@@ -7,6 +7,7 @@ Python 3 stdlib only. Strictly bounded outputs to keep result.json and compariso
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -242,6 +243,8 @@ def compute_comparable_subsets(
     """Enumerate Maximal Comparable Cliques via Bron-Kerbosch and run safe within-subset quantitative synthesis."""
     gate_rows = gates_obj.get("comparability_gates") or []
     entities = list(gates_obj.get("entities_compared") or [])
+    if not entities and gate_rows:
+        entities = sorted({str(d) for g in gate_rows for d in (g.get("document_ids") or []) if d})
     idx, _ = index_extractions(extractions)
 
     # Index gate rows by (sorted_pair, dim)
@@ -269,14 +272,24 @@ def compute_comparable_subsets(
             scopes.append((f"question_scope:{qid}", req))
 
     # Collect true_contradiction pairs so we NEVER pool/average contradicted pairs into a median!
-    true_contra_pairs: Set[Tuple[str, str]] = set()
+    # Keep arm-level vs doc-level separate so P1#RhB contradiction NEVER contaminates agreeing P1#MB!
+    arm_contra_pairs: Set[Tuple[str, str]] = set()
+    doc_contra_pairs: Set[Tuple[str, str]] = set()
     for c in consensus or []:
         if isinstance(c, dict) and c.get("classification") == "true_contradiction":
             docs = [str(d) for d in (c.get("document_ids") or []) if d]
             for a, b in combinations(sorted(docs), 2):
-                true_contra_pairs.add((a, b))
+                arm_contra_pairs.add((a, b))
                 ba, bb = split_entity_key(a)[0], split_entity_key(b)[0]
-                true_contra_pairs.add((min(ba, bb), max(ba, bb)))
+                if a == ba and b == bb:
+                    doc_contra_pairs.add((min(ba, bb), max(ba, bb)))
+
+    def _is_true_contra(a: str, b: str) -> bool:
+        pk = (min(a, b), max(a, b))
+        if pk in arm_contra_pairs:
+            return True
+        ba, bb = split_entity_key(a)[0], split_entity_key(b)[0]
+        return (min(ba, bb), max(ba, bb)) in doc_contra_pairs
 
     subsets: List[Dict[str, Any]] = []
     recorded_cliques: List[Tuple[Tuple[str, ...], Set[str]]] = []
@@ -331,11 +344,7 @@ def compute_comparable_subsets(
                     all_active_gates_pass = False
                     break
 
-            has_true_contra = any(
-                ((min(a, b), max(a, b)) in true_contra_pairs)
-                or ((min(split_entity_key(a)[0], split_entity_key(b)[0]), max(split_entity_key(a)[0], split_entity_key(b)[0])) in true_contra_pairs)
-                for a, b in combinations(clq, 2)
-            )
+            has_true_contra = any(_is_true_contra(a, b) for a, b in combinations(clq, 2))
 
             # Invariant condition signature across clique members
             rep = clq[0]
@@ -345,12 +354,13 @@ def compute_comparable_subsets(
                 if cell:
                     sig[d] = cell.get("comparable_key") or cell.get("unit") or cell.get("value")
 
-            # Minimal-cut exclusion witness for every non-member entity
+            # Minimal-cut exclusion witness + Counterfactual Harmonization Barrier for every non-member entity
             exclusions: List[Dict[str, Any]] = []
             for other in entities:
                 if other in clq or split_entity_key(other)[0] in base_docs:
                     continue
                 blocking: List[str] = []
+                block_statuses: Dict[str, Set[str]] = {}
                 for m in clq:
                     pk = (min(other, m), max(other, m))
                     check_dims = req_dims if req_dims is not None else [r["dimension"] for r in pair_active_dims.get(pk, [])]
@@ -361,7 +371,39 @@ def compute_comparable_subsets(
                             tag = f"{d}:{st}"
                             if tag not in blocking:
                                 blocking.append(tag)
-                exclusions.append({"entity_id": other, "blocking_gates": blocking[:6]})
+                            block_statuses.setdefault(d, set()).add(str(st))
+                # Classify counterfactual barrier type
+                all_sts = {s for ss in block_statuses.values() for s in ss}
+                block_dims_sorted = sorted(block_statuses.keys())
+                if not block_dims_sorted:
+                    b_type = "resolvable_by_author_reporting"
+                    if not blocking:
+                        blocking = ["all_active_dimensions:both_unreported"]
+                    impact = "Reporting missing shared dimensions would enable comparability evaluation."
+                elif block_dims_sorted == ["units"] and "not_comparable" in all_sts:
+                    b_type = "resolvable_by_unit_conversion"
+                    impact = (
+                        f"Harmonizing unit scale (if a valid physical conversion factor exists) "
+                        f"would expand clique from {len(base_docs)} to {len(base_docs) + 1} studies."
+                    )
+                elif "not_comparable" in all_sts:
+                    b_type = "irreducible_experimental_divergence"
+                    impact = f"Cannot be harmonized without new matched experiments ({', '.join(block_dims_sorted[:3])})."
+                else:
+                    b_type = "resolvable_by_author_reporting"
+                    impact = (
+                        f"Resolving {len(block_dims_sorted)} reporting gap(s) ({', '.join(block_dims_sorted[:3])}) "
+                        f"would expand clique from {len(base_docs)} to {len(base_docs) + 1} studies."
+                    )
+                exclusions.append(
+                    {
+                        "entity_id": other,
+                        "blocking_gates": blocking[:6],
+                        "barrier_type": b_type,
+                        "minimum_dimensions_to_harmonize": block_dims_sorted[:6],
+                        "counterfactual_impact": impact,
+                    }
+                )
 
             # Safe within-subset quantitative synthesis ONLY when ALL active gates pass AND not contradicted!
             member_info = [_entity_metric_and_direction(e, idx) for e in clq]
@@ -426,11 +468,110 @@ def compute_comparable_subsets(
                 }
             )
 
+    mermaid = build_mermaid_comparability_graph(entities, subsets, pair_active_dims, arm_contra_pairs, doc_contra_pairs)
+
     return {
         "n_subsets": len(subsets),
         "comparable_subsets": subsets,
         "cross_subset_bridges": bridges[:10],
+        "mermaid_comparability_graph": mermaid,
     }
+
+
+def _mermaid_safe_id(s: str, prefix: str = "E_") -> str:
+    raw = str(s or "")
+    clean = re.sub(r"[^A-Za-z0-9_]+", "_", raw).strip("_")
+    if clean and clean == raw:
+        return prefix + clean
+    h = hashlib.sha1(raw.encode("utf-8")).hexdigest()[:6]
+    return f"{prefix}{clean}_{h}" if clean else f"{prefix}{h}"
+
+
+def _mermaid_safe_label(s: str, max_len: int = 44) -> str:
+    clean = str(s or "").replace("%%", "%")
+    clean = re.sub(r'["<>`|\[\]{}\\;\r\n]+', " ", clean).strip()
+    clean = re.sub(r"\s+", " ", clean)
+    return (clean[: max_len - 1] + "…") if len(clean) > max_len else clean
+
+
+def build_mermaid_comparability_graph(
+    entities: List[str],
+    subsets: List[Dict[str, Any]],
+    pair_active_dims: Dict[Tuple[str, str], List[Dict[str, Any]]],
+    arm_contra_pairs: Set[Tuple[str, str]],
+    doc_contra_pairs: Optional[Set[Tuple[str, str]]] = None,
+) -> str:
+    """Build a deterministic, syntax-safe Mermaid flowchart LR visualizing comparable cliques & barrier edges."""
+    if len(entities) < 2:
+        return ""
+    doc_c = doc_contra_pairs if doc_contra_pairs is not None else set()
+    lines = ["flowchart LR"]
+    # Prioritize clique members first before alphabetical overflow (cap at 12 nodes for readability)
+    ordered_ents: List[str] = []
+    for s in subsets[:6]:
+        for e in s.get("member_entities") or []:
+            if e in entities and e not in ordered_ents:
+                ordered_ents.append(e)
+    for e in entities:
+        if e not in ordered_ents:
+            ordered_ents.append(e)
+    shown_ents = ordered_ents[:12]
+
+    placed_in_subgraph: Set[str] = set()
+    # Place each entity into at most one (its strictest/primary) comparable subgraph so Mermaid never empties an earlier subgraph
+    for s in subsets[:6]:
+        mems = [e for e in (s.get("member_entities") or []) if e in shown_ents and e not in placed_in_subgraph]
+        if len(mems) < 2:
+            continue
+        sid = _mermaid_safe_id(str(s.get("subset_id") or "subset"), prefix="SG_")
+        if s.get("quantitative_pooling_allowed"):
+            badge = "poolable"
+        elif s.get("candidate_true_contradiction"):
+            badge = "matched/contradicted"
+        else:
+            badge = "qualitative"
+        lines.append(f'  subgraph {sid}["{_mermaid_safe_label(str(s.get("subset_id") or "subset") + " (" + badge + ")")}"]')
+        for e in mems:
+            placed_in_subgraph.add(e)
+            lines.append(f'    {_mermaid_safe_id(e)}["{_mermaid_safe_label(e)}"]')
+        lines.append("  end")
+    for e in shown_ents:
+        if e not in placed_in_subgraph:
+            lines.append(f'  {_mermaid_safe_id(e)}["{_mermaid_safe_label(e)}"]')
+
+    edge_count = 0
+    for a, b in combinations(shown_ents, 2):
+        if split_entity_key(a)[0] == split_entity_key(b)[0]:
+            continue
+        if edge_count >= 18:
+            break
+        pk = (min(a, b), max(a, b))
+        bpk = (min(split_entity_key(a)[0], split_entity_key(b)[0]), max(split_entity_key(a)[0], split_entity_key(b)[0]))
+        na, nb = _mermaid_safe_id(a), _mermaid_safe_id(b)
+        if pk in arm_contra_pairs or bpk in doc_c:
+            lines.append(f'  {na} x--x|"TRUE CONTRADICTION"| {nb}')
+            edge_count += 1
+            continue
+        rows = pair_active_dims.get(pk) or []
+        if not rows:
+            continue
+        bad = [str(r["dimension"]) for r in rows if r.get("status") == "not_comparable"]
+        gaps = [str(r["dimension"]) for r in rows if r.get("status") == "unreported"]
+        if not bad and not gaps:
+            lines.append(f'  {na} ===|"comparable"| {nb}')
+            edge_count += 1
+        elif len(bad) == 1:
+            lbl = f"diff: {bad[0]}" + (f"+{len(gaps)}gap" if gaps else "")
+            lines.append(f'  {na} -.->|"{_mermaid_safe_label(lbl, 28)}"| {nb}')
+            edge_count += 1
+        elif len(bad) >= 2:
+            lines.append(f'  {na} -.->|"confounded: {_mermaid_safe_label(",".join(bad[:2]), 26)}"| {nb}')
+            edge_count += 1
+        elif gaps:
+            extra = f"+{len(gaps) - 2}" if len(gaps) > 2 else ""
+            lines.append(f'  {na} -.->|"gap: {_mermaid_safe_label(",".join(gaps[:2]) + extra, 26)}"| {nb}')
+            edge_count += 1
+    return "\n".join(lines) if edge_count > 0 else ""
 
 
 def classify_conflict_taxonomy(
@@ -447,14 +588,17 @@ def classify_conflict_taxonomy(
         if g.get("unit_conversion") and g.get("status") == "comparable":
             unit_conv_pairs.add(tuple(sorted(g.get("document_ids") or [])))
 
-    # Map pairs mentioned in true_contradiction consensus entries
-    true_contra_pairs: Set[Tuple[str, ...]] = set()
+    # Map pairs mentioned in true_contradiction consensus entries (arm-isolated!)
+    arm_contra_pairs: Set[Tuple[str, ...]] = set()
+    doc_contra_pairs: Set[Tuple[str, ...]] = set()
     for c in consensus or []:
         if c.get("classification") == "true_contradiction":
             docs = [str(d) for d in (c.get("document_ids") or []) if d]
             for a, b in combinations(sorted(docs), 2):
-                true_contra_pairs.add((a, b))
-                true_contra_pairs.add(tuple(sorted((split_entity_key(a)[0], split_entity_key(b)[0]))))
+                arm_contra_pairs.add((a, b))
+                ba, bb = split_entity_key(a)[0], split_entity_key(b)[0]
+                if a == ba and b == bb:
+                    doc_contra_pairs.add(tuple(sorted((ba, bb))))
 
     out: List[Dict[str, Any]] = []
     for att in attributions[:_MAX_TAXONOMY]:
@@ -480,7 +624,7 @@ def classify_conflict_taxonomy(
                 + (f" (plus reporting gap on {', '.join(gaps)})" if gaps else "")
                 + "; classify as false_conflict and do not pool across this dimension."
             )
-        elif pk in true_contra_pairs or base_pk in true_contra_pairs:
+        elif pk in arm_contra_pairs or base_pk in doc_contra_pairs:
             root_cause = "matched_condition_true_contradiction"
             attributable = False
             action = (

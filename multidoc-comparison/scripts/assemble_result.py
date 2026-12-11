@@ -800,6 +800,10 @@ def main() -> int:
         else:
             result.pop("direction_strength_audit", None)
         result["sampling_audit"] = sub_obj.get("sampling_audit") or []
+        if sub_obj.get("mermaid_comparability_graph"):
+            result["mermaid_comparability_graph"] = sub_obj["mermaid_comparability_graph"]
+        else:
+            result.pop("mermaid_comparability_graph", None)
 
     hygiene_p = args.hygiene if (args.hygiene and args.hygiene.exists()) else (args.work_dir / "corpus_hygiene.json" if (args.work_dir / "corpus_hygiene.json").exists() else None)
     if hygiene_p:
@@ -810,6 +814,20 @@ def main() -> int:
             "duplicate_version_pairs": hyg.get("duplicate_version_pairs") or [],
             "off_topic_candidates": hyg.get("off_topic_candidates") or [],
         }
+
+    radar_p = args.work_dir / "alignment_radar.json"
+    if radar_p.exists():
+        rad = read_json(radar_p)
+        if isinstance(rad, dict):
+            c_audits = rad.get("citation_fidelity_audit") or []
+            if c_audits:
+                result["citation_fidelity_audit"] = c_audits[:15]
+            else:
+                result.pop("citation_fidelity_audit", None)
+            if rad.get("corpus_acronyms"):
+                result["corpus_acronyms"] = rad["corpus_acronyms"]
+            else:
+                result.pop("corpus_acronyms", None)
 
     if args.synthesis_notes:
         result["synthesis_notes"] = args.synthesis_notes

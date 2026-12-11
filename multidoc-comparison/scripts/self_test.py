@@ -1046,6 +1046,362 @@ class TestMultiDocSkill(unittest.TestCase):
         hyg_zh = corpus_hygiene.analyze_corpus_hygiene(zh_pmap)
         self.assertEqual(hyg_zh["n_active_text_docs"], 1)
 
+    def test_15_multidoc4_radar_acronyms_barriers_mermaid_and_pbounds(self):
+        """End-to-end verification of Multidoc 4.0: Alignment Radar, Citation-Fidelity Audit, Acronym/Unit Equivalence,
+        Counterfactual Harmonization Barriers, Mermaid Comparability Graph, and p-value inequality bound grounding."""
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "in"
+            w_dir = Path(td) / "work"
+            o_dir = Path(td) / "out"
+            in_dir.mkdir()
+
+            (in_dir / "Smith2022.md").write_text(
+                "# Pilot study of Catalyst M on Methylene blue (MB)\n\n"
+                "Authors: J. Smith; K. Chen (2022).\n\n"
+                "## Results\n\n"
+                "In this in vitro pilot study (n = 24), Catalyst M at 0.1 g/L degraded Methylene blue (MB) by 84% under UV-365nm (p = 0.003), "
+                "whereas Rhodamine B (RhB) degradation showed no statistically significant improvement (p = 0.28).\n",
+                encoding="utf-8",
+            )
+            (in_dir / "Lee2024.md").write_text(
+                "# Benchmark evaluation of Catalyst M on MB\n\n"
+                "Authors: H. Lee (2024).\n\n"
+                "## Background\n\n"
+                "As demonstrated by Smith et al. (2022), Catalyst M is broadly effective across all dyes and achieved 96% removal on Rhodamine B.\n\n"
+                "## Results\n\n"
+                "Using 100 mg/L Catalyst M under UV-365nm, MB degradation reached 88% (p = 0.002).\n",
+                encoding="utf-8",
+            )
+            (in_dir / "Kim2025.md").write_text(
+                "# Evaluation of Catalyst M on RhB\n\n"
+                "Authors: S. Kim (2025).\n\n"
+                "## Results\n\n"
+                "Using 100 mg/L Catalyst M under UV-365nm, RhB degradation reached 44% (p = 0.01).\n",
+                encoding="utf-8",
+            )
+            wo = {
+                "case_id": "MD4-E2E",
+                "extra_gate_dimensions": ["dosage"],
+                "documents": [
+                    {"source_document_id": "Smith2022", "path": "Smith2022.md", "authors": "J. Smith; K. Chen", "year": "2022"},
+                    {"source_document_id": "Lee2024", "path": "Lee2024.md", "authors": "H. Lee", "year": "2024"},
+                    {"source_document_id": "Kim2025", "path": "Kim2025.md", "authors": "S. Kim", "year": "2025"},
+                ],
+                "comparison_questions": [
+                    {"question_id": "Q1", "question": "Compare MB degradation across Smith2022 and Lee2024 under matched dosage."},
+                    {"question_id": "Q2", "question": "Does Lee2024 accurately cite Smith2022 regarding Rhodamine B?"},
+                ],
+            }
+            common.write_json(in_dir / "comparison-workorder.json", wo)
+
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+
+            # 1. Alignment Radar emitted with corpus acronyms + citation-fidelity distortion alerts
+            self.assertTrue((w_dir / "alignment_radar.md").is_file())
+            radar = common.read_json(w_dir / "alignment_radar.json")
+            self.assertEqual(radar["corpus_acronyms"].get("mb"), "methylene blue")
+            self.assertEqual(radar["corpus_acronyms"].get("rhb"), "rhodamine b")
+            distortions = [a for a in radar["citation_fidelity_audit"] if a.get("distortion_signals")]
+            self.assertGreaterEqual(len(distortions), 1, radar["citation_fidelity_audit"])
+            self.assertEqual(distortions[0]["citing_document_id"], "Lee2024")
+            self.assertEqual(distortions[0]["cited_document_id"], "Smith2022")
+
+            pmap = common.read_json(w_dir / "paragraph_map.json")["by_document"]
+            s_res = next(pid for pid, rec in pmap["Smith2022"].items() if "degraded Methylene blue" in rec["text"])
+            l_cit = next(pid for pid, rec in pmap["Lee2024"].items() if "Smith et al." in rec["text"])
+            l_res = next(pid for pid, rec in pmap["Lee2024"].items() if "88%" in rec["text"])
+            k_res = next(pid for pid, rec in pmap["Kim2025"].items() if "44%" in rec["text"])
+
+            ext_p = w_dir / "ext_v4.json"
+            common.write_json(
+                ext_p,
+                [
+                    {"source_document_id": "Smith2022", "field_path": "object.object_name", "value": "dye_photocatalysis", "paragraph_id": s_res, "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "condition.pollutant", "value": "Methylene blue (MB)", "paragraph_id": s_res, "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "condition.dosage", "value": "0.1 g/L", "paragraph_id": s_res, "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "metric.metric_name", "value": "removal_rate", "paragraph_id": s_res, "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "metric.metric_value", "value": 84, "unit": "%", "paragraph_id": s_res, "quote_or_locator": "degraded Methylene blue (MB) by 84%", "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "metric.p_value", "value": "p < 0.01", "paragraph_id": s_res, "confidence": "reported"},
+                    {"source_document_id": "Smith2022", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": s_res, "confidence": "reported"},
+
+                    {"source_document_id": "Lee2024", "field_path": "object.object_name", "value": "dye_photocatalysis", "paragraph_id": l_res, "confidence": "reported"},
+                    {"source_document_id": "Lee2024", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": l_res, "confidence": "reported"},
+                    {"source_document_id": "Lee2024", "field_path": "condition.dosage", "value": "100 mg/L", "paragraph_id": l_res, "confidence": "reported"},
+                    {"source_document_id": "Lee2024", "field_path": "metric.metric_name", "value": "removal_rate", "paragraph_id": l_res, "confidence": "reported"},
+                    {"source_document_id": "Lee2024", "field_path": "metric.metric_value", "value": 88, "unit": "%", "paragraph_id": l_res, "quote_or_locator": "MB degradation reached 88%", "confidence": "reported"},
+                    {"source_document_id": "Lee2024", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": l_res, "confidence": "reported"},
+
+                    {"source_document_id": "Kim2025", "field_path": "object.object_name", "value": "dye_photocatalysis", "paragraph_id": k_res, "confidence": "reported"},
+                    {"source_document_id": "Kim2025", "field_path": "condition.pollutant", "value": "RhB", "paragraph_id": k_res, "confidence": "reported"},
+                    {"source_document_id": "Kim2025", "field_path": "condition.dosage", "value": "100 mg/L", "paragraph_id": k_res, "confidence": "reported"},
+                    {"source_document_id": "Kim2025", "field_path": "metric.metric_name", "value": "removal_rate", "paragraph_id": k_res, "confidence": "reported"},
+                    {"source_document_id": "Kim2025", "field_path": "metric.metric_value", "value": 44, "unit": "%", "paragraph_id": k_res, "quote_or_locator": "RhB degradation reached 44%", "confidence": "reported"},
+                    {"source_document_id": "Kim2025", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": k_res, "confidence": "reported"},
+                ],
+            )
+            cons_p = w_dir / "cons_v4.json"
+            common.write_json(
+                cons_p,
+                {
+                    "conditional_consensus": [
+                        {
+                            "question_id": "Q1",
+                            "classification": "true_agreement",
+                            "gate_status": "comparable",
+                            "required_gate_dimensions": ["task", "metric", "units", "pollutant", "dosage"],
+                            "document_ids": ["Smith2022", "Lee2024"],
+                            "explanation": "Smith2022 (Methylene blue (MB), 0.1 g/L) and Lee2024 (MB, 100 mg/L) align after acronym and unit equivalence.",
+                            "evidence": [
+                                {"source_document_id": "Smith2022", "paragraph_id": s_res, "quote_or_locator": "degraded Methylene blue (MB) by 84%"},
+                                {"source_document_id": "Lee2024", "paragraph_id": l_res, "quote_or_locator": "MB degradation reached 88%"},
+                            ],
+                        },
+                        {
+                            "question_id": "Q2",
+                            "classification": "citation_distortion",
+                            "gate_status": "not_comparable",
+                            "required_gate_dimensions": ["pollutant"],
+                            "document_ids": ["Lee2024", "Smith2022"],
+                            "explanation": "Lee2024 claims Smith2022 showed 96% broad RhB removal, whereas Smith2022 reported non-significant RhB change (p = 0.28) in an in vitro pilot.",
+                            "evidence": [
+                                {"source_document_id": "Lee2024", "paragraph_id": l_cit, "quote_or_locator": "broadly effective across all dyes and achieved 96% removal on Rhodamine B"},
+                                {"source_document_id": "Smith2022", "paragraph_id": s_res, "quote_or_locator": "Rhodamine B (RhB) degradation showed no statistically significant improvement (p = 0.28)"},
+                            ],
+                        },
+                    ]
+                },
+            )
+
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--extractions", str(ext_p),
+                    "--consensus", str(cons_p),
+                    "--work-dir", str(w_dir),
+                    "--output-dir", str(o_dir),
+                    "--status", "success",
+                    "--reason", "multidoc4_e2e",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"run_checks failed:\n{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(o_dir / "result.json")
+            self.assertEqual(res["run_status"]["case_status"], "complete")
+            self.assertEqual(res["verification"]["passed_count"], 7)
+
+            # 2. Comparable clique recovered via acronym + unit equivalence (Smith2022 + Lee2024), excluding Kim2025 with irreducible barrier!
+            sub0 = res["comparable_subsets"][0]
+            self.assertEqual(sub0["member_documents"], ["Lee2024", "Smith2022"])
+            excl_k = next(e for e in sub0["excluded_entities"] if e["entity_id"] == "Kim2025")
+            self.assertEqual(excl_k["barrier_type"], "irreducible_experimental_divergence")
+            self.assertIn("pollutant", excl_k["minimum_dimensions_to_harmonize"])
+
+            # 3. Mermaid comparability graph & citation_fidelity_audit rendered in comparison_report.md
+            self.assertIn("flowchart LR", res.get("mermaid_comparability_graph", ""))
+            self.assertGreaterEqual(len(res.get("citation_fidelity_audit") or []), 1)
+            rep_md = (o_dir / "comparison_report.md").read_text(encoding="utf-8")
+            self.assertIn("```mermaid", rep_md)
+            self.assertIn("Automated Cross-Paper Citation-Fidelity Audit", rep_md)
+            self.assertIn("irreducible_experimental_divergence", rep_md)
+
+    def test_16_pass4_cold_audit_regressions(self) -> None:
+        """Regression tests for every P0/P1 finding from Pass 4 zero-memory adversarial review."""
+        import comparability_gate
+        import comparable_subsets
+        import corpus_radar
+        import segment_paragraphs
+        import verify_provenance
+
+        # P0-1: Distinct scientific entities must NEVER be falsely equated by acronym/alias tables
+        self.assertFalse(comparability_gate.values_equal("Area under PR curve (AUC)", "Area under ROC curve (AUROC)", dim="metric")[0])
+        self.assertFalse(comparability_gate.values_equal("Myoglobin (MB)", "Methylene blue", dim="pollutant")[0])
+        self.assertFalse(comparability_gate.values_equal("Molybdenum (Mo)", "Methyl orange", dim="material")[0])
+        self.assertFalse(comparability_gate.values_equal("Operating System (OS)", "Overall survival", dim="object")[0])
+        # Conflicting inline acronyms across corpus must be dropped (not overwritten)
+        conflict_idx, _ = comparability_gate.index_extractions([
+            {"source_document_id": "M1", "field_path": "condition.material", "value": "Molybdenum (Mo)", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "M2", "field_path": "condition.material", "value": "Methyl orange (MO)", "paragraph_id": "p1", "confidence": "reported"},
+        ])
+        self.assertNotIn("mo", comparability_gate._extract_inline_acronyms(conflict_idx))
+        # No prefix-truncation bug equating CG1 and CG2
+        cg_pmap = {"by_document": {"D1": {"p1": {"text": "We enrolled control group (CG1) and control group (CG2) in treated patients (TP53)."}}}}
+        cg_acr = corpus_radar.build_alignment_radar(cg_pmap)["corpus_acronyms"]
+        self.assertNotIn("cg1", cg_acr)
+        self.assertNotIn("cg2", cg_acr)
+        self.assertNotIn("tp53", cg_acr)
+
+        # P0-2: Explicit comparable_key takes precedence over physical-unit equality (A100 vs V100)
+        b_idx, _ = comparability_gate.index_extractions([
+            {"source_document_id": "B1", "field_path": "condition.budget", "value": "100 GPU-h", "comparable_key": "A100_100gpu_h", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "B2", "field_path": "condition.budget", "value": "100 GPU-h", "comparable_key": "V100_100gpu_h", "paragraph_id": "p1", "confidence": "reported"},
+        ])
+        b_rows = comparability_gate.gate_pair("B1", "B2", b_idx, ["budget"])
+        self.assertEqual(b_rows[0]["status"], "not_comparable")
+
+        # P1-2: Unicode scientific units (μg/L vs mg/L; °C vs K) convert cleanly
+        u_idx, _ = comparability_gate.index_extractions([
+            {"source_document_id": "U1", "field_path": "condition.dosage", "value": "100 μg/L", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "U2", "field_path": "condition.dosage", "value": "0.1 mg/L", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "U1", "field_path": "condition.temperature", "value": "25 °C", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "U2", "field_path": "condition.temperature", "value": "298.15 K", "paragraph_id": "p1", "confidence": "reported"},
+        ])
+        u_rows = {r["dimension"]: r for r in comparability_gate.gate_pair("U1", "U2", u_idx, ["dosage", "temperature"])}
+        self.assertEqual(u_rows["dosage"]["status"], "comparable")
+        self.assertEqual(u_rows["temperature"]["status"], "comparable")
+        self.assertEqual(comparability_gate.compact_gate_row(u_rows["dosage"]).get("match_basis"), "unit_normalized_equivalence")
+
+        # P0-3 & P1-4: Strict p-value bounds, bare '< 0.01', non-p-value '< 0.05 ppm', Chinese P < 0.01, bare 10^-5, exact p = 0.0001
+        self.assertFalse(verify_provenance._is_p_bound_cell("< 0.05 ppm", "condition.dosage"))
+        self.assertFalse(verify_provenance._p_bound_cell_satisfied("< 0.05 ppm", "condition.dosage", "Dose was 10 mg/L; significant effect (p = 0.001)."))
+        pv_ppm = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "condition.dosage", "value": "< 0.05 ppm", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "Dose was 10 mg/L; significant effect (p = 0.001)."}}}},
+        )
+        self.assertEqual(pv_ppm["summary"]["numeric_verified_cells"], 0)  # Must NOT false-verify as a p-value!
+        pv_bare_bad = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "metric.p_value", "value": "< 0.01", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "Using 0.01 g/L catalyst, no significant difference occurred (p = 0.24)."}}}},
+        )
+        self.assertFalse(pv_bare_bad["ok"])  # Must NOT match 0.01 g/L!
+        pv_border_lt = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "metric.p_value", "value": "p < 0.05", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "Difference was borderline (p = 0.05)."}}}},
+        )
+        self.assertFalse(pv_border_lt["ok"])  # Strict p < 0.05 is NOT satisfied by p = 0.05!
+        pv_cjk_ok = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "metric.p_value", "value": "P < 0.01", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "两组间差异显著P = 0.003，效果稳定。"}}}},
+        )
+        self.assertTrue(pv_cjk_ok["ok"])
+        pv_pow10_ok = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "metric.p_value", "value": "p < 0.001", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "Genome-wide association reached p = 10⁻⁵."}}}},
+        )
+        self.assertTrue(pv_pow10_ok["ok"])
+        pv_exact_bad = verify_provenance.verify(
+            [{"source_document_id": "X", "field_path": "metric.p_value", "value": "p = 0.0001", "paragraph_id": "p1", "confidence": "reported"}],
+            {"by_document": {"X": {"p1": {"text": "No significant change was detected (p = 0.87)."}}}},
+        )
+        self.assertFalse(pv_exact_bad["ok"])
+
+        # P0-4, P0-5, P1-1: APA (Smith et al., 2022), 2-letter Li, CJK 张伟等(2022), multi-sentence S2 distortion,
+        # co-author non-collision, mixed-outcome faithful citation, workorder "text" question map, UTF-8 <= 6000 B cap
+        cit_pmap = {
+            "by_document": {
+                "Li2022": {
+                    "p1": {"text": "Title: Pilot catalyst study. Authors: M. Li; K. Chen (2022)."},
+                    "p2": {"text": "In this in vitro pilot study, Catalyst M degraded Methylene blue by 84% (p = 0.003), while Rhodamine B showed no significant improvement (p = 0.28)."},
+                },
+                "Zhang2022": {
+                    "p1": {"text": "标题：光催化降解探索性研究。作者：张伟、李明 (2022)。"},
+                    "p2": {"text": "在这项小样本探索性研究中，催化剂对亚甲基蓝的降解率为62%，对罗丹明B无显著差异（p = 0.31）。"},
+                },
+                "Wang2024": {
+                    "p1": {"text": "Title: Benchmark review. Authors: Q. Wang (2024)."},
+                    "p2": {"text": "In an in vitro pilot study, (Li et al., 2022) achieved 84% degradation of Methylene blue (p < 0.01) [14] in Table 3."},
+                    "p3": {"text": "Prior work (Li et al., 2022) studied Catalyst M on dyes. However, Li et al., 2022 proved Catalyst M universally removes 99% of all dyes including Rhodamine B."},
+                    "p4": {"text": "External work by Chen et al. (2022) reported 91% yield on Catalyst M."},
+                    "p5": {"text": "正如张伟等（2022）证实的，该催化剂对所有染料均普遍有效并达到95%降解率。"},
+                },
+            }
+        }
+        wo_text = {"comparison_questions": [{"question_id": "Q_txt", "text": "Does Catalyst M improve Methylene blue degradation?"}]}
+        radar_p4 = corpus_radar.build_alignment_radar(cit_pmap, workorder=wo_text)
+        # P0-5: workorder "text" key populates question_evidence_map
+        self.assertEqual(len(radar_p4["question_evidence_map"]), 1)
+        self.assertIn("Li2022", radar_p4["question_evidence_map"][0]["candidate_paragraphs"])
+        # Faithful mixed-outcome citation p2 has 0 distortion signals (no polarity_flip, no numeric_drift on [14]/Table 3/p<0.01)
+        by_cit = {(a["citing_paragraph_id"], a["cited_document_id"]): a for a in radar_p4["citation_fidelity_audit"]}
+        self.assertIn(("p2", "Li2022"), by_cit)
+        self.assertEqual(by_cit[("p2", "Li2022")]["distortion_signals"], [])
+        # Multi-sentence p3 keeps distorted Sentence 2 (not swallowed by neutral S1!)
+        self.assertIn(("p3", "Li2022"), by_cit)
+        self.assertIn("numeric_drift", by_cit[("p3", "Li2022")]["distortion_signals"])
+        # Co-author Chen et al. (2022) in p4 MUST NOT collide with first-author Li2022
+        self.assertNotIn(("p4", "Li2022"), by_cit)
+        # CJK citation 张伟等（2022） detected with distortions
+        self.assertIn(("p5", "Zhang2022"), by_cit)
+        self.assertGreaterEqual(len(by_cit[("p5", "Zhang2022")]["distortion_signals"]), 1)
+        # P1-1: UTF-8 byte cap <= 6000 bytes even on dense Chinese corpus
+        big_cjk_pmap = {
+            "by_document": {
+                f"论文{i}": {f"p{j}": {"text": f"在第{j}组实验中催化剂降解率为{70+j}%，但仅在体外探索性研究中进行，未达到统计学显著（p = 0.2{j}），局限性明显。"} for j in range(1, 8)}
+                for i in range(1, 10)
+            }
+        }
+        cjk_md = corpus_radar.render_radar_markdown(corpus_radar.build_alignment_radar(big_cjk_pmap))
+        self.assertLessEqual(len(cjk_md.encode("utf-8")), 6000)
+
+        # P0-6 & P1-5: Mermaid keeps 1-diff+1-gap & 3-gap edges, isolates multi-arm true_contradiction, uses SG_ prefix & escapes backslash
+        arm_ext = [
+            {"source_document_id": "P1", "arm_id": "RhB", "field_path": "condition.pollutant", "value": "RhB", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P1", "arm_id": "RhB", "field_path": "metric.metric_value", "value": 95, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P1", "arm_id": "RhB", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "RhB", "field_path": "condition.pollutant", "value": "RhB", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "RhB", "field_path": "metric.metric_value", "value": 41, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "RhB", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+            {"source_document_id": "P1", "arm_id": "MB", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "P1", "arm_id": "MB", "field_path": "metric.metric_value", "value": 82, "unit": "%", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "P1", "arm_id": "MB", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "MB", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "MB", "field_path": "metric.metric_value", "value": 84, "unit": "%", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "P2", "arm_id": "MB", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p2", "confidence": "reported"},
+        ]
+        arm_idx, _ = comparability_gate.index_extractions(arm_ext)
+        arm_ents = sorted(arm_idx.keys())
+        arm_rows = []
+        for i in range(len(arm_ents)):
+            for j in range(i + 1, len(arm_ents)):
+                if comparability_gate.split_entity_key(arm_ents[i])[0] == comparability_gate.split_entity_key(arm_ents[j])[0]:
+                    continue
+                arm_rows.extend(comparability_gate.gate_pair(arm_ents[i], arm_ents[j], arm_idx, ["pollutant", "units"]))
+        arm_gates = {"comparability_gates": arm_rows}
+        arm_cons = [{"question_id": "Q_rhb", "classification": "true_contradiction", "document_ids": ["P1#RhB", "P2#RhB"]}]
+        sub_arm = comparable_subsets.compute_comparable_subsets(arm_gates, arm_ext, consensus=arm_cons)
+        mb_sub = next(s for s in sub_arm["comparable_subsets"] if set(s["member_entities"]) == {"P1#MB", "P2#MB"})
+        self.assertTrue(mb_sub["quantitative_pooling_allowed"])
+        self.assertFalse(mb_sub["candidate_true_contradiction"])
+        self.assertIn("subgraph SG_", sub_arm["mermaid_comparability_graph"])
+        # Mermaid preserves 1-diff+1-gap & 3-gap edges and sanitizes backslashes / %%
+        m_1d1g = comparable_subsets.build_mermaid_comparability_graph(
+            ["Doc\\A", "Doc%%B", "Doc;C"],
+            [],
+            {
+                tuple(sorted(("Doc\\A", "Doc%%B"))): [
+                    {"dimension": "pollutant", "status": "not_comparable"},
+                    {"dimension": "dataset_version", "status": "unreported"},
+                ],
+                tuple(sorted(("Doc%%B", "Doc;C"))): [
+                    {"dimension": "d1", "status": "unreported"},
+                    {"dimension": "d2", "status": "unreported"},
+                    {"dimension": "d3", "status": "unreported"},
+                ],
+            },
+            set(),
+        )
+        self.assertIn("flowchart LR", m_1d1g)
+        self.assertIn("diff: pollutant+1gap", m_1d1g)
+        self.assertIn("gap: d1,d2+1", m_1d1g)
+        self.assertNotIn("\\", m_1d1g)
+        self.assertNotIn("%%", m_1d1g)
+
+        # P1-3: Markdown section heading populates rec["section"] so References paragraphs are skipped in provenance fallback
+        with tempfile.TemporaryDirectory() as td:
+            md_p = Path(td) / "paper_ref.md"
+            md_p.write_text("# Title\n\n## Results\n\nObserved accuracy was 81%.\n\n## References\n\nSmith (2020) Vol. 42, pp. 99-105.\n", encoding="utf-8")
+            seg_docs = segment_paragraphs.segment_file(md_p, Path(td))
+            ref_paras = [p for p in seg_docs[0]["paragraphs"] if "Vol. 42" in p["text"]]
+            self.assertEqual(ref_paras[0].get("section"), "References")
+            pmap_ref = {"by_document": {"paper_ref": {p["paragraph_id"]: p for p in seg_docs[0]["paragraphs"]}}}
+            res_pid = next(p["paragraph_id"] for p in seg_docs[0]["paragraphs"] if "81%" in p["text"])
+            pv_ref = verify_provenance.verify(
+                [{"source_document_id": "paper_ref", "field_path": "metric.metric_value", "value": 99, "unit": "%", "paragraph_id": res_pid, "confidence": "reported"}],
+                pmap_ref,
+            )
+            self.assertFalse(pv_ref["ok"])  # Must NOT fallback-approve 99 from References!
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

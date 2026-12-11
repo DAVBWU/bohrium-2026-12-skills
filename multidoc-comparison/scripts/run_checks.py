@@ -225,6 +225,35 @@ def main() -> int:
     summary: Dict[str, Any] = {"ok": all_ok, "stages": stages}
     if blocking_reasons:
         summary["blocking_reasons"] = blocking_reasons
+        hints: List[str] = []
+        for s in stages:
+            if s.get("returncode") != 0 and isinstance(s.get("stdout"), dict):
+                st_out = s["stdout"]
+                if s["script"] == "validate_consensus.py" and st_out.get("errors_preview"):
+                    hints.append(f"consensus: {st_out['errors_preview'][:3]}")
+        val_path = args.work_dir / "consensus_validation.json"
+        if not any(h.startswith("consensus:") for h in hints) and val_path.exists():
+            try:
+                cv = read_json(val_path)
+                hard_cv = [
+                    {"question_id": e.get("question_id"), "type": e.get("type"), "detail": str(e.get("detail") or "")[:180]}
+                    for e in (cv.get("errors") or [])
+                    if e.get("severity") == "error"
+                ][:3]
+                if hard_cv:
+                    hints.append(f"consensus: {hard_cv}")
+            except Exception:
+                pass
+        if any("provenance_errors" in r for r in blocking_reasons) and prov_path.exists():
+            try:
+                pv = read_json(prov_path)
+                hard_pv = [i for i in (pv.get("issues") or []) if i.get("severity") == "error"][:3]
+                if hard_pv:
+                    hints.append(f"provenance_hard_errors: {hard_pv}")
+            except Exception:
+                pass
+        if hints:
+            summary["repair_hints"] = hints[:5]
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if all_ok else 1
 
