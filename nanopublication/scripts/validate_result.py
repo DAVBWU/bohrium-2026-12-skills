@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -22,6 +23,9 @@ from common import (
     skill_root,
     write_json,
 )
+from trusty_uri import compute_trusty_uri, verify_jsonld_trusty_uris
+
+_TRUSTY_URI_RE = re.compile(r"^http://purl\.org/np/RA[A-Za-z0-9_-]{43}$")
 
 REQUIRED_NANOPUB = [
     "nanopub_id",
@@ -98,10 +102,31 @@ def validate_nanopub(np: Dict[str, Any], idx: int, vocab_ids: set):
         warns.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_assertion_paradigm", "value": np.get("assertion_paradigm")})
     if np.get("trust_tier") and np.get("trust_tier") not in TRUST_TIERS:
         warns.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "unknown_trust_tier", "value": np.get("trust_tier")})
+    if np.get("trusty_uri"):
+        if not _TRUSTY_URI_RE.match(str(np.get("trusty_uri"))):
+            errs.append({"index": idx, "nanopub_id": np.get("nanopub_id"), "type": "malformed_trusty_uri", "value": np.get("trusty_uri")})
+        else:
+            exp_uri, exp_code = compute_trusty_uri(np)
+            if str(np.get("trusty_uri")) != exp_uri or (
+                np.get("trusty_artifact_code") is not None and str(np.get("trusty_artifact_code")) != exp_code
+            ):
+                errs.append(
+                    {
+                        "index": idx,
+                        "nanopub_id": np.get("nanopub_id"),
+                        "type": "result_trusty_uri_mismatch",
+                        "declared": np.get("trusty_uri"),
+                        "recomputed": exp_uri,
+                    }
+                )
     return errs, warns
 
 
-def validate_jsonld_export(jsonld_path: Path, expected_n: int) -> List[Dict[str, Any]]:
+def validate_jsonld_export(
+    jsonld_path: Path,
+    expected_n: int,
+    expected_uris: List[str] | None = None,
+) -> List[Dict[str, Any]]:
     errs: List[Dict[str, Any]] = []
     if not jsonld_path.exists():
         return errs
@@ -117,6 +142,21 @@ def validate_jsonld_export(jsonld_path: Path, expected_n: int) -> List[Dict[str,
         for part in ("np:hasHead", "np:hasAssertion", "np:hasProvenance", "np:hasPublicationInfo"):
             if part not in g:
                 errs.append({"type": "jsonld_missing_graph_part", "index": idx, "part": part})
+    if not errs and expected_n > 0:
+        ti = verify_jsonld_trusty_uris(jsonld_path)
+        if not ti.get("ok"):
+            errs.append(
+                {
+                    "type": "trusty_uri_tampered_or_mismatch",
+                    "verified": ti.get("verified"),
+                    "total": ti.get("total"),
+                    "tampered": ti.get("tampered"),
+                }
+            )
+        elif expected_uris and len(expected_uris) == len(obj["@graph"]):
+            actual_uris = [str(g.get("@id") or "") for g in obj["@graph"]]
+            if actual_uris != expected_uris:
+                errs.append({"type": "jsonld_result_uri_mismatch", "detail": "result.json trusty_uri list disagrees with nanopubs.jsonld @id list."})
     return errs
 
 
@@ -158,7 +198,9 @@ def validate_result(result: Dict[str, Any], vocab_ids: set, output_dir: Path | N
         warnings.append({"type": "provenance_verification_diagnostics", "summary": pv.get("summary")})
 
     if output_dir and nanopubs:
-        errors.extend(validate_jsonld_export(output_dir / "nanopubs.jsonld", len(nanopubs)))
+        exp_uris = [str(np.get("trusty_uri") or "") for np in nanopubs if isinstance(np, dict)]
+        expected_uris_arg = exp_uris if (len(exp_uris) == len(nanopubs) and all(exp_uris)) else None
+        errors.extend(validate_jsonld_export(output_dir / "nanopubs.jsonld", len(nanopubs), expected_uris=expected_uris_arg))
 
     for key in ("sources", "uncertainty", "change_log"):
         if key not in result:

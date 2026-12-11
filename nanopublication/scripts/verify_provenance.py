@@ -95,11 +95,38 @@ _CLAIM_SKIP_ID_RE = re.compile(
 )
 
 
+_SUP_DIGITS = str.maketrans(
+    {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-", "⁺": "+", "−": "-"}
+)
+
+
+_SCI_E_RE = re.compile(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[eE]\s*([+-]?\d+)(?![0-9_])")
+_SCI_X10_RE = re.compile(r"(?<![A-Za-z0-9_])(-?(?:\d+(?:\.\d+)?|\.\d+))\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+))(?![0-9_])")
+
+
 def _extract_numbers(text: str, *, expand_percent: bool = True, include_words: bool = True) -> Set[float]:
     nums: Set[float] = set()
     clean = (text or "").translate(_NORM_TRANS)
+    clean = re.sub(r"10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)", lambda m: "10^" + m.group(1).translate(_SUP_DIGITS), clean)
+    # Scientific notation (1.2e-4, 3.5 × 10^-4, flattened 3.5 × 10-4, 1.2e-4M)
+    for m in _SCI_E_RE.finditer(clean):
+        try:
+            v = float(f"{m.group(1)}e{m.group(2)}")
+            nums.add(v)
+            nums.add(abs(v))
+        except ValueError:
+            pass
+    for m in _SCI_X10_RE.finditer(clean):
+        try:
+            exp = m.group(2) if m.group(2) is not None else m.group(3)
+            v = float(m.group(1)) * (10.0 ** int(exp))
+            nums.add(v)
+            nums.add(abs(v))
+        except (ValueError, OverflowError):
+            pass
+    clean_plain = _SCI_X10_RE.sub(" ", _SCI_E_RE.sub(" ", clean))
     # Supports APA leading-dot decimals (p = .001, r = -.21) and skips hyphen-attached identifiers (COVID-19, IL-6)
-    for m in re.finditer(r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)([+-]?(?:\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+))(\s*%)?", clean):
+    for m in re.finditer(r"(?<![A-Za-z0-9_.])(?<![A-Za-z]-)([+-]?(?:\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+))(\s*%)?", clean_plain):
         raw = m.group(1).replace(",", "").lstrip("+")
         try:
             v = float(raw)
@@ -121,6 +148,45 @@ def _extract_numbers(text: str, *, expand_percent: bool = True, include_words: b
         for m in _SINGLE_WORD_NUM_RE.finditer(low):
             nums.add(float(_ONES[m.group(1)]))
     return nums
+
+
+_P_BOUND_RE = re.compile(
+    r"\bp\s*(?:<|<=|≤)\s*(?:(0?\.\d+)|(\d+(?:\.\d+)?)\s*[eE]\s*([+-]?\d+)|(\d+(?:\.\d+)?)\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+)))",
+    re.I,
+)
+_P_VAL_RE = re.compile(
+    r"\bp\s*(?:<|<=|≤|=)\s*(?:(0?\.\d+)|(\d+(?:\.\d+)?)\s*[eE]\s*([+-]?\d+)|(\d+(?:\.\d+)?)\s*[x×*]\s*10(?:\s*\^\s*([+-]?\d+)|\s*([+-]\d+)))",
+    re.I,
+)
+
+
+def _parse_p_match(m: re.Match) -> Optional[float]:
+    try:
+        if m.group(1):
+            return float(m.group(1))
+        if m.group(2) and m.group(3):
+            return float(f"{m.group(2)}e{m.group(3)}")
+        if m.group(4):
+            exp = m.group(5) if m.group(5) is not None else m.group(6)
+            return float(m.group(4)) * (10.0 ** int(exp))
+    except (ValueError, OverflowError):
+        return None
+    return None
+
+
+def _p_bounds_satisfied(claim_text: str, source_text: str) -> Set[float]:
+    """Return claim p-value inequality thresholds (e.g. p < 0.01) satisfied by a smaller reported p-value in source_text (e.g. p = 0.003)."""
+    c_clean = re.sub(r"10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)", lambda m: "10^" + m.group(1).translate(_SUP_DIGITS), (claim_text or "").translate(_NORM_TRANS))
+    s_clean = re.sub(r"10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)", lambda m: "10^" + m.group(1).translate(_SUP_DIGITS), (source_text or "").translate(_NORM_TRANS))
+    src_ps = [v for m in _P_VAL_RE.finditer(s_clean) for v in [_parse_p_match(m)] if v is not None and 0.0 <= v <= 1.0]
+    if not src_ps:
+        return set()
+    satisfied: Set[float] = set()
+    for m in _P_BOUND_RE.finditer(c_clean):
+        bound = _parse_p_match(m)
+        if bound is not None and any(sp <= bound + 1e-12 for sp in src_ps):
+            satisfied.add(bound)
+    return satisfied
 
 
 def _num_in_set(target: float, pool: Set[float]) -> bool:
@@ -434,7 +500,7 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                     source_nums = _extract_numbers(para_text + " " + evid, expand_percent=True, include_words=True)
                     raw_s_list = sorted(_extract_numbers(para_text + " " + evid, expand_percent=False, include_words=False))[:60]
                     derived = {abs(a - b) for a in raw_s_list for b in raw_s_list}
-                    pool = source_nums | derived
+                    pool = source_nums | derived | _p_bounds_satisfied(backed, para_text + " " + evid)
                     missing_nums = [x for x in sorted(claim_nums) if not _num_in_set(x, pool)]
                     if not missing_nums:
                         numeric_verified += 1
@@ -444,6 +510,8 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
                         matched_pids: List[str] = []
                         for other_pid, other_rec in by_doc.get(doc_id, {}).items():
                             if other_pid == pid:
+                                continue
+                            if re.search(r"\b(?:references|bibliography|acknowledg)\b", str(other_rec.get("section") or ""), re.I):
                                 continue
                             o_nums = _extract_numbers(str(other_rec.get("text") or ""))
                             if any(_num_in_set(mn, o_nums) for mn in missing_nums):
@@ -491,7 +559,11 @@ def verify(nanopubs: List[Dict[str, Any]], para_map: Dict[str, Any]) -> Dict[str
         # Filter out self-anchor if cited paragraph itself is a method paragraph
         doc_anchors = doc_method_anchors.get(doc_id, [])
         is_self_method = any(a["paragraph_id"] == pid for a in doc_anchors)
-        m_anchors = [a for a in doc_anchors if a["paragraph_id"] != pid][:2]
+        m_anchors = [
+            {"paragraph_id": a["paragraph_id"], "section": a.get("section"), "preview": str(a.get("preview") or "")[:100]}
+            for a in doc_anchors
+            if a["paragraph_id"] != pid
+        ][:1]
         by_nanopub_id[nid] = {
             "trust_tier": tier,
             "provenance_detail": {

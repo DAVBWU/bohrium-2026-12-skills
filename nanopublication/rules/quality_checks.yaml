@@ -86,7 +86,7 @@ checks:
     description: "minimal_evidence is not minimal (too long or packs a second finding)."
     description_zh: "证据片段不够最小（过长或夹带第二项发现）。"
     hit_when:
-      - "minimal_evidence longer than ~450 chars or ~80 words"
+      - "minimal_evidence longer than 420 chars or 70 words (quotes > 350 chars in multi-sentence paragraphs are safely auto-trimmed by evidence_prover.py --slice-only before quality_check)"
       - "minimal_evidence looks compound and contains extra numeric findings not needed by author_claim"
     miss_when:
       - "Short quote that supports only this author_claim"

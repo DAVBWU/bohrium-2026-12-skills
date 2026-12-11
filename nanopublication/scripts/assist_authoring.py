@@ -159,6 +159,8 @@ def expand_note(
     match_obj = None
     if rel_explicit and (not vocab_ids or rel_explicit in vocab_ids):
         rel_type = rel_explicit
+    elif rel_explicit and rel_explicit in _RELATION_SYNONYMS and (not vocab_ids or _RELATION_SYNONYMS[rel_explicit] in vocab_ids):
+        rel_type = _RELATION_SYNONYMS[rel_explicit]
     else:
         rel_type, match_obj = infer_relation_from_text(author_claim, vocab_ids)
 
@@ -332,9 +334,9 @@ def normalize_draft_nanopubs(
         p_rec = (by_doc.get(doc_id) or {}).get(pid) if isinstance(by_doc, dict) else None
         loc["source_document_id"] = doc_id
         loc["paragraph_id"] = pid
-        loc["page"] = str(loc.get("page") or (p_rec.get("page") if isinstance(p_rec, dict) and p_rec.get("page") else None) or "unreported")
-        loc["figure_or_table"] = str(loc.get("figure_or_table") or (p_rec.get("figure_or_table") if isinstance(p_rec, dict) and p_rec.get("figure_or_table") else None) or "unreported")
-        loc["formula_or_equation"] = str(loc.get("formula_or_equation") or "unreported")
+        loc["page"] = str(loc.get("page") or np.get("page") or (p_rec.get("page") if isinstance(p_rec, dict) and p_rec.get("page") else None) or "unreported")
+        loc["figure_or_table"] = str(loc.get("figure_or_table") or np.get("figure_or_table") or (p_rec.get("figure_or_table") if isinstance(p_rec, dict) and p_rec.get("figure_or_table") else None) or "unreported")
+        loc["formula_or_equation"] = str(loc.get("formula_or_equation") or np.get("formula_or_equation") or "unreported")
         np["locator"] = loc
 
         # Source metadata auto-hydration strictly per source_document_id (field-by-field priority: item -> doc_sources[doc_id] -> top-level default_source)

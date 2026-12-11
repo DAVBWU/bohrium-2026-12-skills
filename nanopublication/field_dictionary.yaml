@@ -1,7 +1,7 @@
 # Field dictionary for Conditional Verifiable Assertions + Quality Checks
 # Shared claim-layer fields align with bohrium-shared total method.
 # All examples below are EXAMPLE / synthetic — not official case answers.
-version: "2.1.0"
+version: "3.0.0"
 language: en
 method: conditional-verifiable-assertions-quality-checks
 notes:
@@ -101,7 +101,27 @@ nanopub_fields:
   quality_flags:
     type: array
     required: true
-    rule: "List of {code, hit, reason} for the nine checks; produced/verified by scripts/quality_check.py."
+    rule: "Compact list of active {code, hit: true, reason} alerts among the nine checks (zero hit:false boilerplate); paired with quality_checks_passed (e.g. '9/9')."
+  quality_checks_passed:
+    type: string
+    required: false
+    description: "Compact pass summary across the nine quality checks (e.g. '9/9')."
+    description_zh: "九项质量核查通过计数（如 9/9）。"
+  trusty_uri:
+    type: string
+    required: false
+    description: "Canonical content-addressable W3C Trusty URI (http://purl.org/np/RA<43 chars>) compiled over Assertion + Provenance + PublicationInfo triples."
+    description_zh: "基于三图规范化内容编译的 W3C Trusty-URI 加密内容寻址标识。"
+  trusty_artifact_code:
+    type: string
+    required: false
+    description: "45-character RA... Base64URL SHA-256 artifact code for trusty_uri."
+    description_zh: "Trusty-URI 对应的 45 位 RA... SHA-256 Base64URL 构件码。"
+  sufficiency_proof:
+    type: object
+    required: false
+    description: "Deterministic 4-slot proof [S_subject, O_object, N_numerics, H_caveat_preserved], sufficiency_score, minimality_ratio, and missing_slots."
+    description_zh: "四槽最小充分证据证明（主语、客体、数值与限定词保留）、充分性得分与缺失槽位。"
   content_hash:
     type: string
     required: false
@@ -186,6 +206,8 @@ result_level_fields:
     required: true
     properties:
       status: { values: [success, partial, unknowable, refused] }
+      parse_status: { values: [ok, partial, failed] }
+      case_status: { values: [complete, incomplete, blocked] }
       reason: { type: string }
       anomalies: { type: array }
       human_handoff: { type: string }
@@ -199,6 +221,21 @@ result_level_fields:
   trust_tier_summary:
     type: object
     description: "Counts of assertions across tier1_verified_direct, tier2_scoped_or_inferred, and tier3_flagged_review."
+  sufficiency_summary:
+    type: object
+    description: "Aggregate 4-slot sufficiency proof counts, mean score, and count of auto-trimmed bloated quotes."
+  scope_shrinkage_audit:
+    type: array
+    description: "Boundary qualifiers restored when narrowing author_claim -> evidence_backed_claim."
+  abstract_vs_results_audit:
+    type: array
+    description: "Cross-section audit detecting Abstract claims that omit body Results/Limitations caveats."
+  trusty_uri_integrity:
+    type: object
+    description: "Post-export cryptographic verification report recomputing all W3C Trusty URIs in nanopubs.jsonld."
+  sampling_audit:
+    type: array
+    description: "Stratified <=15 spot-check pack with char_span, sufficiency_score, trust_tier, and trusty_uri."
   dedup_groups:
     type: array
   argument_graph:

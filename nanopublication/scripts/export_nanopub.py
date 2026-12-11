@@ -17,8 +17,9 @@ from common import (
     default_output_dir,
     ensure_dir,
     read_json,
-    write_json,
+    write_json_smart,
 )
+from trusty_uri import compute_trusty_uri
 
 JSONLD_CONTEXT = {
     "np": "http://www.nanopub.org/nschema#",
@@ -84,16 +85,61 @@ def build_jsonld(result: Dict[str, Any]) -> Dict[str, Any]:
     for np in result.get("nanopubs") or []:
         nid = str(np.get("nanopub_id") or "")
         chash = np.get("content_hash") or compute_nanopub_hash(np)
-        base_uri = f"urn:nanopub:{_slug(case_id)}:{_slug(nid)}:{chash}"
+        base_uri, artifact_code = compute_trusty_uri(np)
         loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
         src = np.get("source") if isinstance(np.get("source"), dict) else {}
         pdet = np.get("provenance_detail") if isinstance(np.get("provenance_detail"), dict) else {}
         hits = [f for f in (np.get("quality_flags") or []) if isinstance(f, dict) and f.get("hit")]
 
+        assertion_graph: Dict[str, Any] = {
+            "@id": f"{base_uri}#assertion",
+            "local:assertionParadigm": np.get("assertion_paradigm", "empirical_triple"),
+            "local:discourseRole": np.get("discourse_role", "empirical_finding"),
+            "local:subject": np.get("subject"),
+            "local:relationType": np.get("relation_type"),
+            "local:relationDirection": np.get("relation_direction"),
+            "local:object": np.get("object"),
+            "local:authorClaim": np.get("author_claim"),
+            "local:evidenceBackedClaim": np.get("evidence_backed_claim"),
+            "local:claimScope": np.get("claim_scope"),
+            "local:claimOverbroad": {
+                "value": claim_overbroad_value(np.get("claim_overbroad")),
+                "reason": claim_overbroad_reason(np.get("claim_overbroad")),
+            },
+            "local:epistemicProfile": np.get("epistemic_profile"),
+            "local:statementType": np.get("statement_type"),
+        }
+        if isinstance(np.get("ontology_alignment"), dict):
+            assertion_graph["local:ontologyAlignment"] = np["ontology_alignment"]
+
+        prov_graph: Dict[str, Any] = {
+            "@id": f"{base_uri}#provenance",
+            "prov:wasDerivedFrom": {
+                "dcterms:title": src.get("paper"),
+                "dcterms:creator": src.get("authors"),
+                "dcterms:date": src.get("year"),
+                "pav:version": src.get("version"),
+                "dcterms:identifier": src.get("identifier"),
+                "local:sourceDocumentId": loc.get("source_document_id"),
+                "local:paragraphId": loc.get("paragraph_id"),
+                "local:page": loc.get("page"),
+                "local:figureOrTable": loc.get("figure_or_table"),
+                "local:charSpan": pdet.get("char_span"),
+                "local:methodAnchors": pdet.get("method_anchors") or [],
+            },
+            "local:minimalEvidence": np.get("minimal_evidence"),
+            "local:evidenceType": np.get("evidence_type"),
+            "local:confidence": np.get("confidence"),
+            "local:confidenceRationale": np.get("confidence_rationale"),
+        }
+        if isinstance(np.get("sufficiency_proof"), dict):
+            prov_graph["local:sufficiencyProof"] = np["sufficiency_proof"]
+
         entry = {
             "@id": base_uri,
             "@type": "np:Nanopublication",
             "local:nanopubId": nid,
+            "local:trustyArtifactCode": artifact_code,
             "local:contentHash": chash,
             "np:hasHead": {
                 "@id": f"{base_uri}#Head",
@@ -101,45 +147,8 @@ def build_jsonld(result: Dict[str, Any]) -> Dict[str, Any]:
                 "np:hasProvenance": {"@id": f"{base_uri}#provenance"},
                 "np:hasPublicationInfo": {"@id": f"{base_uri}#pubinfo"},
             },
-            "np:hasAssertion": {
-                "@id": f"{base_uri}#assertion",
-                "local:assertionParadigm": np.get("assertion_paradigm", "empirical_triple"),
-                "local:discourseRole": np.get("discourse_role", "empirical_finding"),
-                "local:subject": np.get("subject"),
-                "local:relationType": np.get("relation_type"),
-                "local:relationDirection": np.get("relation_direction"),
-                "local:object": np.get("object"),
-                "local:authorClaim": np.get("author_claim"),
-                "local:evidenceBackedClaim": np.get("evidence_backed_claim"),
-                "local:claimScope": np.get("claim_scope"),
-                "local:claimOverbroad": {
-                    "value": claim_overbroad_value(np.get("claim_overbroad")),
-                    "reason": claim_overbroad_reason(np.get("claim_overbroad")),
-                },
-                "local:epistemicProfile": np.get("epistemic_profile"),
-                "local:ontologyAlignment": np.get("ontology_alignment"),
-                "local:statementType": np.get("statement_type"),
-            },
-            "np:hasProvenance": {
-                "@id": f"{base_uri}#provenance",
-                "prov:wasDerivedFrom": {
-                    "dcterms:title": src.get("paper"),
-                    "dcterms:creator": src.get("authors"),
-                    "dcterms:date": src.get("year"),
-                    "pav:version": src.get("version"),
-                    "dcterms:identifier": src.get("identifier"),
-                    "local:sourceDocumentId": loc.get("source_document_id"),
-                    "local:paragraphId": loc.get("paragraph_id"),
-                    "local:page": loc.get("page"),
-                    "local:figureOrTable": loc.get("figure_or_table"),
-                    "local:charSpan": pdet.get("char_span"),
-                    "local:methodAnchors": pdet.get("method_anchors") or [],
-                },
-                "local:minimalEvidence": np.get("minimal_evidence"),
-                "local:evidenceType": np.get("evidence_type"),
-                "local:confidence": np.get("confidence"),
-                "local:confidenceRationale": np.get("confidence_rationale"),
-            },
+            "np:hasAssertion": assertion_graph,
+            "np:hasProvenance": prov_graph,
             "np:hasPublicationInfo": {
                 "@id": f"{base_uri}#pubinfo",
                 "prov:generatedAtTime": ts,
@@ -185,7 +194,7 @@ def build_trig(result: Dict[str, Any]) -> str:
     for np in result.get("nanopubs") or []:
         nid = str(np.get("nanopub_id") or "")
         chash = np.get("content_hash") or compute_nanopub_hash(np)
-        base_uri = f"urn:nanopub:{_slug(case_id)}:{_slug(nid)}:{chash}"
+        base_uri, artifact_code = compute_trusty_uri(np)
         loc = np.get("locator") if isinstance(np.get("locator"), dict) else {}
         src = np.get("source") if isinstance(np.get("source"), dict) else {}
         ep = np.get("epistemic_profile") if isinstance(np.get("epistemic_profile"), dict) else {}
@@ -229,15 +238,19 @@ def build_trig(result: Dict[str, Any]) -> str:
                 f"  <{base_uri}#source> dcterms:title {_trig_escape(src.get('paper'))} ;",
                 f"    dcterms:creator {_trig_escape(src.get('authors'))} ;",
                 f"    dcterms:date {_trig_escape(src.get('year'))} ;",
+                f"    pav:version {_trig_escape(src.get('version'))} ;",
                 f"    dcterms:identifier {_trig_escape(src.get('identifier'))} ;",
                 f"    local:sourceDocumentId {_trig_escape(loc.get('source_document_id'))} ;",
                 f"    local:paragraphId {_trig_escape(loc.get('paragraph_id'))} ;",
+                f"    local:page {_trig_escape(loc.get('page'))} ;",
+                f"    local:figureOrTable {_trig_escape(loc.get('figure_or_table'))} ;",
                 f"    local:charSpan {_trig_escape(span_str)} .",
                 "}",
                 "",
                 f"<{base_uri}#pubinfo> {{",
                 f"  <{base_uri}> prov:generatedAtTime {_trig_escape(ts)}^^xsd:dateTime ;",
                 f"    pav:createdWith {_trig_escape(result.get('skill_name') or 'conditional-verifiable-assertions-quality-checks')} ;",
+                f"    local:trustyArtifactCode {_trig_escape(artifact_code)} ;",
                 f"    local:contentHash {_trig_escape(chash)} ;",
                 f"    local:trustTier {_trig_escape(np.get('trust_tier', 'tier2_scoped_or_inferred'))} ;",
                 f"    local:qualityHitCount {len(hits)} ;",
@@ -321,6 +334,17 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
             f"evidence grounded `{s.get('evidence_grounded', 0)}/{s.get('evidence_checked', 0)}`, "
             f"reported numerics verified `{s.get('numeric_verified', 0)}/{s.get('numeric_checked', 0)}`"
         )
+    ti = result.get("trusty_uri_integrity")
+    if isinstance(ti, dict) and ti.get("total"):
+        lines.append(
+            f"- **W3C Trusty-URI Integrity**: `{ti.get('verified', 0)}/{ti.get('total', 0)}` cryptographic hashes verified (`ok={ti.get('ok')}`)"
+        )
+    ss = result.get("sufficiency_summary")
+    if isinstance(ss, dict) and ss.get("total_evaluated"):
+        lines.append(
+            f"- **Minimal-Sufficiency Proof `[S/O/#/~]`**: `{ss.get('fully_proved_4of4', 0)}/{ss.get('total_evaluated', 0)}` 4/4 proved "
+            f"(mean `{ss.get('mean_sufficiency_score', 0)}`, auto-trimmed bloated quotes: `{ss.get('auto_trimmed_bloated_quotes', 0)}`)"
+        )
     lines.append("")
 
     ver = result.get("verification")
@@ -399,6 +423,36 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
             lines.append(f"| `{g.get('group_id')}` | `{g.get('primary_nanopub_id')}` | {m_str} | {_md_escape(g.get('reason'), 90)} |")
         lines.append("")
 
+    # 4b. Claim-Scope Shrinkage Diff
+    shrinkage = result.get("scope_shrinkage_audit") or []
+    if shrinkage:
+        lines.append("## 4b. Claim-Scope Shrinkage Calibration (`author_claim` → `evidence_backed_claim`)")
+        lines.append("")
+        lines.append("| ID | Overbroad | Restored Boundaries | Calibrated Evidence-Backed Claim |")
+        lines.append("| :--- | :---: | :--- | :--- |")
+        for sh in shrinkage[:15]:
+            rb = sh.get("restored_boundaries") or {}
+            rb_str = "; ".join(f"`{k}`: {', '.join(v)}" for k, v in rb.items()) if rb else "explicit narrowing"
+            lines.append(
+                f"| `{sh.get('nanopub_id')}` | `{sh.get('claim_overbroad')}` | {_md_escape(rb_str, 85)} | {_md_escape(sh.get('evidence_backed_claim'), 110)} |"
+            )
+        lines.append("")
+
+    # 4c. Abstract-vs-Results Overclaim Audit
+    abs_audit = result.get("abstract_vs_results_audit") or []
+    if abs_audit:
+        lines.append("## 4c. Abstract-vs-Results Overclaim Audit")
+        lines.append("")
+        lines.append("| Document | Abstract ID | Body Constraint ID | Dropped Caveat | Detail |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- |")
+        for ab in abs_audit[:15]:
+            lines.append(
+                f"| `{ab.get('source_document_id')}` | `{ab.get('abstract_nanopub_id')}` | "
+                f"`{ab.get('results_or_limitation_nanopub_id')}` | `{_md_escape(ab.get('dropped_caveat'), 40)}` | "
+                f"{_md_escape(ab.get('detail'), 110)} |"
+            )
+        lines.append("")
+
     # 5. Atomic Nanopublications Table
     lines.append("## 5. Atomic Nanopublications (Tiered Overview)")
     lines.append("")
@@ -468,8 +522,17 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
                 else ""
             )
             page_part = f" p.{loc.get('page')}" if loc.get("page") and str(loc.get("page")).lower() != "unreported" else ""
+            sp = np.get("sufficiency_proof") if isinstance(np.get("sufficiency_proof"), dict) else {}
+            sp_badge = ""
+            if sp:
+                s_ch = "S" if sp.get("S_subject") else "-"
+                o_ch = "O" if sp.get("O_object") else "-"
+                h_ch = "~" if sp.get("H_caveat_preserved") else "-"
+                sp_badge = f" · Proof `[{s_ch}/{o_ch}/{sp.get('N_numerics', '0/0')}/{h_ch}]` (`{sp.get('sufficiency_score')}`)"
+            tcode = str(np.get("trusty_artifact_code") or "")
+            t_tag = f" · `{tcode[:12]}…`" if tcode else ""
             lines.append(
-                f"### `{np.get('nanopub_id')}` · {tier_label} (`{loc.get('source_document_id')}` §`{loc.get('paragraph_id')}`{page_part}{span})"
+                f"### `{np.get('nanopub_id')}` · {tier_label}{sp_badge}{t_tag} (`{loc.get('source_document_id')}` §`{loc.get('paragraph_id')}`{page_part}{span})"
             )
             lines.append(f"- **Triple**: `{_md_escape(np.get('subject'), 90)}` — `{np.get('relation_type')}` ({np.get('relation_direction')}) → `{_md_escape(np.get('object'), 110)}`")
             lines.append(f"- **Author claim**: {_md_escape(np.get('author_claim'), 320)}")
@@ -482,6 +545,24 @@ def build_markdown_report(result: Dict[str, Any]) -> str:
             if src.get("paper") and str(src.get("paper")).lower() != "unreported":
                 lines.append(f"- **Source**: {_md_escape(src.get('paper'), 100)} ({src.get('year', 'unreported')}, `{src.get('identifier', 'unreported')}`)")
             lines.append("")
+
+    # 7b. Stratified Spot-Check Sampling Audit
+    samp = result.get("sampling_audit") or []
+    if samp:
+        lines.append("## 7b. Stratified Spot-Check Sampling Audit")
+        lines.append("")
+        lines.append("| Stratum | ID | Locator & Span | Sufficiency | Trusty URI |")
+        lines.append("| :--- | :--- | :--- | :---: | :--- |")
+        for sm in samp[:15]:
+            sp_s = f" [{sm['char_span'][0]}:{sm['char_span'][1]}]" if isinstance(sm.get("char_span"), list) and len(sm["char_span"]) == 2 else ""
+            t_uri = str(sm.get("trusty_uri") or "")
+            t_short = t_uri.rsplit("/", 1)[-1][:14] + "…" if t_uri else "—"
+            lines.append(
+                f"| `{sm.get('stratum')}` | `{sm.get('nanopub_id')}` | "
+                f"`{sm.get('source_document_id')}` §`{sm.get('paragraph_id')}`{sp_s} | "
+                f"`{sm.get('sufficiency_score')}` | `{t_short}` |"
+            )
+        lines.append("")
 
     uncertainties = result.get("uncertainty") or []
     if rs.get("anomalies") or rs.get("human_handoff") or uncertainties:
@@ -589,8 +670,10 @@ def export_csv(result: Dict[str, Any], csv_path: Path) -> int:
     dedup_map = _dedup_role_map(result.get("dedup_groups") or [])
     cols = [
         "nanopub_id",
+        "trusty_uri",
         "content_hash",
         "trust_tier",
+        "sufficiency_score",
         "discourse_role",
         "assertion_paradigm",
         "modality_strength",
@@ -629,11 +712,15 @@ def export_csv(result: Dict[str, Any], csv_path: Path) -> int:
             span = f"{pdet['char_span'][0]}:{pdet['char_span'][1]}" if isinstance(pdet.get("char_span"), list) and len(pdet["char_span"]) == 2 else ""
             anchors = ";".join(str(a.get("paragraph_id")) for a in (pdet.get("method_anchors") or []) if isinstance(a, dict) and a.get("paragraph_id"))
             hits = [str(fl.get("code")) for fl in (np.get("quality_flags") or []) if isinstance(fl, dict) and fl.get("hit")]
+            sp = np.get("sufficiency_proof") if isinstance(np.get("sufficiency_proof"), dict) else {}
+            t_uri = np.get("trusty_uri") or compute_trusty_uri(np)[0]
             writer.writerow(
                 {
                     "nanopub_id": nid,
+                    "trusty_uri": t_uri,
                     "content_hash": np.get("content_hash") or compute_nanopub_hash(np),
                     "trust_tier": np.get("trust_tier") or "",
+                    "sufficiency_score": sp.get("sufficiency_score", ""),
                     "discourse_role": np.get("discourse_role") or "",
                     "assertion_paradigm": np.get("assertion_paradigm") or "",
                     "modality_strength": ep.get("modality_strength") or "",
@@ -663,6 +750,14 @@ def export_csv(result: Dict[str, Any], csv_path: Path) -> int:
     return len(nanopubs)
 
 
+def write_markdown_report(result: Dict[str, Any], output_dir: Path) -> Path:
+    ensure_dir(output_dir)
+    report_path = output_dir / "nanopub_report.md"
+    with report_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_markdown_report(result))
+    return report_path
+
+
 def export_all(result: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
     ensure_dir(output_dir)
     jsonld_path = output_dir / "nanopubs.jsonld"
@@ -671,10 +766,13 @@ def export_all(result: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
     obsidian_path = output_dir / "nanopub_obsidian.md"
     csv_path = output_dir / "nanopubs.csv"
 
-    write_json(jsonld_path, build_jsonld(result))
-    trig_path.write_text(build_trig(result), encoding="utf-8")
-    report_path.write_text(build_markdown_report(result), encoding="utf-8")
-    obsidian_path.write_text(build_obsidian_zotero_note(result), encoding="utf-8")
+    write_json_smart(jsonld_path, build_jsonld(result), compact_threshold_bytes=120_000)
+    with trig_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_trig(result))
+    with report_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_markdown_report(result))
+    with obsidian_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_obsidian_zotero_note(result))
     n_rows = export_csv(result, csv_path)
     return {
         "jsonld": str(jsonld_path),

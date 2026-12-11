@@ -16,37 +16,34 @@
 
 ### 核心能力与处理流程
 
-1. **输入识别与原生段号保留（`discover_input.py`、`segment_paragraphs.py`）**  
-   `discover_input.py` 扫描 `/input/`，读取 `case.json` 与 `task.md`，识别权威 `source_document_id`、`output_contract` 字段及环境离线 PDF 工具。`segment_paragraphs.py` 生成 `/app/work/paragraph_map.json`：对 JATS XML 保留原生 `<p id>`、`<table-wrap id>` 与 `<fig id>`，对嵌套多章节 JSON 递归保留原生 `paragraph_id`，对 Markdown 与纯文本按段编号，对 PDF 优先调用环境离线工具按页提取文本。
+1. **输入识别、原生段号保留与候选断言预挖掘（`discover_input.py`、`segment_paragraphs.py`、`mine_candidates.py`）**  
+   `discover_input.py` 扫描 `/input/`，读取 `case.json` 与 `task.md`，识别权威 `source_document_id`、`output_contract` 字段及环境离线 PDF 工具。`segment_paragraphs.py` 生成 `/app/work/paragraph_map.json`、`corpus_outline.md`、`document_sources.json` 与纯文本 `indexed_docs/`（保留 JATS XML `<p id>`、嵌套 JSON 原生段号与双栏 PDF 阅读顺序），并调用 `mine_candidates.py` 生成分层精简的 `/app/work/claim_candidates.md`，自动标记 `QUANT`、`NULL/NEG`、`LIMIT`、`CITE` 与 `[SPLIT]` 复合句。
 
 2. **两种录入路径与跨学科范式支持（`assist_authoring.py`、`vocab/relation_types.yaml`）**  
    - **完整抽取**：对照 `field_dictionary.yaml` 将原子断言写入 `/app/work/nanopubs/*.json`（按章节分片）或 `/app/work/nanopubs_draft.json`，分开记录 `author_claim` 与 `evidence_backed_claim`。
    - **低门槛笔记扩展**：阅读时只需在 `/app/work/reading_notes.json` 记下最核心的 `claim`、`evidence`、`source_document_id`、`paragraph_id` 与共享 `source` 元数据，交由 `assist_authoring.py` 自动展开为完整格式，推断受控关系、方向、话语角色与语气画像。对尚未被标准本体收录的前沿或跨学科术语，在 `ontology_alignment` 中标记为 `unmapped_novel_term`，避免强行套用不匹配的外部 URI。
    - **跨学科表达**：词表包含 35 项领域无关关系谓词，除实证实验关系外，同时提供 `argues_for`、`critiques`、`proposes_framework`、`reinterprets`、`demonstrates_limitation_of`、`contrasts_with` 等谓词，配合 `assertion_paradigm`（`empirical_triple`、`theoretical_proposition`、`methodological_claim`、`interpretive_argument`）及可选 `premise`、`interpretive_frame` 字段，适配理论推演、方法论分析与人文社科文献。
 
-3. **九项质量检查与语境/语气保留（`quality_check.py`、`rules/quality_checks.yaml`）**  
-   脚本独立评估九项质量旗标：`overbroad`、`insufficient_evidence`、`wrong_relation`、`subject_mixup`、`missing_source`、`compound_not_split`、`evidence_not_minimal`、`claim_evidence_conflict` 与 `hedge_or_context_lost`，并自动生成 `epistemic_profile`（作者语气强度 `strong`/`moderate`/`tentative`/`negated`、限定词列表、样本量、`p` 值、置信区间与效应量）以及 SHA-256 `content_hash`。  
+3. **零冗余九项质量检查与语境/语气保留（`quality_check.py`、`rules/quality_checks.yaml`）**  
+   脚本独立评估九项质量旗标：`overbroad`、`insufficient_evidence`、`wrong_relation`、`subject_mixup`、`missing_source`、`compound_not_split`、`evidence_not_minimal`、`claim_evidence_conflict` 与 `hedge_or_context_lost`，并在输出中仅保留命中的活跃告警与 `quality_checks_passed` 计数（剔除重复的 `hit: false` 样板），同时生成 `epistemic_profile` 与 SHA-256 `content_hash`。  
    当原文证据包含谨慎限定（如 `may`、`preliminary`）、未通过多重检验校正说明（如 `did not survive FDR`）或窄场景边界（如 `in vitro`、`single-center`），而断言将其抹去写成绝对结论时，`hedge_or_context_lost` 会自动告警。
 
-4. **字符级溯源、Methods 锚定与可信度分层（`verify_provenance.py`）**  
-   对照 `paragraph_map.json` 逐条校验 `source_document_id`、`paragraph_id`、`minimal_evidence` 落地度与 `reported` 数值，并在每条断言中写入 `provenance_detail`：
-   - `char_span`：证据在原段落中的 `[start, end]` 精确字符偏移；
-   - `section`：所属章节；
-   - `method_anchors`：自动关联同文档内的方法、样本量与对照组段落及预览，审阅时无需翻回整篇 PDF 就能核对实验设计；
-   - `trust_tier`：将全部断言划分为三层——`tier1_verified_direct`（原文核实且无告警的直接证据）、`tier2_scoped_or_inferred`（限定条件、引述前人或推断性结论）与 `tier3_flagged_review`（触发质量或溯源告警，需优先复核）。
+4. **字符级溯源、最小充分四槽证明与摘要-正文夸大审计（`verify_provenance.py`、`evidence_prover.py`）**  
+   - `verify_provenance.py` 对照 `paragraph_map.json` 逐条校验 `source_document_id`、`paragraph_id`、`minimal_evidence` 落地度与 `reported` 数值（支持科学计数法与 APA 小数，跳过 References 误匹配），写入精确 `char_span`、同文档 `method_anchors` 与三层 `trust_tier`。
+   - `evidence_prover.py` 为每条断言生成 `[S_subject, O_object, N_numerics, H_caveat_preserved]` 四槽充分性证明（`sufficiency_proof`），在保留原始限定词的前提下自动裁剪超过 350 字符的臃肿引文并刷新 `char_span`，同时输出 `scope_shrinkage_audit`、跨章节 `abstract_vs_results_audit` 与分层抽检清单 `sampling_audit`。
 
 5. **论证骨架重构、去重分组与冲突聚合（`dedup_merge.py`、`build_argument_graph.py`）**  
    - `dedup_merge.py` 剥离样本量与自由度元数据后识别摘要与正文间的近重复条目，在拒绝合并相反极性的前提下标注 `primary` 与 `duplicate_merged`，保留全部成员。
    - `build_argument_graph.py` 依据 `discourse_role`（`research_gap`、`prior_claim`、`hypothesis`、`method_design`、`empirical_finding`、`inference`、`limitation`）结合显式 `links` 与保守同文档语义连接，重建论文级 `argument_graph` 与 Mermaid 流程图，并自动检出缺乏实证支撑的孤立推论（`orphan_inferences`）与未关联局限（`unlinked_limitations`）。
    - 同时生成 `conflict_clusters`，将内部主张-证据冲突、当前发现与前人引述的矛盾、不同边界条件下的结论分歧及方法论批判聚合展示，保留双方 `claim_scope` 与 `trust_tier`。
 
-6. **结果组装、五类产物导出与校验（`assemble_result.py`、`export_nanopub.py`、`validate_result.py`）**  
-   `assemble_result.py` 生成覆盖全部 `output_contract` 字段的 `/app/output/result.json`，随后 `export_nanopub.py` 确定性输出五份产物：
-   - `/app/output/nanopubs.jsonld`：W3C JSON-LD 1.1 四图格式（Head / assertion / provenance / pubinfo），包含 `epistemicProfile`、`charSpan`、`methodAnchors`、`trustTier`、`argumentGraphEdges` 与 `conflictClusters`；
-   - `/app/output/nanopubs.trig`：W3C RDF 1.1 TriG 命名图文件；
-   - `/app/output/nanopub_report.md`：分层审阅报告，内嵌论文论证 Mermaid 骨架、冲突簇总览、质量统计与待复核队列；
-   - `/app/output/nanopub_obsidian.md`：面向 Obsidian / Logseq 与 Zotero 的阅读笔记，带 YAML frontmatter、Mermaid 骨架、`[[概念双链]]`、按可信度分级的 Callout 卡片，以及可直接导入 Zotero 的 BibTeX 与 CSL-JSON 文献元数据；
-   - `/app/output/nanopubs.csv`：带字符偏移、方法锚点、范式与可信度分层的结构化表格。
+6. **结果组装、W3C Trusty-URI 防篡改导出与校验（`trusty_uri.py`、`assemble_result.py`、`export_nanopub.py`、`validate_result.py`）**  
+   `assemble_result.py` 为每条断言编译规范化内容寻址 W3C Trusty URI（`http://purl.org/np/RA<43字符>`），生成覆盖全部 `output_contract` 字段的 `/app/output/result.json` 并调用 `export_nanopub.py` 导出五份产物，随后由 `trusty_uri.py` 与 `validate_result.py` 对导出的 `nanopubs.jsonld` 重算全部 Trusty URI 验证零篡改：
+   - `/app/output/nanopubs.jsonld`：W3C JSON-LD 1.1 四图格式（以 Trusty URI 为 `@id`），包含 `trustyArtifactCode`、`sufficiencyProof`、`epistemicProfile`、`charSpan`、`methodAnchors`、`trustTier`、`argumentGraphEdges` 与 `conflictClusters`；
+   - `/app/output/nanopubs.trig`：W3C RDF 1.1 TriG 命名图文件（基于 Trusty URI）；
+   - `/app/output/nanopub_report.md`：分层审阅报告，内嵌 Trusty-URI 完整性徽章、7 项核验账本、Mermaid 论证骨架、主张收窄表、摘要-正文夸大审计表、分层抽检表与断言卡片；
+   - `/app/output/nanopub_obsidian.md`：面向 Obsidian / Logseq 与 Zotero 的阅读笔记，带 YAML frontmatter、Mermaid 骨架、`[[概念双链]]`、分级 Callout 卡片以及 BibTeX 与 CSL-JSON 文献元数据；
+   - `/app/output/nanopubs.csv`：带 `trusty_uri`、`sufficiency_score`、字符偏移、方法锚点与可信度分层的结构化表格。
 
 ### 运行环境与命令
 
@@ -106,23 +103,23 @@ Cross-paper quantitative pooling belongs to multi-document comparison workflows 
 
 ### Capabilities and Pipeline
 
-1. **Input Discovery and Native Paragraph Indexing (`discover_input.py`, `segment_paragraphs.py`)**  
-   Reads `case.json` and `task.md`, identifies authoritative `source_document_id` values and `output_contract` keys, and builds `/app/work/paragraph_map.json` while preserving native JATS XML IDs (`<p id>`, `<table-wrap id>`, `<fig id>`), nested JSON paragraph IDs, Markdown/text segments, and offline PDF text.
+1. **Input Discovery, Native Paragraph Indexing, and Candidate Mining (`discover_input.py`, `segment_paragraphs.py`, `mine_candidates.py`)**  
+   Reads `case.json` and `task.md`, identifies authoritative `source_document_id` values and `output_contract` keys, builds `/app/work/paragraph_map.json`, `corpus_outline.md`, `document_sources.json`, and `indexed_docs/`, and emits a stratified `/app/work/claim_candidates.md` tagging `QUANT`, `NULL/NEG`, `LIMIT`, `CITE`, and `[SPLIT]` multi-clause sentences.
 
 2. **Dual Authoring Paths and Cross-Disciplinary Paradigms (`assist_authoring.py`, `vocab/relation_types.yaml`)**  
    Write full nanopubs directly (sharded under `/app/work/nanopubs/*.json`) or record compact reading notes (`{claim, evidence, source_document_id, paragraph_id}` plus shared `source` metadata) and pass `--notes` so `assist_authoring.py` expands them into schema-ready assertions. Novel concepts without standard ontology entries are explicitly marked `unmapped_novel_term` in `ontology_alignment`. The 35-predicate vocabulary supports empirical studies as well as theoretical, methodological, and humanities scholarship (`argues_for`, `critiques`, `proposes_framework`, `reinterprets`, `demonstrates_limitation_of`, `contrasts_with`) via `assertion_paradigm`.
 
-3. **Nine Quality Checks and Epistemic Nuance Preservation (`quality_check.py`)**  
-   Independently evaluates `overbroad`, `insufficient_evidence`, `wrong_relation`, `subject_mixup`, `missing_source`, `compound_not_split`, `evidence_not_minimal`, `claim_evidence_conflict`, and `hedge_or_context_lost`, while populating `epistemic_profile` (modality strength, hedges, sample sizes, p-values, confidence intervals, effect sizes) and SHA-256 `content_hash`.
+3. **Compact Nine Quality Checks and Epistemic Nuance Preservation (`quality_check.py`)**  
+   Independently evaluates `overbroad`, `insufficient_evidence`, `wrong_relation`, `subject_mixup`, `missing_source`, `compound_not_split`, `evidence_not_minimal`, `claim_evidence_conflict`, and `hedge_or_context_lost`, storing only active hits (`hit == true`) plus `quality_checks_passed` alongside `epistemic_profile` and SHA-256 `content_hash`.
 
-4. **Character-Span Provenance, Methods Anchors, and Trust Tiers (`verify_provenance.py`)**  
-   Verifies `(source_document_id, paragraph_id)` ownership, `minimal_evidence` grounding, and reported numerics against `paragraph_map.json`, then attaches `provenance_detail` (`char_span`, `section`, same-document `method_anchors`) and assigns each assertion to `tier1_verified_direct`, `tier2_scoped_or_inferred`, or `tier3_flagged_review`.
+4. **Character-Span Provenance, Minimal-Sufficiency Proof, and Abstract-vs-Results Audit (`verify_provenance.py`, `evidence_prover.py`)**  
+   Verifies `(source_document_id, paragraph_id)` ownership, `minimal_evidence` grounding, and reported numerics (including scientific notation), attaches `char_span`, `method_anchors`, and `trust_tier`, proves 4-slot `[S, O, #, ~]` minimal sufficiency, auto-slices bloated quotes (>350 chars) while preserving caveats, and outputs `scope_shrinkage_audit`, `abstract_vs_results_audit`, and `sampling_audit`.
 
 5. **Argumentation Graph, Deduplication, and Conflict Clusters (`dedup_merge.py`, `build_argument_graph.py`)**  
    Groups Abstract/Results near-duplicates while retaining all members, reconstructs the paper-level `argument_graph` with Mermaid `flowchart TD`, flags `orphan_inferences` and `unlinked_limitations`, and aggregates internal or cross-claim contradictions into `conflict_clusters`.
 
-6. **Assembly, Five Exports, and Validation (`assemble_result.py`, `export_nanopub.py`, `validate_result.py`)**  
-   Writes `/app/output/result.json` covering all `output_contract` keys and exports `nanopubs.jsonld`, `nanopubs.trig`, `nanopub_report.md`, `nanopub_obsidian.md` (frontmatter, wikilinks, tiered callouts, Mermaid graph, BibTeX, and CSL-JSON), and `nanopubs.csv`, then validates `result.json` and `nanopubs.jsonld`.
+6. **Assembly, W3C Trusty-URI Exports, and Tamper Verification (`trusty_uri.py`, `assemble_result.py`, `export_nanopub.py`, `validate_result.py`)**  
+   Compiles canonical content-addressable W3C Trusty URIs (`http://purl.org/np/RA...`), writes compact `/app/output/result.json` covering all `output_contract` keys, exports `nanopubs.jsonld`, `nanopubs.trig`, `nanopub_report.md`, `nanopub_obsidian.md`, and `nanopubs.csv`, and immediately recomputes all exported Trusty URIs to prove zero post-export tampering.
 
 ### Runtime Commands
 

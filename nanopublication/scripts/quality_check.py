@@ -822,7 +822,13 @@ def check_claim_evidence_conflict(np: Dict[str, Any]) -> Dict[str, Any]:
 
     # Positive/reliable-effect claim vs non-significant evidence (only if evidence has no significant p <= 0.05 alongside p > 0.05)
     ns_p = has_nonsignificant_p_value(evidence)
-    has_sig_p = bool(re.search(r"\bp\s*(?:<|<=|=)\s*0?\.0(?:[0-4]\d*|50*\b)", evidence, re.I))
+    has_sig_p = bool(
+        re.search(
+            r"\bp\s*(?:<|<=|≤|=)\s*(?:0?\.0(?:[0-4]\d*|50*\b)|\d+(?:\.\d+)?\s*(?:[eE]\s*-\s*\d+|[x×*]\s*10(?:\s*\^?\s*-\s*\d+|[⁻][⁰¹²³⁴⁵⁶⁷⁸⁹]+)))",
+            evidence,
+            re.I,
+        )
+    )
     if _CLAIM_EFFECT_POS.search(author) and not _AUTHOR_NEGATED_EFFECT.search(author) and (_NS_POS.search(evidence) or (ns_p and not has_sig_p)):
         reasons.append(
             "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result"
@@ -988,7 +994,11 @@ def main() -> int:
                 str(item.get("author_claim") or ""),
                 str(item.get("minimal_evidence") or ""),
             )
-        item["quality_flags"] = evaluate_nanopub(item, vocab)
+        all_flags = evaluate_nanopub(item, vocab)
+        # Keep ONLY active hits (hit=True) in quality_flags to eliminate 9x false-flag boilerplate per nanopub!
+        hit_flags = [f for f in all_flags if isinstance(f, dict) and f.get("hit")]
+        item["quality_flags"] = hit_flags
+        item["quality_checks_passed"] = f"{len(all_flags) - len(hit_flags)}/{len(all_flags)}"
         checked.append(item)
 
     summary = summarize(checked)

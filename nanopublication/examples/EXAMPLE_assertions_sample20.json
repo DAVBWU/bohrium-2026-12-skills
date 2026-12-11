@@ -35,53 +35,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Paired contrast with test statistics is stated in Results.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_b055f1c2d363ed21a55c039b",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -101,7 +55,21 @@
             "Cohen’s d = 0.49"
           ]
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "2/3",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "numeric_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M",
+      "trusty_artifact_code": "RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np002",
@@ -135,53 +103,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Regression-out contrast reported with z and p in Results.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_7f6f14f266559ff42e69283f",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -199,7 +121,19 @@
             "Δ = 0.13"
           ]
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "5/5",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk",
+      "trusty_artifact_code": "RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np003",
@@ -233,53 +167,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Interaction test reported as non-significant in Results.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_afe9eab04092ee1a6bd76170",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -295,7 +183,21 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": false,
+        "N_numerics": "2/2",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "object_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0",
+      "trusty_artifact_code": "RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np004",
@@ -329,53 +231,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Numeric spillover cost and FDR failure are stated together.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_127b086ea5540352adde3f05",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -393,7 +249,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0",
+      "trusty_artifact_code": "RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np005",
@@ -432,46 +300,6 @@
           "code": "overbroad",
           "hit": true,
           "reason": "claim_overbroad=yes: Author claim uses 'eliminates' and 'every bilingual reader' while Results still show an object-relative cost in one bilingual group.; author_claim uses overbroad wording 'every' without a limiting condition in the claim; author_claim booster/absolute wording 'every' vs scoped evidence/claim_scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_4da62c3c3c07a9150893ca1a",
@@ -487,7 +315,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus",
+      "trusty_artifact_code": "RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np006",
@@ -521,53 +361,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Explicit citation sentence in Discussion.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_8a149a33844324a855c83c40",
       "discourse_role": "prior_claim",
       "assertion_paradigm": "empirical_triple",
@@ -581,7 +375,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ",
+      "trusty_artifact_code": "RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np007",
@@ -625,41 +431,6 @@
           "code": "insufficient_evidence",
           "hit": true,
           "reason": "confidence=insufficient; evidence/backed states measurement/data absence ('data are absent') so the author_claim is not supported"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_1bb9dd3784fdb977fd2f89a4",
@@ -679,7 +450,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "7/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY",
+      "trusty_artifact_code": "RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np008",
@@ -723,41 +506,6 @@
           "code": "insufficient_evidence",
           "hit": true,
           "reason": "confidence=insufficient; evidence/backed states measurement/data absence ('No EEG, MEG, or fMRI data were collected') so the author_claim is not supported"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_a7352aea35c9d890b2d263af",
@@ -773,7 +521,21 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "7/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": false,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "object_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A",
+      "trusty_artifact_code": "RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np009",
@@ -810,49 +572,9 @@
       "split_status": "compound",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
           "code": "compound_not_split",
           "hit": true,
           "reason": "split_status=compound; author_claim appears to join multiple independently verifiable findings"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_cc49dcba82372c9125d0aaec",
@@ -868,7 +590,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "2/2",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA",
+      "trusty_artifact_code": "RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np010",
@@ -904,49 +638,9 @@
       "confidence_rationale": "Evidence verb is increase, while the recorded relation_type is decreases.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
           "code": "wrong_relation",
           "hit": true,
           "reason": "polarity clash: evidence suggests up but relation_type maps to down"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_dfad1f54b2d3d1bde15df888",
@@ -962,7 +656,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY",
+      "trusty_artifact_code": "RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np011",
@@ -998,49 +704,9 @@
       "confidence_rationale": "The Results sentence reports Mandarin–English bilinguals; Spanish monolingual controls are not named in that evidence.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
           "code": "subject_mixup",
           "hit": true,
           "reason": "subject 'Spanish monolingual controls' conflicts with evidence entity 'Mandarin–English bilinguals'"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_7c86403474e0696be1443c2e",
@@ -1061,7 +727,21 @@
             "Cohen’s d = 0.49"
           ]
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": false,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "subject_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M",
+      "trusty_artifact_code": "RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np012",
@@ -1080,8 +760,8 @@
       "minimal_evidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49).",
       "evidence_type": "direct_evidence",
       "locator": {
-        "source_document_id": "",
-        "paragraph_id": "",
+        "source_document_id": "unreported",
+        "paragraph_id": "unreported",
         "page": "unreported",
         "figure_or_table": "Fig. 2",
         "formula_or_equation": "unreported"
@@ -1097,52 +777,12 @@
       "confidence_rationale": "Numeric contrast matches Results text, but source document id, paragraph id, and bibliographic fields are missing on this record.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
           "code": "missing_source",
           "hit": true,
           "reason": "locator.source_document_id missing; locator.paragraph_id missing; source.paper and source.identifier both missing/unreported"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
-      "content_hash": "np_sha256_48be36ead8f242d245113692",
+      "content_hash": "np_sha256_1baecfa7ca59282f214ad25d",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
       "epistemic_profile": {
@@ -1160,7 +800,19 @@
             "Cohen’s d = 0.49"
           ]
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak",
+      "trusty_artifact_code": "RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np013",
@@ -1204,41 +856,6 @@
           "code": "insufficient_evidence",
           "hit": true,
           "reason": "confidence=insufficient; evidence/backed states measurement/data absence ('neither claim is directly tested') so the author_claim is not supported"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_c11c12ce9a4a3e367230afcf",
@@ -1256,7 +873,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "7/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4",
+      "trusty_artifact_code": "RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np014",
@@ -1290,53 +919,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Numeric contrast stated in Abstract; overlaps the Results contrast.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_d3087bc9e4c524cfcc9d80f1",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -1352,7 +935,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "2/2",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls",
+      "trusty_artifact_code": "RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np015",
@@ -1388,49 +983,9 @@
       "confidence_rationale": "Author claim asserts a reliable change; evidence reports p = .27 non-significance.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
           "code": "claim_evidence_conflict",
           "hit": true,
           "reason": "author_claim asserts a reliable/significant change but minimal_evidence reports a non-significant result (p = 0.27)"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_a925129122b64febc4b8a200",
@@ -1448,7 +1003,21 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": false,
+        "N_numerics": "2/2",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "object_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y",
+      "trusty_artifact_code": "RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np016",
@@ -1484,49 +1053,14 @@
       "confidence_rationale": "A short Results quote would suffice; this Discussion passage packs additional claims.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
           "code": "insufficient_evidence",
           "hit": true,
           "reason": "evidence/backed states measurement/data absence ('data are absent') so the author_claim is not supported"
         },
         {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
           "code": "evidence_not_minimal",
           "hit": true,
           "reason": "minimal_evidence too long (701 chars / 90 words) for a minimal snippet"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_ecabc7cd5c3acf81ae233872",
@@ -1544,7 +1078,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "7/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "0/0",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAXRUs8OwxPNY8rkFhM0Hy-FLujA97OxsPGHHrpQ4BPMY",
+      "trusty_artifact_code": "RAXRUs8OwxPNY8rkFhM0Hy-FLujA97OxsPGHHrpQ4BPMY"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np017",
@@ -1578,53 +1124,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Stated in the paper fragment.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_133f76fc4a8af99143b030af",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -1638,7 +1138,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAWC4likawNmFnbIIl07S_QPlEEaLzEC72JaBRFpAsXJw",
+      "trusty_artifact_code": "RAWC4likawNmFnbIIl07S_QPlEEaLzEC72JaBRFpAsXJw"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np018",
@@ -1674,49 +1186,9 @@
       "confidence_rationale": "Stated in the paper fragment.",
       "quality_flags": [
         {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
           "code": "subject_mixup",
           "hit": true,
           "reason": "subject 'participant sample' conflicts with evidence entity 'Mandarin–English bilinguals'"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
         }
       ],
       "content_hash": "np_sha256_add535c9fa4e70056431ed0d",
@@ -1732,7 +1204,21 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "8/9",
+      "sufficiency_proof": {
+        "S_subject": false,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 0.75,
+        "missing_slots": [
+          "subject_ungrounded"
+        ],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAfY5XCUJFMixDyvRqk82uIqNGCTV2CqhjJM7pkr1TRXY",
+      "trusty_artifact_code": "RAfY5XCUJFMixDyvRqk82uIqNGCTV2CqhjJM7pkr1TRXY"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np019",
@@ -1766,53 +1252,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Stated in the paper fragment.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_056370aa16ed649305a7771f",
       "discourse_role": "method_design",
       "assertion_paradigm": "methodological_claim",
@@ -1826,7 +1266,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "1/1",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RAU0FbnaQRvwtdNW-7QPt9InAapVol43Q9aavDKyKK05Q",
+      "trusty_artifact_code": "RAU0FbnaQRvwtdNW-7QPt9InAapVol43Q9aavDKyKK05Q"
     },
     {
       "nanopub_id": "EXAMPLE-nanopub-002:np020",
@@ -1860,53 +1312,7 @@
       },
       "confidence": "reported",
       "confidence_rationale": "Stated in the paper fragment.",
-      "quality_flags": [
-        {
-          "code": "overbroad",
-          "hit": false,
-          "reason": "author_claim scope appears consistent with evidence_backed_claim/scope"
-        },
-        {
-          "code": "insufficient_evidence",
-          "hit": false,
-          "reason": "minimal_evidence present and does not state that required measurements are missing"
-        },
-        {
-          "code": "wrong_relation",
-          "hit": false,
-          "reason": "relation_type/direction consistent with vocab and evidence verbs"
-        },
-        {
-          "code": "subject_mixup",
-          "hit": false,
-          "reason": "subject appears consistent with evidence/evidence_backed_claim"
-        },
-        {
-          "code": "missing_source",
-          "hit": false,
-          "reason": "locator and source metadata present or explicitly partially filled"
-        },
-        {
-          "code": "compound_not_split",
-          "hit": false,
-          "reason": "assertion appears atomic (single verifiable finding)"
-        },
-        {
-          "code": "evidence_not_minimal",
-          "hit": false,
-          "reason": "minimal_evidence length and content look minimal"
-        },
-        {
-          "code": "claim_evidence_conflict",
-          "hit": false,
-          "reason": "author_claim and minimal_evidence do not show a clear content conflict"
-        },
-        {
-          "code": "hedge_or_context_lost",
-          "hit": false,
-          "reason": "hedging and key context qualifiers are preserved"
-        }
-      ],
+      "quality_flags": [],
       "content_hash": "np_sha256_5f05487f394a230a98d8f7c3",
       "discourse_role": "empirical_finding",
       "assertion_paradigm": "empirical_triple",
@@ -1922,7 +1328,19 @@
           "confidence_intervals": [],
           "effect_sizes": []
         }
-      }
+      },
+      "quality_checks_passed": "9/9",
+      "sufficiency_proof": {
+        "S_subject": true,
+        "O_object": true,
+        "N_numerics": "2/2",
+        "H_caveat_preserved": true,
+        "sufficiency_score": 1.0,
+        "missing_slots": [],
+        "minimality_ratio": null
+      },
+      "trusty_uri": "http://purl.org/np/RA-DOt5vHe1ONKVc0hEMYSeM254D6vfdwSqtoiBu1RIOA",
+      "trusty_artifact_code": "RA-DOt5vHe1ONKVc0hEMYSeM254D6vfdwSqtoiBu1RIOA"
     }
   ],
   "quality_summary": {
@@ -1939,5 +1357,6 @@
       "claim_evidence_conflict": 1,
       "hedge_or_context_lost": 0
     }
-  }
+  },
+  "schema_version": "3.0.0"
 }

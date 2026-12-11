@@ -1,52 +1,56 @@
-# 提交说明 — Nanopublication（阅读14｜微型出版物）
+# 提交说明 — Nanopublication 3.0（阅读14｜微型出版物）
 
 ## 好任务
 
-在真实科研阅读中，把论文结论转化为可机读、可核验的 Nanopublication 面临两类交织的难题：
+将科研论文中的结论转化为可机读、可核验的 Nanopublication，在真实阅读场景下普遍面临四类痛点：
 
-1. **抽取与语义失真**：论文结论常把多个实证结果、前人引述、实验条件与作者外推压缩在同一段中。直接用大模型摘要或松散三元组输出，容易出现复合句未拆细、丢失统计边界（如 `did not survive FDR`、`p = 0.34`、`in vitro`）、过度泛化（将局部样本发现写成普适结论），或编造不存在的段落编号与数字。
-2. **阅读与复用摩擦**：把论文切碎成孤立三元组会破坏整体论证结构；粗粒度定位迫使读者翻回原文核对实验设计；边读边查外部本体 URI 会打断心流；纯 RDF/TriG 对人类审阅不够友好，且传统生物医学模板难以适配方法论、理论建模与人文社科研究。
+1. **漏抽负结果与局限性**：单靠大模型通读长论文并自由抽取，注意力往往集中在摘要和显著阳性结果上，容易遗漏统计不显著（`p >= 0.05`）、未通过多重检验校正（`did not survive FDR`）、单中心或体外实验等边界条件，以及需要拆分的复合句。
+2. **证据摘录臃肿且缺少充分性证明**：很多流程仅检查引号是否存在于段落中，却放任整段粘贴，也不验证摘录是否真正覆盖了断言的主语、客体、全部数值和原始限定词。
+3. **跨章节夸大与语义漂移**：论文摘要常省略正文 Results/Limitations 中的样本局限或统计保留；传统输出又把大量 `hit: false` 占位项与空字段重复写入每条记录，既拉高生成 token 负担，又稀释审阅信噪比。
+4. **缺少密码学防篡改校验与跨学科复用**：常见示例仅拼接本地 `urn:` 字符串而非真实内容寻址标识符，导出后一旦文本被误改无法自动发现；同时，纯 RDF 格式不便于日常阅读与文献管理软件消费。
 
-因此，本作品聚焦构建一套**离线、零第三方依赖、全链路确定性核验**的 Nanopublication 抽取、质量审计与多格式导出 Skill，让每条断言做到“拆得细、对得上、追得回、读得懂”。
+围绕上述问题，本作品构建了**离线、零第三方依赖的 Nanopublication 3.0 Skill**，将“预抽取候选挖掘—最小充分证据证明—摘要/正文夸大对照—W3C Trusty-URI 加密校验”集成到一条确定性流水线中。
 
 ## 好作品
 
-本作品（`conditional-verifiable-assertions-quality-checks`，v2.1.0）仅依赖 Python 3 标准库，核心结构与工作流如下：
+本作品（`conditional-verifiable-assertions-quality-checks`，v3.0.0）仅使用 Python 3 标准库，包含四个核心设计：
 
-- **合同先行与精简草案自动水合（`discover_input.py`、`segment_paragraphs.py`、`assist_authoring.py`）**：
-  - 自动解析 `/input/case.json` 生成 `contract_checklist.json`，保障所有 `output_contract` 必填键可追踪且不空缺。
-  - 按阅读顺序切分多栏 PDF / JATS XML / Markdown / JSON，自动生成阅读导航 `corpus_outline.md` 与按 `source_document_id` 严格隔离的文献元数据 `document_sources.json`。
-  - 写作阶段仅需输出 11 个核心字段（或使用 `--notes` 轻量阅读笔记），由 `assist_authoring.py` 自动水合来源元数据、页码、35 项受控关系同义词映射（保留 `raw_relation_type`）、话语角色与语气画像，大幅降低长文输出 token 消耗与 Schema 校验返工。
-- **九项确定性质量核查与防误报边界（`quality_check.py`、`rules/quality_checks.yaml`）**：
-  - 独立复核 `overbroad`、`insufficient_evidence`、`wrong_relation`、`subject_mixup`、`missing_source`、`compound_not_split`、`evidence_not_minimal`、`claim_evidence_conflict` 及 `hedge_or_context_lost`。
-  - 针对真实科研语料做了精细化防误报约束：区分常规医学术语（如 `wound healing`）与夸大宣称（`completely heals`），区分队列计数（`All 48 patients`、`never-smokers`）与全称泛化，区分药物类别名词（`inhibitors`/`blockers`）与极性动词，并支持任意数值 `p > 0.05`、同单位剂量冲突（如 `50 mg` vs `10 mg`）及 `in vitro` 混作临床人群检测。
-- **字符级原文溯源、方法段锚定与三层可信度分级（`verify_provenance.py`）**：
-  - 逐条校验 `(source_document_id, paragraph_id)` 归属与 `minimal_evidence` 原文精确字符偏移（`char_span`），自动挂载同文档方法/样本段落作为 `method_anchors`，对来自同文档 Methods 段的样本量数字给出非降级提示（`numeric_from_other_paragraph`），对跨文档错引或编造数字则直接报错并降级至 `tier3_flagged_review`。
-- **论证骨架、冲突簇与七项核验账本（`dedup_merge.py`、`build_argument_graph.py`、`assemble_result.py`、`export_nanopub.py`）**：
-  - 近重复断言保留全部成员并标注主/副角色；自动重建论文 `argument_graph`（Mermaid 流程图、`orphan_inferences`、`unlinked_limitations`）与去噪后的 `conflict_clusters`。
-  - `result.json` 顶部嵌入 7 项确定性核验账本（`verification`），并同步导出 W3C 四图 `nanopubs.jsonld`、RDF `nanopubs.trig`、含全层级可核验卡片的 `nanopub_report.md`、可直接导入 Obsidian/Zotero 的 `nanopub_obsidian.md` 以及 `nanopubs.csv`。
+- **预抽取候选断言与复合句挖掘（`mine_candidates.py`、`segment_paragraphs.py`、`discover_input.py`）**：
+  - 合同先行解析 `/input/case.json` 生成 `contract_checklist.json`，并对双栏 PDF / JATS XML / Markdown / JSON 按阅读顺序分段，输出精简大纲 `corpus_outline.md`、按文档隔离的 `document_sources.json` 与纯文本视图 `indexed_docs/`。
+  - 在模型抽取之前，由 `mine_candidates.py` 扫描全文生成分层精简索引 `claim_candidates.md`（<= 5 KB），对高信息密度句子自动标注 `QUANT`（定量统计）、`NULL/NEG`（阴性/无显著差异）、`LIMIT`（局限与适用边界）、`CITE`（前人引述）与 `[SPLIT]`（需拆分的复合句），引导模型不遗漏关键负结果与限定条件。
+- **最小充分证据四槽证明、自动裁剪与夸大对照（`evidence_prover.py`）**：
+  - **四槽证明 `[S, O, #, ~]`**：逐条检查主语实体（`S_subject`）、客体/结局（`O_object`）、全部报告数值（`N_numerics`，支持科学计数法与同文档 Methods 段落锚定）以及原始限定/否定词保留（`H_caveat_preserved`），输出 `sufficiency_score`（0.0–1.0）与缺失槽位。
+  - **超长引文自动裁剪**：对超过 350 字符的臃肿摘录，在严格保留所有原始限定词与统计值的前提下，自动裁剪为原段内最短的连续逐字句跨度并同步更新精确 `char_span`。
+  - **主张收窄差值与摘要-正文夸大审计**：自动对比 `author_claim` 与 `evidence_backed_claim`，提炼恢复出的样本量、人群/模型、统计与剂量边界（`scope_shrinkage_audit`）；跨章节配对同文摘要与正文/局限断言，自动检出摘要省略正文 `p >= 0.05` / `in vitro` / `pilot` 限定条件的 `abstract_overclaim_vs_results` 风险，并生成分层抽检清单 `sampling_audit`（<= 15 条）。
+- **零冗余九项质量核查与字符级溯源（`quality_check.py`、`verify_provenance.py`）**：
+  - 独立复核 9 项质量旗标（`overbroad`、`insufficient_evidence`、`wrong_relation`、`subject_mixup`、`missing_source`、`compound_not_split`、`evidence_not_minimal`、`claim_evidence_conflict`、`hedge_or_context_lost`），仅在 `result.json` 中存储命中的告警条目并附带 `quality_checks_passed`（如 `9/9`），剔除每条记录中重复的 `hit: false` 样板，并结合 `write_json_smart` 按体量自适应紧凑序列化。
+  - 逐条校验 `(source_document_id, paragraph_id)`、`char_span` 与科学计数法/APA 小数落地情况（跳过 References 误匹配），自动挂载同文档 `method_anchors` 并分配三层 `trust_tier`。
+- **W3C Trusty-URI 内容寻址编译与防篡改校验（`trusty_uri.py`、`export_nanopub.py`、`assemble_result.py`、`validate_result.py`）**：
+  - 对规范化排序后的 Assertion + Provenance + PublicationInfo 三图内容计算真实 SHA-256 Base64URL 构件码（`http://purl.org/np/RA<43字符>`），写入 `result.json`、W3C 四图 `nanopubs.jsonld`、RDF `nanopubs.trig` 与 `nanopubs.csv`。
+  - 导出后由 `verify_jsonld_trusty_uris()` 与 `validate_result.py` 立即重算全部 Trusty URI，三图核心字段任何单字符篡改都会在 7 项核验账本与校验报告中直接报错。同步导出含论证 Mermaid 图、主张收窄表、摘要-正文审计表与分层抽检表的 `nanopub_report.md`，以及含双链与 BibTeX/CSL-JSON 的 `nanopub_obsidian.md`。
 
 ## 好效果
 
 ### 与基础 Agent 的能力对照
 
-| 维度 | 基础 Agent（无 Skill） | 加载本 Skill 后 |
+| 维度 | 基础 Agent（无 Skill） | 加载 Nanopublication 3.0 后 |
 |---|---|---|
-| 断言粒度与边界保留 | 易合并多个结论，常丢失 `in vitro` / 未通过 FDR 等限定词 | 强制单断言拆分，双栏区分 `author_claim` 与 `evidence_backed_claim`，9 项质量核查自动标出失真 |
-| 溯源与防幻觉 | 段落号与数值无程序复核，易出现跨文档错引或数字漂移 | `verify_provenance.py` 核对原段 `char_span`、数值落地与 `method_anchors`，输出三层 `trust_tier` |
-| 结构化与下游复用 | 字段命名与关系词不统一，难直接入库或导入阅读软件 | 35 项跨学科受控词表 + `validate_result.py` 校验 + 5 类标准导出（W3C JSON-LD / TriG / Markdown / Obsidian+Zotero / CSV） |
-| 异常与边界处理 | 遇扫描版 PDF 或缺失数据时易推测补全 | 显式记录 `parse_status`、`case_status`、标准异常码与 `uncertainty`，绝不伪造缺失数值 |
+| 覆盖率与负结果保留 | 易偏重阳性结论，常漏抽 `p >= 0.05` 阴性结果与局限边界 | `mine_candidates.py` 预标 `QUANT`/`NULL/NEG`/`LIMIT`/`[SPLIT]`，提醒全面拆分与覆盖 |
+| 证据最小性与充分性 | 常摘录整段文字或丢失限定词，缺少量化检验 | `evidence_prover.py` 自动裁剪 >350 字引文并给出 `[S/O/#/~]` 四槽充分性证明与 `scope_shrinkage_audit` |
+| 跨章节一致性与溯源 | 摘要与正文口径差异、跨文档错引与编造数字难自动发现 | 自动检出 `abstract_overclaim_vs_results`，`verify_provenance.py` 核查原段 `char_span`、科学计数法与 `method_anchors` |
+| 可验证交付与结构复用 | 缺少防篡改标识，JSON 冗余或格式不统一 | 真实 W3C Trusty URI (`http://purl.org/np/RA...`) 导出后自动校验防篡改；输出精简 `result.json` 与 5 类标准导出 |
 
-### 本地可复现回归与三路合成消融对照（非平台官方隐藏集得分）
+### 本地可复现回归、三路合成消融与 3.0 能力探针（非平台官方隐藏集得分）
 
-在仓库自带的回归套件与离线合成评测集（`benchmark/benchmark_assertions_20.json` 与 `benchmark/evaluation_questions.json`，含 6 条真实语料防误报陷阱 + 14 条覆盖全部九类质量缺陷与溯源幻觉的标注样例）上，执行 `python3 -B scripts/self_test.py` 与 `python3 -B scripts/eval_benchmark.py` 可直接复现以下三路消融指标：
+在仓库自带的回归套件与离线合成评测集（`benchmark/benchmark_assertions_20.json` 与 `benchmark/evaluation_questions.json`）上，执行 `python3 -B scripts/self_test.py` 与 `python3 -B scripts/eval_benchmark.py` 可直接复现以下结果：
 
-| 本地合成评测条件 | 质量告警 Precision | 质量告警 Recall | 质量告警 F1 | 正常语料陷阱误报率 | 溯源异常拦截率 | `char_span` 原文定位率 | W3C 四图导出 |
+| 本地合成评测条件 | 质量告警 Precision | 质量告警 Recall | 质量告警 F1 | 正常语料陷阱误报率 | 溯源异常拦截率 | `char_span` 原文定位率 | W3C Trusty-URI 防篡改校验 |
 |---|---:|---:|---:|---:|---:|---:|:---:|
 | 未核查基线（无规则/溯源） | `0.00` | `0.00` | `0.00` | `0.00` | `0.00` | `0.00` | 否 |
 | 朴素无防误报规则基线 | `0.65` | `0.73` | `0.69` | `42.86%` | `0.00` | `0.00` | 否 |
-| 本 Skill v2.1 全链路 | **`1.00`** | **`1.00`** | **`1.00`** | **`0.00%`** | **`1.00`** | **`1.00`** | **是** |
+| 本 Skill v3.0 全链路 | **`1.00`** | **`1.00`** | **`1.00`** | **`0.00%`** | **`1.00`** | **`1.00`** | **是（篡改 1 字符即拦截）** |
 
-- **自动化回归测试**：`scripts/self_test.py` 全部 **17/17** 用例通过（覆盖 Schema 契约透传与重跑刷新、JATS XML / 双栏 PDF 排序与断行 `char_span`、APA `.001` 小数与生物医学编号识别、9 项质量核查与防误报陷阱、精简草案与 `--notes` 自动水合、去重、论证图、跨学科人文范式与五类导出）。
+- **Nanopublication 3.0 四项实时探针（`eval_benchmark.py`）**：候选挖掘、超长引文自动裁剪并保持充分性、W3C Trusty-URI 导出校验与单字符篡改拦截、摘要-正文夸大检出四项全部通过。
+- **自动化回归测试**：`scripts/self_test.py` 全部 **19/19** 用例通过（覆盖契约透传、JATS XML / 双栏 PDF 排序、纯中文去重与分句、9 项防误报质量核查、候选挖掘、两阶段裁剪与四槽充分性证明、主张收窄差值、摘要-正文夸大审计、Trusty-URI 防篡改校验及五类导出）。
 
-> 正式隐藏案例的对比评测得分由平台统一运行官方 Harness 生成；仓库内另提供 `README.md`、`config/pipeline_config.yaml`、`docs/decomposition_guide.md`、`field_dictionary.yaml`、`benchmark/` 题集与脚本，便于直接复用与二次扩展。
+> 正式隐藏案例的对比评测得分由平台统一运行官方 Harness 生成；仓库内另附 `README.md`、`USAGE.md`、`config/pipeline_config.yaml`、`docs/decomposition_guide.md`、`field_dictionary.yaml` 与完整 `examples/`，便于复现与扩展。

@@ -21,6 +21,7 @@ from common import (
     read_text,
     write_json,
 )
+from mine_candidates import write_candidates_artifacts
 
 TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".html", ".tex", ".csv", ".tsv"}
 
@@ -493,9 +494,17 @@ def _extract_doc_bibliographic_meta(doc_id: str, doc_rec: Dict[str, Any]) -> Dic
         try:
             obj = read_json(sp)
             if isinstance(obj, dict):
+                # Check multi-doc JSON array first for per-document metadata matching doc_id
+                target_obj: Dict[str, Any] = obj
+                for lk in ("documents", "papers", "articles", "sources"):
+                    if isinstance(obj.get(lk), list):
+                        for d in obj[lk]:
+                            if isinstance(d, dict) and str(d.get("source_document_id") or d.get("source_id") or d.get("doc_id") or d.get("id") or "") == doc_id:
+                                target_obj = d
+                                break
                 for k, tk in (("title", "paper"), ("paper", "paper"), ("authors", "authors"), ("year", "year"), ("version", "version"), ("doi", "identifier"), ("identifier", "identifier")):
-                    if obj.get(k) and meta[tk] == "unreported":
-                        meta[tk] = str(obj[k]) if not isinstance(obj[k], list) else "; ".join(str(x) for x in obj[k])
+                    if target_obj.get(k) and meta[tk] == "unreported":
+                        meta[tk] = str(target_obj[k]) if not isinstance(target_obj[k], list) else "; ".join(str(x) for x in target_obj[k])
         except Exception:
             pass
     elif sp.is_file() and sp.suffix.lower() == ".xml":
@@ -624,10 +633,17 @@ def build_map_payload(
 
 def write_indexed_docs(documents: Dict[str, Any], work_dir: Path) -> Path:
     """Emit clean per-doc indexed_docs/<doc_id>.txt with exact [§pid] tags (section/page outside brackets)."""
+    import hashlib
     idx_dir = ensure_dir(work_dir / "indexed_docs")
     for doc_id, rec in documents.items():
         paras = rec.get("paragraphs") or []
-        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", str(doc_id)) + ".txt"
+        raw_id = str(doc_id)
+        safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_id).strip("_") or "doc"
+        if safe_stem != raw_id:
+            suffix = hashlib.sha1(raw_id.encode("utf-8")).hexdigest()[:6]
+            safe = f"{safe_stem}_{suffix}.txt"
+        else:
+            safe = f"{safe_stem}.txt"
         lines = [f"# Document: {doc_id} ({len(paras)} paragraphs)", ""]
         for p in paras:
             pid = str(p.get("paragraph_id") or "")
@@ -665,17 +681,35 @@ def ingest_extracted_text(map_path: Path, doc_id: str, text_path: Path) -> Dict[
         pages = [(i + 1, pg.strip()) for i, pg in enumerate(raw.split("\x0c")) if pg.strip()]
         paras = _pages_to_paragraphs(doc_id, pages, str(text_path), "ingested_text")
     else:
-        paras = [
-            {
-                "paragraph_id": f"{doc_id}:p{i:03d}",
-                "text": p,
+        paras = []
+        cur_sec: Optional[str] = None
+        seq = 0
+        for chunk in split_paragraphs(raw):
+            first_line = chunk.splitlines()[0].strip()
+            m_h = re.match(r"^#{1,4}\s+(.+)$", first_line)
+            if m_h:
+                cur_sec = m_h.group(1).strip()
+                if len(chunk.splitlines()) == 1:
+                    continue
+            elif len(first_line) <= 60 and re.match(
+                r"^(?:\d+\.?\s+)?(?:Abstract|Introduction|Background|Methods?|Materials?\s+and\s+Methods?|Results?|Discussion|Limitations?|Conclusions?|References|摘要|引言|方法|结果|讨论|局限性|结论|参考文献)\b",
+                first_line,
+                re.I,
+            ) and len(chunk.splitlines()) == 1:
+                cur_sec = first_line
+                continue
+            seq += 1
+            rec_p: Dict[str, Any] = {
+                "paragraph_id": f"{doc_id}:p{seq:03d}",
+                "text": chunk,
                 "page": "unreported",
                 "figure_or_table": "unreported",
                 "source_path": str(text_path),
                 "source": "ingested_text",
             }
-            for i, p in enumerate(split_paragraphs(raw), start=1)
-        ]
+            if cur_sec:
+                rec_p["section"] = cur_sec
+            paras.append(rec_p)
 
     documents[doc_id] = {
         "source_document_id": doc_id,
@@ -714,11 +748,13 @@ def main() -> int:
         outline_path = args.work_dir / "corpus_outline.md"
         outline_path.write_text(_build_corpus_outline(payload["documents"], doc_sources), encoding="utf-8")
         write_indexed_docs(payload["documents"], args.work_dir)
+        cand_md, _, _ = write_candidates_artifacts(payload, args.work_dir)
         print(
             json.dumps(
                 {
                     "wrote": str(out_path),
                     "corpus_outline": str(outline_path),
+                    "claim_candidates": str(cand_md),
                     "document_sources": str(ds_path),
                     "mode": "ingest_text",
                     "source_document_id": doc_id,
@@ -791,10 +827,11 @@ def main() -> int:
     if manifest_path.exists():
         try:
             m_disc = read_json(manifest_path)
-            cp = (m_disc.get("case_summary") or {}).get("case_path")
+            cs_m = m_disc.get("case_summary") or {}
+            cp = cs_m.get("primary_case") or cs_m.get("case_path")
             if cp:
                 meta_cands.append(Path(cp))
-            for mp in (m_disc.get("metadata_files") or []):
+            for mp in (m_disc.get("metadata") or m_disc.get("metadata_files") or []):
                 if isinstance(mp, dict) and mp.get("path"):
                     meta_cands.append(Path(mp["path"]))
         except Exception:
@@ -818,12 +855,15 @@ def main() -> int:
     outline_path = args.work_dir / "corpus_outline.md"
     outline_path.write_text(_build_corpus_outline(documents, doc_sources), encoding="utf-8")
     write_indexed_docs(documents, args.work_dir)
+    cand_md, _, mined_info = write_candidates_artifacts(payload, args.work_dir)
 
     print(
         json.dumps(
             {
                 "wrote": str(out_path),
                 "corpus_outline": str(outline_path),
+                "claim_candidates": str(cand_md),
+                "n_claim_candidates": mined_info["n_selected"],
                 "document_sources": str(args.work_dir / "document_sources.json"),
                 "n_documents": len(documents),
                 "document_ids": sorted(documents.keys()),

@@ -19,8 +19,11 @@ import build_argument_graph  # noqa: E402
 import common  # noqa: E402
 import dedup_merge  # noqa: E402
 import discover_input  # noqa: E402
+import evidence_prover  # noqa: E402
 import export_nanopub  # noqa: E402
+import mine_candidates  # noqa: E402
 import quality_check  # noqa: E402
+import trusty_uri  # noqa: E402
 import validate_result  # noqa: E402
 import verify_provenance  # noqa: E402
 
@@ -1168,6 +1171,395 @@ class TestNanopubSkill(unittest.TestCase):
             # Check report has ZERO broken '- **[boundary]** —' lines
             rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
             self.assertNotIn("**[boundary]** —", rep_md)
+
+    def test_18_nanopub3_candidates_prover_trusty_and_abstract_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "input"
+            work_dir = Path(td) / "work"
+            out_dir = Path(td) / "out"
+            in_dir.mkdir()
+            (in_dir / "case.json").write_text(
+                json.dumps(
+                    {
+                        "case_id": "NP-V3-18",
+                        "documents": [{"source_document_id": "DOCV3", "path": "paper.md"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            bloated_para = (
+                "Background measurements were calibrated daily at room temperature using standard reference buffers across three replicate runs. "
+                "Control wells remained stable throughout the 72-hour incubation window without observable drift or contamination. "
+                "In this in vitro pilot study (n = 36), Agent V decreased cytokine TNF-alpha by 28% (p = 0.004), although secondary biomarker CRP did not reach statistical significance (p = 0.24). "
+                "Additional supplementary wash cycles were logged in the electronic notebook for archival completeness."
+            )
+            (in_dir / "paper.md").write_text(
+                "# Nanopub 3.0 Synthetic Verification Paper\n\n"
+                "Authors: A. Researcher; B. Auditor (2026). DOI: 10.1000/np3.2026.18\n\n"
+                "## Abstract\n\n"
+                "Agent V markedly decreased cytokine TNF-alpha and secondary biomarker CRP across tested assays.\n\n"
+                "## Methods\n\n"
+                "Thirty-six samples (n = 36) were randomized into Agent V or vehicle control in an in vitro pilot protocol at 1.5e-4 M.\n\n"
+                "## Results\n\n"
+                f"{bloated_para}\n\n"
+                "## Limitations\n\n"
+                "This single-center in vitro pilot study cannot establish clinical efficacy in human patients.\n",
+                encoding="utf-8",
+            )
+            p1 = _run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p1.returncode, 0, p1.stderr)
+            p2 = _run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(work_dir)])
+            self.assertEqual(p2.returncode, 0, p2.stderr)
+
+            # 1. Pre-extraction claim candidate miner emitted claim_candidates.md & .json with QUANT/NULL/LIMIT/[SPLIT]
+            self.assertTrue((work_dir / "claim_candidates.md").exists())
+            self.assertTrue((work_dir / "claim_candidates.json").exists())
+            cand_md = (work_dir / "claim_candidates.md").read_text(encoding="utf-8")
+            self.assertIn("QUANT", cand_md)
+            self.assertIn("NULL/NEG", cand_md)
+            self.assertIn("LIMIT", cand_md)
+
+            pmap = common.read_json(work_dir / "paragraph_map.json")
+            doc_paras = pmap["by_document"]["DOCV3"]
+            pid_abs = next(pid for pid, rec in doc_paras.items() if "Abstract" in str(rec.get("section") or ""))
+            pid_res = next(pid for pid, rec in doc_paras.items() if "cytokine TNF-alpha by 28%" in rec["text"])
+            pid_lim = next(pid for pid, rec in doc_paras.items() if "cannot establish clinical efficacy" in rec["text"])
+
+            draft = {
+                "case_id": "NP-V3-18",
+                "nanopubs": [
+                    {
+                        "nanopub_id": "NP-V3-18:np001",
+                        "author_claim": "Agent V markedly decreased cytokine TNF-alpha and secondary biomarker CRP.",
+                        "evidence_backed_claim": "In an in vitro pilot study (n = 36), Agent V decreased TNF-alpha by 28% (p = 0.004), while CRP change was not significant (p = 0.24).",
+                        "claim_scope": "in vitro pilot study (n = 36)",
+                        "claim_overbroad": {"value": "yes", "reason": "Abstract omits in vitro pilot boundary and non-significant CRP p = 0.24."},
+                        "subject": "Agent V",
+                        "relation_type": "decreases",
+                        "object": "secondary biomarker CRP",
+                        "minimal_evidence": "Agent V markedly decreased cytokine TNF-alpha and secondary biomarker CRP across tested assays.",
+                        "source_document_id": "DOCV3",
+                        "paragraph_id": pid_abs,
+                    },
+                    {
+                        "nanopub_id": "NP-V3-18:np002",
+                        "author_claim": "In this in vitro pilot study (n = 36), Agent V decreased cytokine TNF-alpha by 28% (p = 0.004) at 1.5e-4 M.",
+                        "evidence_backed_claim": "In this in vitro pilot study (n = 36), Agent V decreased cytokine TNF-alpha by 28% (p = 0.004) at 1.5e-4 M.",
+                        "claim_scope": "in vitro pilot study (n = 36), 1.5e-4 M",
+                        "claim_overbroad": {"value": "no", "reason": "Scoped to in vitro pilot study."},
+                        "subject": "Agent V",
+                        "relation_type": "decreases",
+                        "object": "cytokine TNF-alpha (-28%)",
+                        # Intentionally pass entire >450-char bloated paragraph to test auto-trimming!
+                        "minimal_evidence": bloated_para,
+                        "source_document_id": "DOCV3",
+                        "paragraph_id": pid_res,
+                    },
+                    {
+                        "nanopub_id": "NP-V3-18:np003",
+                        "author_claim": "Secondary biomarker CRP did not reach statistical significance (p = 0.24) in the in vitro pilot study.",
+                        "evidence_backed_claim": "Secondary biomarker CRP did not reach statistical significance (p = 0.24) in the in vitro pilot study.",
+                        "claim_scope": "in vitro pilot study (n = 36)",
+                        "claim_overbroad": {"value": "no", "reason": "Accurately preserves null result p = 0.24."},
+                        "subject": "Agent V",
+                        "relation_type": "compares",
+                        "object": "secondary biomarker CRP (p = 0.24, non-significant)",
+                        "minimal_evidence": "In this in vitro pilot study (n = 36), Agent V decreased cytokine TNF-alpha by 28% (p = 0.004), although secondary biomarker CRP did not reach statistical significance (p = 0.24).",
+                        "source_document_id": "DOCV3",
+                        "paragraph_id": pid_res,
+                    },
+                    {
+                        "nanopub_id": "NP-V3-18:np004",
+                        "author_claim": "This single-center in vitro pilot study cannot establish clinical efficacy in human patients.",
+                        "evidence_backed_claim": "Findings are bounded to a single-center in vitro pilot study and do not establish clinical efficacy.",
+                        "claim_scope": "single-center in vitro pilot study",
+                        "claim_overbroad": {"value": "no", "reason": "Explicit study limitation."},
+                        "subject": "single-center in vitro pilot study",
+                        "relation_type": "demonstrates_limitation_of",
+                        "object": "clinical efficacy in human patients",
+                        "minimal_evidence": "This single-center in vitro pilot study cannot establish clinical efficacy in human patients.",
+                        "source_document_id": "DOCV3",
+                        "paragraph_id": pid_lim,
+                    },
+                ],
+            }
+            draft_p = work_dir / "draft_v3.json"
+            draft_p.write_text(json.dumps(draft), encoding="utf-8")
+
+            p3 = _run_script(
+                "run_checks.py",
+                [
+                    "--nanopubs", str(draft_p),
+                    "--case", str(in_dir / "case.json"),
+                    "--work-dir", str(work_dir),
+                    "--output-dir", str(out_dir),
+                    "--status", "success",
+                    "--reason", "nanopub3_full_test",
+                ],
+            )
+            self.assertEqual(p3.returncode, 0, f"{p3.stdout}\n{p3.stderr}")
+            res = common.read_json(out_dir / "result.json")
+
+            # 2. Compact active-only quality_flags (zero hit:false boilerplate!)
+            for np_item in res["nanopubs"]:
+                self.assertTrue(all(f.get("hit") for f in np_item["quality_flags"]), np_item["quality_flags"])
+                self.assertIn("/9", np_item.get("quality_checks_passed", ""))
+                self.assertTrue(str(np_item.get("trusty_uri", "")).startswith("http://purl.org/np/RA"))
+
+            # 3. Bloated quote auto-trimmed to <=350 chars preserving exact verbatim char_span and caveats
+            np2 = next(x for x in res["nanopubs"] if x["nanopub_id"] == "NP-V3-18:np002")
+            self.assertLessEqual(len(np2["minimal_evidence"]), 350)
+            self.assertGreater(np2["sufficiency_proof"].get("auto_trimmed_from_chars", 0), 400)
+            s2, e2 = np2["provenance_detail"]["char_span"]
+            self.assertEqual(bloated_para[s2:e2], np2["minimal_evidence"])
+            self.assertEqual(np2["sufficiency_proof"]["sufficiency_score"], 1.0)
+
+            # 4. Scope shrinkage diff & Abstract-vs-Results overclaim audit & sampling audit
+            self.assertGreaterEqual(len(res.get("scope_shrinkage_audit") or []), 1)
+            self.assertGreaterEqual(len(res.get("abstract_vs_results_audit") or []), 1)
+            self.assertEqual(res["abstract_vs_results_audit"][0]["type"], "abstract_overclaim_vs_results")
+            self.assertGreaterEqual(len(res.get("sampling_audit") or []), 1)
+            self.assertTrue(all(str(sm.get("trusty_uri") or "").startswith("http://purl.org/np/RA") for sm in res["sampling_audit"]))
+
+            # 5. W3C Trusty-URI cryptographic integrity passes on clean export AND catches 1-char tamper!
+            self.assertTrue(res["trusty_uri_integrity"]["ok"])
+            self.assertEqual(res["trusty_uri_integrity"]["verified"], 4)
+            self.assertEqual(res["verification"]["passed_count"], 7)
+
+            jld_p = out_dir / "nanopubs.jsonld"
+            jld_obj = common.read_json(jld_p)
+            jld_obj["@graph"][1]["np:hasAssertion"]["local:evidenceBackedClaim"] += "!"
+            common.write_json(jld_p, jld_obj)
+            bad_ti = trusty_uri.verify_jsonld_trusty_uris(jld_p)
+            self.assertFalse(bad_ti["ok"])
+            self.assertEqual(len(bad_ti["tampered"]), 1)
+            val_errs = validate_result.validate_jsonld_export(jld_p, 4)
+            self.assertTrue(any(e.get("type") == "trusty_uri_tampered_or_mismatch" for e in val_errs))
+
+            # 6. Markdown report includes Trusty-URI integrity, scope shrinkage, abstract-vs-results, and sampling audit
+            rep_md = (out_dir / "nanopub_report.md").read_text(encoding="utf-8")
+            self.assertIn("W3C Trusty-URI Integrity", rep_md)
+            self.assertIn("Claim-Scope Shrinkage Calibration", rep_md)
+            self.assertIn("Abstract-vs-Results Overclaim Audit", rep_md)
+            self.assertIn("Stratified Spot-Check Sampling Audit", rep_md)
+            # P0-2 check: two-phase slice BEFORE quality_check leaves ZERO stale evidence_not_minimal flag on np2!
+            np2_codes = [f["code"] for f in np2["quality_flags"] if f.get("hit")]
+            self.assertNotIn("evidence_not_minimal", np2_codes)
+            self.assertEqual(np2["quality_checks_passed"], "9/9")
+            self.assertEqual(np2["trust_tier"], "tier2_scoped_or_inferred")
+
+    def test_19_pass3_cold_review_p0_p1_regressions(self) -> None:
+        vocab = common.load_relation_vocab()
+
+        # P0-1: Pure-CJK unrelated claims MUST NOT dedup-merge; near-identical CJK claims DO merge
+        cjk_a = {
+            "nanopub_id": "CJK:1",
+            "author_claim": "药物甲显著降低了患者血清炎症因子水平",
+            "subject": "药物甲",
+            "relation_type": "decreases",
+            "object": "血清炎症因子水平",
+            "claim_scope": "临床试验",
+            "confidence": "reported",
+            "locator": {"source_document_id": "D1", "paragraph_id": "p1"},
+        }
+        cjk_b = {
+            "nanopub_id": "CJK:2",
+            "author_claim": "完全不同的结论关于天文望远镜轨道参数",
+            "subject": "天文望远镜",
+            "relation_type": "reports",
+            "object": "轨道参数",
+            "claim_scope": "观测记录",
+            "confidence": "reported",
+            "locator": {"source_document_id": "D1", "paragraph_id": "p2"},
+        }
+        self.assertEqual(dedup_merge.choose_groups([cjk_a, cjk_b]), [])
+        self.assertEqual(dedup_merge.jaccard(set(), set()), 0.0)
+        cjk_dup = dict(cjk_a, nanopub_id="CJK:3", author_claim="药物甲显著降低了患者血清炎症因子水平（正文复述）")
+        self.assertEqual(len(dedup_merge.choose_groups([cjk_a, cjk_dup])), 1)
+
+        # P0-3: slice_minimal_evidence MUST NOT drop numeric empirical sentence for a 0-number 'pilot study' background sentence
+        tricky_para = (
+            "In this pilot study, baseline demographic data were collected for Drug X and TNF-alpha assays across participating labs. "
+            "Quality control calibrators were checked prior to each batch run according to standard SOP guidelines. "
+            "Samples were stored at minus eighty degrees until batch quantification was completed. "
+            "Drug X significantly decreased TNF-alpha by 28% (p = 0.004) compared with vehicle controls."
+        )
+        np_trim = {
+            "nanopub_id": "TRIM:1",
+            "subject": "Drug X",
+            "object": "TNF-alpha (-28%)",
+            "relation_type": "decreases",
+            "author_claim": "Drug X decreased TNF-alpha by 28% (p = 0.004).",
+            "evidence_backed_claim": "Drug X decreased TNF-alpha by 28% (p = 0.004).",
+            "claim_scope": "pilot study vs vehicle controls",
+            "minimal_evidence": tricky_para,
+        }
+        sl = evidence_prover.slice_minimal_evidence(np_trim, tricky_para, auto_trim=True)
+        self.assertTrue(sl["trimmed"])
+        self.assertIn("28%", np_trim["minimal_evidence"])
+        self.assertIn("0.004", np_trim["minimal_evidence"])
+        self.assertEqual(evidence_prover.prove_sufficiency(np_trim, tricky_para)["sufficiency_score"], 1.0)
+
+        # P0-4: Abbreviation-safe splitting (et al., Fig. 2, vs.) AND CJK punctuation splitting without spaces
+        abbr_text = "Park et al. (2024) reported a 62 ms penalty. See Fig. 2 for details. Compound A vs. Compound B reduced CRP by 18% (p = 0.003)."
+        abbr_sents = [s[2] for s in evidence_prover._split_sentence_spans(abbr_text)]
+        self.assertEqual(len(abbr_sents), 3, abbr_sents)
+        self.assertTrue(abbr_sents[0].startswith("Park et al. (2024)"))
+        self.assertTrue(abbr_sents[2].startswith("Compound A vs. Compound B"))
+
+        cjk_para = "本研究纳入60例患者。药物甲降低IL-6达28%（p = 0.004）。然而对照组无显著差异（p=0.27）。"
+        cjk_sents = [s[2] for s in evidence_prover._split_sentence_spans(cjk_para)]
+        self.assertEqual(len(cjk_sents), 3, cjk_sents)
+        cjk_mined = mine_candidates.mine_from_paragraph_map(
+            {"by_document": {"CN1": {"p1": {"section": "结果", "text": cjk_para}}}}
+        )
+        self.assertGreaterEqual(cjk_mined["n_selected"], 2)
+        self.assertIn("NULL/NEG", cjk_mined["tag_counts"])
+
+        # P0-5 & P1-5: normalize_draft_nanopubs preserves flat page/figure_or_table/formula_or_equation; expand_note maps synonyms
+        normed, _ = assist_authoring.normalize_draft_nanopubs(
+            [
+                {
+                    "nanopub_id": "LOC:1",
+                    "author_claim": "Drug X decreased CRP by 18%.",
+                    "minimal_evidence": "Drug X decreased CRP by 18%.",
+                    "source_document_id": "D1",
+                    "paragraph_id": "p1",
+                    "page": "4",
+                    "figure_or_table": "Fig. 2",
+                    "formula_or_equation": "Eq. 1",
+                }
+            ],
+            "LOC",
+            vocab,
+        )
+        self.assertEqual(normed[0]["locator"]["page"], "4")
+        self.assertEqual(normed[0]["locator"]["figure_or_table"], "Fig. 2")
+        self.assertEqual(normed[0]["locator"]["formula_or_equation"], "Eq. 1")
+        exp_n = assist_authoring.expand_note(
+            {"claim": "Factor A affects metric B.", "evidence": "Factor A lowered metric B.", "relation_type": "reduces", "source_document_id": "D1", "paragraph_id": "p1"},
+            1,
+            "SYN",
+            {},
+            vocab,
+        )
+        self.assertEqual(exp_n["relation_type"], "decreases")
+
+        # P0-6: p < 0.01 vs p = 0.003, negative numbers (-31%, r=-0.45), year 2024, derived |a-b|, and claim_scope 'mice'
+        pmap_p6 = {
+            "by_document": {
+                "D6": {
+                    "p1": {
+                        "section": "Results",
+                        "text": "In 2024 mouse model experiments, Drug K decreased IL-6 from 100 to 69 (31%, r = 0.45, p = 0.003), while CRP was unchanged (p = 0.24).",
+                    }
+                }
+            }
+        }
+        np_p6 = {
+            "nanopub_id": "P6:1",
+            "subject": "Drug K",
+            "object": "IL-6 (-31%)",
+            "relation_type": "decreases",
+            "author_claim": "In 2024, Drug K decreased IL-6 by -31% (r = -0.45, p < 0.01) in mice.",
+            "evidence_backed_claim": "In 2024, Drug K decreased IL-6 by -31% (r = -0.45, p < 0.01) in mice.",
+            "claim_scope": "mice; 2024 experiment",
+            "minimal_evidence": "In 2024 mouse model experiments, Drug K decreased IL-6 from 100 to 69 (31%, r = 0.45, p = 0.003), while CRP was unchanged (p = 0.24).",
+            "evidence_type": "direct_evidence",
+            "confidence": "reported",
+            "locator": {"source_document_id": "D6", "paragraph_id": "p1"},
+            "source": {"paper": "Mouse Study", "identifier": "10.1/m"},
+            "quality_flags": [],
+        }
+        pv_p6 = verify_provenance.verify([np_p6], pmap_p6)
+        self.assertTrue(pv_p6["ok"], pv_p6["issues"])
+        pr_p6 = evidence_prover.prove_sufficiency(np_p6, pmap_p6["by_document"]["D6"]["p1"]["text"])
+        self.assertEqual(pr_p6["sufficiency_score"], 1.0, pr_p6)
+        # P1-5: scientific notation p = 2.3e-5 prevents false claim_evidence_conflict alongside p = 0.24
+        np_sci = dict(
+            np_p6,
+            author_claim="Drug K significantly decreased IL-6 (p = 2.3e-5).",
+            minimal_evidence="Drug K significantly decreased IL-6 (p = 2.3e-5), while secondary CRP was p = 0.24.",
+        )
+        sci_hits = [f["code"] for f in quality_check.evaluate_nanopub(np_sci, vocab) if f["hit"]]
+        self.assertNotIn("claim_evidence_conflict", sci_hits)
+
+        # P1-1: Abstract IL-6 vs Results CRP (p = 0.24) MUST NOT falsely trigger abstract_overclaim_vs_results; Introduction :p001 is not Abstract
+        pmap_ab = {
+            "by_document": {
+                "D_AB": {
+                    "D_AB:p001": {"section": "Abstract", "text": "Compound K decreased serum IL-6 by 31%."},
+                    "D_AB:p002": {"section": "Results", "text": "Compound K had no significant effect on serum CRP (p = 0.24)."},
+                },
+                "D_IN": {
+                    "D_IN:p001": {"section": "Introduction", "text": "Drug Z targets pathway P."},
+                    "D_IN:p002": {"section": "Results", "text": "In vitro pilot testing of Drug Z on pathway P showed p = 0.30."},
+                },
+            }
+        }
+        nps_ab = [
+            {
+                "nanopub_id": "AB:1",
+                "subject": "Compound K",
+                "object": "serum IL-6 (-31%)",
+                "author_claim": "Compound K decreased serum IL-6 by 31%.",
+                "evidence_backed_claim": "Compound K decreased serum IL-6 by 31%.",
+                "locator": {"source_document_id": "D_AB", "paragraph_id": "D_AB:p001"},
+            },
+            {
+                "nanopub_id": "AB:2",
+                "subject": "Compound K",
+                "object": "serum CRP",
+                "author_claim": "Compound K had no significant effect on serum CRP (p = 0.24).",
+                "evidence_backed_claim": "Compound K had no significant effect on serum CRP (p = 0.24).",
+                "claim_scope": "p = 0.24",
+                "locator": {"source_document_id": "D_AB", "paragraph_id": "D_AB:p002"},
+            },
+            {
+                "nanopub_id": "IN:1",
+                "subject": "Drug Z",
+                "object": "pathway P",
+                "author_claim": "Drug Z targets pathway P.",
+                "evidence_backed_claim": "Drug Z targets pathway P.",
+                "locator": {"source_document_id": "D_IN", "paragraph_id": "D_IN:p001"},
+            },
+            {
+                "nanopub_id": "IN:2",
+                "subject": "Drug Z",
+                "object": "pathway P",
+                "author_claim": "In vitro pilot testing showed p = 0.30.",
+                "evidence_backed_claim": "In vitro pilot testing showed p = 0.30.",
+                "claim_scope": "in vitro pilot, p = 0.30",
+                "locator": {"source_document_id": "D_IN", "paragraph_id": "D_IN:p002"},
+            },
+        ]
+        self.assertEqual(evidence_prover.detect_abstract_vs_results_overclaims(nps_ab, pmap_ab), [])
+
+        # P1-2: Tampering result.json alone fails validate_result; tampering np:hasHead.@id or claimOverbroad fails verify_jsonld_trusty_uris
+        np_t = dict(np_p6)
+        t_uri, t_code = trusty_uri.compute_trusty_uri(np_t)
+        np_t["trusty_uri"] = t_uri
+        np_t["trusty_artifact_code"] = t_code
+        np_t["claim_overbroad"] = {"value": "no", "reason": "ok"}
+        np_t["statement_type"] = "own_finding"
+        np_t["relation_direction"] = "subject_to_object"
+        np_t["confidence_rationale"] = "Direct."
+        t_uri, t_code = trusty_uri.compute_trusty_uri(np_t)
+        np_t["trusty_uri"] = t_uri
+        np_t["trusty_artifact_code"] = t_code
+        # Mutate result.json field without recomputing trusty_uri -> validate_nanopub catches it!
+        np_tampered = dict(np_t, evidence_backed_claim="Tampered claim text.")
+        errs_t, _ = validate_result.validate_nanopub(np_tampered, 0, set(vocab["ids"]))
+        self.assertTrue(any(e.get("type") == "result_trusty_uri_mismatch" for e in errs_t), errs_t)
+
+        with tempfile.TemporaryDirectory() as td:
+            jld_p = Path(td) / "nanopubs.jsonld"
+            common.write_json(jld_p, export_nanopub.build_jsonld({"case_id": "T19", "nanopubs": [np_t]}))
+            self.assertTrue(trusty_uri.verify_jsonld_trusty_uris(jld_p)["ok"])
+            obj = common.read_json(jld_p)
+            obj["@graph"][0]["np:hasHead"]["@id"] = "http://evil.example/#Head"
+            common.write_json(jld_p, obj)
+            self.assertFalse(trusty_uri.verify_jsonld_trusty_uris(jld_p)["ok"])
 
 
 if __name__ == "__main__":

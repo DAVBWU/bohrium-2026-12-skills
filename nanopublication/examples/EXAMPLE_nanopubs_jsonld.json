@@ -81,24 +81,25 @@
   ],
   "@graph": [
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b",
+      "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np001",
+      "local:trustyArtifactCode": "RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M",
       "local:contentHash": "np_sha256_b055f1c2d363ed21a55c039b",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#Head",
+        "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#assertion"
+          "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#provenance"
+          "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#pubinfo"
+          "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#assertion",
+        "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -129,11 +130,10 @@
             ]
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#provenance",
+        "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -153,11 +153,20 @@
         "local:minimalEvidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Paired contrast with test statistics is stated in Results."
+        "local:confidenceRationale": "Paired contrast with test statistics is stated in Results.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "3/3",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.354
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np001:np_sha256_b055f1c2d363ed21a55c039b#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAnXQxf3lY3n3kJQpK1LaI9BDY7-XQUs_RCd49E_Rlt7M#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -171,24 +180,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f",
+      "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np002",
+      "local:trustyArtifactCode": "RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk",
       "local:contentHash": "np_sha256_7f6f14f266559ff42e69283f",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#Head",
+        "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#assertion"
+          "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#provenance"
+          "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#pubinfo"
+          "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#assertion",
+        "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -217,11 +227,10 @@
             ]
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#provenance",
+        "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -241,11 +250,20 @@
         "local:minimalEvidence": "Regression-out probability from that region increased from 0.18 (subject-relative) to 0.31 (object-relative), Δ = 0.13 (z = 2.88, p = .004).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Regression-out contrast reported with z and p in Results."
+        "local:confidenceRationale": "Regression-out contrast reported with z and p in Results.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "5/5",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.227
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np002:np_sha256_7f6f14f266559ff42e69283f#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAA5T9Ir3TGBNAWvoOPVHikEBST9IwDrtHlpOKmaJnOvk#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -255,24 +273,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170",
+      "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np003",
+      "local:trustyArtifactCode": "RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0",
       "local:contentHash": "np_sha256_afe9eab04092ee1a6bd76170",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#Head",
+        "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#assertion"
+          "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#provenance"
+          "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#pubinfo"
+          "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#assertion",
+        "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "audio preview of clause type",
@@ -299,11 +318,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#provenance",
+        "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -322,18 +340,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "The clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Interaction test reported as non-significant in Results."
+        "local:confidenceRationale": "Interaction test reported as non-significant in Results.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "2/2",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.199
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np003:np_sha256_afe9eab04092ee1a6bd76170#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAKou84TfMURi7VoB_jmgtxidfJ-tfBqqPbTLMC6xcCv0#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -343,24 +370,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05",
+      "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np004",
+      "local:trustyArtifactCode": "RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0",
       "local:contentHash": "np_sha256_127b086ea5540352adde3f05",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#Head",
+        "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#assertion"
+          "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#provenance"
+          "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#pubinfo"
+          "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#assertion",
+        "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -389,11 +417,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#provenance",
+        "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -412,18 +439,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "Total reading time on spillover regions showed a numerically smaller object-relative cost (24 ms) that did not survive FDR correction.",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Numeric spillover cost and FDR failure are stated together."
+        "local:confidenceRationale": "Numeric spillover cost and FDR failure are stated together.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "1/1",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.317
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np004:np_sha256_127b086ea5540352adde3f05#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RATQxUK801TGYIczAiYZlpJI_vjkw8PIYL6qJfu-mE7E0#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier2_scoped_or_inferred",
@@ -433,24 +469,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a",
+      "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np005",
+      "local:trustyArtifactCode": "RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus",
       "local:contentHash": "np_sha256_4da62c3c3c07a9150893ca1a",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#Head",
+        "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#assertion"
+          "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#provenance"
+          "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#pubinfo"
+          "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#assertion",
+        "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "dual-language experience",
@@ -475,11 +512,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#provenance",
+        "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -498,18 +534,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "The authors state that dual-language experience completely removes relative-clause difficulty for all bilingual readers; however, the present sample includes only Mandarin–English adults in one campus laboratory, and a reliable object-relative cost remained.",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "inferred",
-        "local:confidenceRationale": "Discussion wording is broader than the reported sample and residual cost."
+        "local:confidenceRationale": "Discussion wording is broader than the reported sample and residual cost.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.368
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np005:np_sha256_4da62c3c3c07a9150893ca1a#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAW81gG8z9b7uwlWqf5ZobyqFilQikTG0TNXxdH8W-zus#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -521,24 +566,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40",
+      "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np006",
+      "local:trustyArtifactCode": "RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ",
       "local:contentHash": "np_sha256_8a149a33844324a855c83c40",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#Head",
+        "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#assertion"
+          "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#provenance"
+          "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#pubinfo"
+          "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#assertion",
+        "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "prior_claim",
         "local:subject": "Park et al. Korean–English bilingual sample",
@@ -563,11 +609,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "citation_of_others"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#provenance",
+        "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -586,18 +631,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "Park et al. reported a 62 ms object-relative penalty in Korean–English bilinguals with a closely matched eye-tracking design (citation only; not re-analyzed here).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Explicit citation sentence in Discussion."
+        "local:confidenceRationale": "Explicit citation sentence in Discussion.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "1/1",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.233
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np006:np_sha256_8a149a33844324a855c83c40#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAGvIGuOJo9p-3xE3QVwX9pW3gn0xq4vnDyFgsdLW5miQ#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier2_scoped_or_inferred",
@@ -607,24 +661,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4",
+      "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np007",
+      "local:trustyArtifactCode": "RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY",
       "local:contentHash": "np_sha256_1bb9dd3784fdb977fd2f89a4",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#Head",
+        "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#assertion"
+          "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#provenance"
+          "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#pubinfo"
+          "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#assertion",
+        "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#assertion",
         "local:assertionParadigm": "theoretical_proposition",
         "local:discourseRole": "limitation",
         "local:subject": "continuous natural reading in classrooms",
@@ -653,11 +708,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "speculation"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#provenance",
+        "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -676,18 +730,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "Continuous natural reading in classrooms may further reduce the penalty, but classroom eye-tracking data are absent from this report.",
         "local:evidenceType": "inferred",
         "local:confidence": "insufficient",
-        "local:confidenceRationale": "The cited sentence states classroom eye-tracking data are absent."
+        "local:confidenceRationale": "The cited sentence states classroom eye-tracking data are absent.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.19
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np007:np_sha256_1bb9dd3784fdb977fd2f89a4#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAKcBtjdhEWWc-PEramnBc8-nVOnPncDXFCFrQkZ__sCY#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -700,24 +763,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af",
+      "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np008",
+      "local:trustyArtifactCode": "RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A",
       "local:contentHash": "np_sha256_a7352aea35c9d890b2d263af",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#Head",
+        "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#assertion"
+          "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#provenance"
+          "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#pubinfo"
+          "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#assertion",
+        "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "inference",
         "local:subject": "theta-band synchronization failure in left inferior frontal cortex",
@@ -742,11 +806,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#provenance",
+        "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -765,18 +828,29 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "No EEG, MEG, or fMRI data were collected in this study.",
         "local:evidenceType": "inferred",
         "local:confidence": "insufficient",
-        "local:confidenceRationale": "Results explicitly report absence of neural recordings needed for the causal claim."
+        "local:confidenceRationale": "Results explicitly report absence of neural recordings needed for the causal claim.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": false,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 0.75,
+          "missing_slots": [
+            "object_ungrounded"
+          ],
+          "minimality_ratio": 0.41
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np008:np_sha256_a7352aea35c9d890b2d263af#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAmnWQ5ayu4srD-Ol63XI4ZWFFyKhKN8xQsSE2-ucEl1A#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -789,24 +863,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec",
+      "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np009",
+      "local:trustyArtifactCode": "RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA",
       "local:contentHash": "np_sha256_cc49dcba82372c9125d0aaec",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#Head",
+        "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#assertion"
+          "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#provenance"
+          "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#pubinfo"
+          "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#assertion",
+        "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -831,11 +906,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#provenance",
+        "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -854,18 +928,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "Taken together, object-relative clauses increased go-past time by 86 ms and raised regression-out probability to 0.31 in the critical region under the laboratory protocol.",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Both quantities appear in the cited sentence, which still joins two independently testable outcomes."
+        "local:confidenceRationale": "Both quantities appear in the cited sentence, which still joins two independently testable outcomes.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "2/2",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 1.0
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np009:np_sha256_cc49dcba82372c9125d0aaec#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RA0tZQ-KfQOOHvZ1CeY7wbbfY4D1srOdlgvP9j-WjFqbA#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -877,24 +960,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888",
+      "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np010",
+      "local:trustyArtifactCode": "RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY",
       "local:contentHash": "np_sha256_dfad1f54b2d3d1bde15df888",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#Head",
+        "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#assertion"
+          "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#provenance"
+          "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#pubinfo"
+          "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#assertion",
+        "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -919,11 +1003,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#provenance",
+        "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -942,18 +1025,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "Object-relative clauses therefore increase go-past time and regression-out rate for Mandarin–English bilinguals under laboratory silent reading.",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Evidence verb is increase, while the recorded relation_type is decreases."
+        "local:confidenceRationale": "Evidence verb is increase, while the recorded relation_type is decreases.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.205
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np010:np_sha256_dfad1f54b2d3d1bde15df888#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAR7C3IZTuD4l3AxbUBbK3hxKNXOcxrd7RxOS0E-hULSY#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -965,24 +1057,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e",
+      "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np011",
+      "local:trustyArtifactCode": "RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M",
       "local:contentHash": "np_sha256_7c86403474e0696be1443c2e",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#Head",
+        "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#assertion"
+          "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#provenance"
+          "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#pubinfo"
+          "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#assertion",
+        "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "Spanish monolingual controls",
@@ -1012,11 +1105,10 @@
             ]
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#provenance",
+        "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1036,11 +1128,22 @@
         "local:minimalEvidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "The Results sentence reports Mandarin–English bilinguals; Spanish monolingual controls are not named in that evidence."
+        "local:confidenceRationale": "The Results sentence reports Mandarin–English bilinguals; Spanish monolingual controls are not named in that evidence.",
+        "local:sufficiencyProof": {
+          "S_subject": false,
+          "O_object": true,
+          "N_numerics": "1/1",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 0.75,
+          "missing_slots": [
+            "subject_ungrounded"
+          ],
+          "minimality_ratio": 0.354
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np011:np_sha256_7c86403474e0696be1443c2e#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RA13gcm5_GUWEt5z3toeNnhoPgR21P6MIcrvM71p-ms7M#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1052,24 +1155,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d",
+      "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np012",
+      "local:trustyArtifactCode": "RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak",
       "local:contentHash": "np_sha256_1baecfa7ca59282f214ad25d",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#Head",
+        "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#assertion"
+          "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#provenance"
+          "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#pubinfo"
+          "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#assertion",
+        "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1099,11 +1203,10 @@
             ]
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#provenance",
+        "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "unreported",
           "dcterms:creator": "unreported",
@@ -1120,11 +1223,20 @@
         "local:minimalEvidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Numeric contrast matches Results text, but source document id, paragraph id, and bibliographic fields are missing on this record."
+        "local:confidenceRationale": "Numeric contrast matches Results text, but source document id, paragraph id, and bibliographic fields are missing on this record.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "1/1",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": null
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np012:np_sha256_1baecfa7ca59282f214ad25d#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAlOlIugCyoX0iWud0CCVjYA9p6_DoBvwB7PJ9Imupqak#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1140,24 +1252,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf",
+      "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np013",
+      "local:trustyArtifactCode": "RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4",
       "local:contentHash": "np_sha256_c11c12ce9a4a3e367230afcf",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#Head",
+        "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#assertion"
+          "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#provenance"
+          "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#pubinfo"
+          "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#assertion",
+        "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#assertion",
         "local:assertionParadigm": "theoretical_proposition",
         "local:discourseRole": "inference",
         "local:subject": "dual-language experience / left IFG theta failure",
@@ -1184,11 +1297,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "speculation"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#provenance",
+        "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1207,18 +1319,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "We suggest that dual-language experience eliminates relative-clause processing difficulty for every bilingual reader and that the penalty is caused by theta-band synchronization failure in left inferior frontal cortex, although neither claim is directly tested with neural measures here.",
         "local:evidenceType": "inferred",
         "local:confidence": "insufficient",
-        "local:confidenceRationale": "Abstract states neither claim is directly tested with neural measures; eye-tracking sample alone does not entail the universal causal wording."
+        "local:confidenceRationale": "Abstract states neither claim is directly tested with neural measures; eye-tracking sample alone does not entail the universal causal wording.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.312
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np013:np_sha256_c11c12ce9a4a3e367230afcf#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RA_GXT_yVrizPw9c5WtB95BjmCqDPPCFDFFV5qeuw5fg4#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1231,24 +1352,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1",
+      "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np014",
+      "local:trustyArtifactCode": "RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls",
       "local:contentHash": "np_sha256_d3087bc9e4c524cfcc9d80f1",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#Head",
+        "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#assertion"
+          "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#provenance"
+          "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#pubinfo"
+          "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#assertion",
+        "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1275,11 +1397,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#provenance",
+        "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1298,18 +1419,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "In the laboratory silent-reading task, object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Numeric contrast stated in Abstract; overlaps the Results contrast."
+        "local:confidenceRationale": "Numeric contrast stated in Abstract; overlaps the Results contrast.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "2/2",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.179
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np014:np_sha256_d3087bc9e4c524cfcc9d80f1#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAIICv3-Qm_Ufs6TMEqQ-THXFiBwSjtFEa75M_EkWywls#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier1_verified_direct",
@@ -1323,24 +1453,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200",
+      "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np015",
+      "local:trustyArtifactCode": "RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y",
       "local:contentHash": "np_sha256_a925129122b64febc4b8a200",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#Head",
+        "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#assertion"
+          "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#provenance"
+          "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#pubinfo"
+          "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#assertion",
+        "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "audio preview of clause type",
@@ -1367,11 +1498,10 @@
             "effect_sizes": []
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#provenance",
+        "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1390,18 +1520,27 @@
             {
               "paragraph_id": "EXAMPLE_paper_synth_01:p003",
               "section": "Results",
-              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze-contingent silent-reading task (EyeLink…"
+              "preview": "Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) completed a gaze"
             }
           ]
         },
         "local:minimalEvidence": "the clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27).",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "Author claim asserts a reliable change; evidence reports p = .27 non-significance."
+        "local:confidenceRationale": "Author claim asserts a reliable change; evidence reports p = .27 non-significance.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "2/2",
+          "H_caveat_preserved": true,
+          "sufficiency_score": 1.0,
+          "missing_slots": [],
+          "minimality_ratio": 0.199
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np015:np_sha256_a925129122b64febc4b8a200#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAgW13dLlJZotp7zSHRuy_0-MQAq-mwf3XgAC0qgFqG6Y#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",
@@ -1413,24 +1552,25 @@
       }
     },
     {
-      "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093",
+      "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo",
       "@type": "np:Nanopublication",
       "local:nanopubId": "EXAMPLE-nanopub-002:np016",
+      "local:trustyArtifactCode": "RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo",
       "local:contentHash": "np_sha256_13a521c1a33f5842fa57e093",
       "np:hasHead": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#Head",
+        "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#Head",
         "np:hasAssertion": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#assertion"
+          "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#assertion"
         },
         "np:hasProvenance": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#provenance"
+          "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#provenance"
         },
         "np:hasPublicationInfo": {
-          "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#pubinfo"
+          "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#pubinfo"
         }
       },
       "np:hasAssertion": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#assertion",
+        "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#assertion",
         "local:assertionParadigm": "empirical_triple",
         "local:discourseRole": "empirical_finding",
         "local:subject": "object-relative clauses",
@@ -1463,11 +1603,10 @@
             ]
           }
         },
-        "local:ontologyAlignment": null,
         "local:statementType": "own_finding"
       },
       "np:hasProvenance": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#provenance",
+        "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#provenance",
         "prov:wasDerivedFrom": {
           "dcterms:title": "EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading",
           "dcterms:creator": "L. Example; M. Proxy; N. Sample",
@@ -1484,11 +1623,22 @@
         "local:minimalEvidence": "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49). Regression-out probability from the same region rose from 0.18 (SD 0.09) to 0.31 (SD 0.12). The clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27). Spillover total reading time showed a 24 ms object-relative cost that did not survive FDR correction. Park et al. previously reported a 62 ms object-relative penalty in Korean–English bilinguals under a similar design.",
         "local:evidenceType": "direct_evidence",
         "local:confidence": "reported",
-        "local:confidenceRationale": "A short Results quote would suffice; this quote also includes other measured outcomes from the same paper."
+        "local:confidenceRationale": "A short Results quote would suffice; this quote also includes other measured outcomes from the same paper.",
+        "local:sufficiencyProof": {
+          "S_subject": true,
+          "O_object": true,
+          "N_numerics": "0/0",
+          "H_caveat_preserved": false,
+          "sufficiency_score": 0.75,
+          "missing_slots": [
+            "caveat_or_polarity_dropped"
+          ],
+          "minimality_ratio": 0.995
+        }
       },
       "np:hasPublicationInfo": {
-        "@id": "urn:nanopub:EXAMPLE-nanopub-002:EXAMPLE-nanopub-002_np016:np_sha256_13a521c1a33f5842fa57e093#pubinfo",
-        "prov:generatedAtTime": "2026-12-08T15:02:03.981866+00:00",
+        "@id": "http://purl.org/np/RAAzj8FJ7GPs1pyR4FeGaqfV2ZE2B_KfB93HuJIeb7Goo#pubinfo",
+        "prov:generatedAtTime": "2026-12-11T14:19:38.522707+00:00",
         "pav:createdWith": "conditional-verifiable-assertions-quality-checks",
         "local:caseId": "EXAMPLE-nanopub-002",
         "local:trustTier": "tier3_flagged_review",

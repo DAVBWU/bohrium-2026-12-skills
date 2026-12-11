@@ -42,8 +42,6 @@ NEG_RE = re.compile(
 
 
 def jaccard(a: Set[str], b: Set[str]) -> float:
-    if not a and not b:
-        return 1.0
     if not a or not b:
         return 0.0
     return len(a & b) / len(a | b)

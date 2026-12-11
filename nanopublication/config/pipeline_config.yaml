@@ -1,5 +1,5 @@
-# Pipeline configuration for conditional-verifiable-assertions-quality-checks
-version: "2.1.0"
+# Pipeline configuration for conditional-verifiable-assertions-quality-checks (Nanopublication 3.0)
+version: "3.0.0"
 runtime:
   python_min: "3.10"
   stdlib_only: true
@@ -24,6 +24,7 @@ segmentation:
     - pdfplumber
     - pypdf
   emit_corpus_outline: true
+  emit_claim_candidates: true
   emit_document_sources: true
   outline_max_preview_chars: 220
 
@@ -38,10 +39,24 @@ quality_checks:
     - evidence_not_minimal
     - claim_evidence_conflict
     - hedge_or_context_lost
+  active_hits_only: true
+  minimal_evidence_auto_trim_chars: 350
   minimal_evidence_max_chars: 420
   minimal_evidence_max_words: 70
   claim_max_chars: 1200
   alpha_significance_threshold: 0.05
+
+evidence_prover:
+  two_phase_slice_before_quality_check: true
+  slots: [S_subject, O_object, N_numerics, H_caveat_preserved]
+  abstract_vs_results_audit: true
+  scope_shrinkage_diff: true
+  sampling_audit_max_items: 15
+
+trusty_uri:
+  enabled: true
+  uri_prefix: "http://purl.org/np/"
+  verify_post_export: true
 
 provenance:
   compute_char_span: true

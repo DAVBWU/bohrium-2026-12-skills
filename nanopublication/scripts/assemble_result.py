@@ -24,11 +24,14 @@ from common import (
     read_json,
     skill_root,
     write_json,
+    write_json_smart,
 )
-from export_nanopub import export_all
+from evidence_prover import build_sampling_audit
+from export_nanopub import export_all, write_markdown_report
+from trusty_uri import compute_trusty_uri, verify_jsonld_trusty_uris
 
 RUN_STATUS = {"success", "partial", "unknowable", "refused"}
-_MANAGED_ANOMALY_TYPES = {"missing_case_id", "provenance_verification_errors"}
+_MANAGED_ANOMALY_TYPES = {"missing_case_id", "provenance_verification_errors", "trusty_uri_integrity_failed"}
 
 
 def load_template() -> Dict[str, Any]:
@@ -326,7 +329,16 @@ def build_verification_ledger(
     c6_pass = bool(sources)
 
     has_exports = bool(result.get("export_paths"))
-    c7_pass = bool(nanopubs) and has_exports
+    ti = result.get("trusty_uri_integrity") if isinstance(result.get("trusty_uri_integrity"), dict) else None
+    ti_ok = True if ti is None else bool(ti.get("ok"))
+    c7_pass = bool(nanopubs) and has_exports and ti_ok
+    ss = result.get("sufficiency_summary") if isinstance(result.get("sufficiency_summary"), dict) else None
+    c7_parts = [f"export_views={len(result.get('export_paths') or {})}"]
+    if ti is not None:
+        c7_parts.append(f"trusty_uris={ti.get('verified', 0)}/{ti.get('total', 0)}")
+    if ss and ss.get("total_evaluated"):
+        c7_parts.append(f"mean_sufficiency={ss.get('mean_sufficiency_score', 0)}")
+    c7_parts.append(f"uncertainty_items={len(result.get('uncertainty') or [])}")
 
     checks = [
         {
@@ -364,8 +376,8 @@ def build_verification_ledger(
         },
         {
             "id": "w3c_exports_and_uncertainty",
-            "status": "pass" if c7_pass else "warn",
-            "detail": f"export_views={len(result.get('export_paths') or {})}, uncertainty_items={len(result.get('uncertainty') or [])}",
+            "status": "fail" if (ti is not None and not ti.get("ok")) else ("pass" if c7_pass else "warn"),
+            "detail": ", ".join(c7_parts),
         },
     ]
     passed = sum(1 for c in checks if c["status"] == "pass")
@@ -503,6 +515,7 @@ def main() -> int:
     ap.add_argument("--nanopubs", type=Path, default=None, help="nanopubs JSON file or shard directory")
     ap.add_argument("--dedup", type=Path, default=None, help="dedup_groups.json")
     ap.add_argument("--provenance", type=Path, default=None, help="provenance_verification.json")
+    ap.add_argument("--proved", type=Path, default=None, help="nanopubs_proved.json (sufficiency & audits)")
     ap.add_argument("--graph", type=Path, default=None, help="argument_graph.json")
     ap.add_argument("--extra-fields", type=Path, default=None, help="Optional JSON dict of custom output_contract keys")
     ap.add_argument("--case-id", default="", help="Optional case_id override when only task.md exists")
@@ -514,6 +527,8 @@ def main() -> int:
     ap.add_argument("--partial", action="store_true")
     ap.add_argument("--merge-existing", action="store_true")
     ap.add_argument("--anomalies-json", type=Path, default=None)
+    ap.add_argument("--portable-paths", action="store_true", help="Store basename-only export_paths (portable across OSes)")
+    ap.add_argument("--write-snapshot", action="store_true", help="Also write work_dir/result.snapshot.json")
     ap.add_argument("--no-export", action="store_true", help="Skip JSON-LD/TriG/Markdown/CSV export")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
@@ -585,7 +600,13 @@ def main() -> int:
             nid = str(np.get("nanopub_id") or "")
             if nid in by_nid:
                 np["trust_tier"] = by_nid[nid].get("trust_tier")
-                np["provenance_detail"] = by_nid[nid].get("provenance_detail")
+                new_pd = dict(by_nid[nid].get("provenance_detail") or {})
+                old_pd = np.get("provenance_detail") if isinstance(np.get("provenance_detail"), dict) else {}
+                sp = np.get("sufficiency_proof") if isinstance(np.get("sufficiency_proof"), dict) else {}
+                # Preserve exact sliced char_span when evidence_prover auto-trimmed a bloated quote
+                if sp.get("auto_trimmed_from_chars") and old_pd.get("char_span") is not None:
+                    new_pd["char_span"] = old_pd["char_span"]
+                np["provenance_detail"] = new_pd
         prov_errors = int((pv.get("summary") or {}).get("n_errors") or 0)
         if prov_errors > 0:
             anomalies.append(
@@ -595,6 +616,28 @@ def main() -> int:
                     "sample_issues": [x for x in (pv.get("issues") or []) if x.get("severity") == "error"][:10],
                 }
             )
+
+    # Compute canonical W3C Trusty URIs & refresh content hashes after any auto-trimming
+    for np in result.get("nanopubs") or []:
+        if not isinstance(np, dict):
+            continue
+        np.pop("_auto_trimmed_from_chars", None)
+        np["content_hash"] = compute_nanopub_hash(np)
+        t_uri, t_code = compute_trusty_uri(np)
+        np["trusty_uri"] = t_uri
+        np["trusty_artifact_code"] = t_code
+
+    # Attach Nanopub 3.0 minimal-sufficiency summary & scope/abstract audits
+    proved_path = args.proved or (args.work_dir / "nanopubs_proved.json")
+    if proved_path and proved_path.exists():
+        pr = read_json(proved_path)
+        if isinstance(pr, dict):
+            if isinstance(pr.get("sufficiency_summary"), dict):
+                result["sufficiency_summary"] = pr["sufficiency_summary"]
+            if isinstance(pr.get("scope_shrinkage_audit"), list):
+                result["scope_shrinkage_audit"] = pr["scope_shrinkage_audit"]
+            if isinstance(pr.get("abstract_vs_results_audit"), list):
+                result["abstract_vs_results_audit"] = pr["abstract_vs_results_audit"]
 
     graph_path = args.graph or (args.work_dir / "argument_graph.json")
     if graph_path and graph_path.exists():
@@ -640,16 +683,21 @@ def main() -> int:
 
     # Pre-populate export_paths deterministically so contract aliases & verification ledger see them
     if not args.no_export and (result.get("nanopubs") or []):
+        def _ep(fname: str) -> str:
+            return fname if args.portable_paths else str(args.output_dir / fname)
+
         result["export_paths"] = {
-            "jsonld": str(args.output_dir / "nanopubs.jsonld"),
-            "trig": str(args.output_dir / "nanopubs.trig"),
-            "markdown": str(args.output_dir / "nanopub_report.md"),
-            "obsidian": str(args.output_dir / "nanopub_obsidian.md"),
-            "csv": str(args.output_dir / "nanopubs.csv"),
+            "jsonld": _ep("nanopubs.jsonld"),
+            "trig": _ep("nanopubs.trig"),
+            "markdown": _ep("nanopub_report.md"),
+            "obsidian": _ep("nanopub_obsidian.md"),
+            "csv": _ep("nanopubs.csv"),
         }
 
     # Compute decoupled parse_status (reading BOTH input_manifest.json AND paragraph_map.json anomalies!)
     pmap_obj = read_json(args.work_dir / "paragraph_map.json") if (args.work_dir / "paragraph_map.json").exists() else None
+    if result.get("nanopubs"):
+        result["sampling_audit"] = build_sampling_audit(result["nanopubs"], pmap_obj)
     im_anoms = (im_obj.get("anomalies") or []) if isinstance(im_obj, dict) else []
     pm_anoms = (pmap_obj.get("anomalies") or []) if isinstance(pmap_obj, dict) else []
     # Idempotently refresh PDF/parse anomalies from paragraph_map.json into run_status.anomalies
@@ -734,12 +782,32 @@ def main() -> int:
 
     append_change(result, f"assemble status={status} case_status={case_status} reason={reason}")
 
-    write_json(out_path, result)
-    write_json(args.work_dir / "result.snapshot.json", result)
-
     exported: Dict[str, Any] = {}
     if not args.no_export and (result.get("nanopubs") or []):
         exported = export_all(result, args.output_dir)
+        ti = verify_jsonld_trusty_uris(args.output_dir / "nanopubs.jsonld")
+        result["trusty_uri_integrity"] = ti
+        if not ti.get("ok"):
+            result["run_status"]["anomalies"].append(
+                {
+                    "type": "trusty_uri_integrity_failed",
+                    "verified": ti.get("verified", 0),
+                    "total": ti.get("total", 0),
+                    "tampered": ti.get("tampered", [])[:5],
+                }
+            )
+            if result["run_status"].get("case_status") == "complete":
+                result["run_status"]["case_status"] = "incomplete"
+                case_status = "incomplete"
+        result["verification"] = build_verification_ledger(result, pv_raw, im_obj if isinstance(im_obj, dict) else None)
+        for vk in ("checks", "validation"):
+            if vk in result and isinstance(result.get(vk), dict):
+                result[vk] = result["verification"]
+        write_markdown_report(result, args.output_dir)
+
+    write_json_smart(out_path, result, compact_threshold_bytes=80_000)
+    if args.write_snapshot:
+        write_json_smart(args.work_dir / "result.snapshot.json", result, compact_threshold_bytes=80_000)
 
     print(
         json.dumps(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command pipeline runner: [assist_authoring] -> quality_check -> verify_provenance -> dedup -> argument_graph -> assemble/export -> validate."""
+"""One-command pipeline runner: [assist_authoring] -> quality_check -> verify_provenance -> evidence_prover -> dedup -> argument_graph -> assemble/Trusty-URI export -> validate."""
 from __future__ import annotations
 
 import argparse
@@ -59,6 +59,7 @@ def main() -> int:
     ap.add_argument("--status", default=None, choices=["success", "partial", "unknowable", "refused"])
     ap.add_argument("--reason", default="")
     ap.add_argument("--human-handoff", default="")
+    ap.add_argument("--portable-paths", action="store_true", help="Store basename-only export_paths")
     args = ap.parse_args()
     ensure_dir(args.work_dir)
     ensure_dir(args.output_dir)
@@ -98,6 +99,18 @@ def main() -> int:
         if st0["returncode"] == 0 and norm_p.exists():
             nanopubs_input = norm_p
 
+    # 0.5 Phase-1 minimal-evidence slicing BEFORE quality_check & verify_provenance so flags, epistemic_profile, char_span, and trust_tier are 100% consistent
+    pmap = args.paragraph_map or (args.work_dir / "paragraph_map.json")
+    if nanopubs_input and nanopubs_input.exists() and pmap.exists():
+        st_sl = _run_py(
+            "evidence_prover.py",
+            ["--nanopubs", str(nanopubs_input), "--paragraph-map", str(pmap), "--work-dir", str(args.work_dir), "--slice-only"],
+        )
+        stages.append(st_sl)
+        sliced_p = args.work_dir / "nanopubs_sliced.json"
+        if st_sl["returncode"] == 0 and sliced_p.exists():
+            nanopubs_input = sliced_p
+
     # 1. Nine independent quality checks + epistemic_profile + content_hash
     checked_path = args.work_dir / "nanopubs_quality_checked.json"
     if nanopubs_input and nanopubs_input.exists():
@@ -105,7 +118,6 @@ def main() -> int:
         stages.append(st1)
 
     # 2. Provenance verification + char_span + Methods anchors + trust_tier
-    pmap = args.paragraph_map or (args.work_dir / "paragraph_map.json")
     prov_path = args.work_dir / "provenance_verification.json"
     if pmap.exists() and checked_path.exists():
         stages.append(
@@ -115,28 +127,47 @@ def main() -> int:
             )
         )
 
-    # 3. Near-duplicate grouping
+    # 2.5 Phase-2 minimal-sufficiency prover [S,O,#,~] (with live method_anchors) + scope shrinkage + abstract-vs-results audit
+    proved_path = args.work_dir / "nanopubs_proved.json"
+    active_nps_path = checked_path if checked_path.exists() else nanopubs_input
     if checked_path.exists():
-        stages.append(_run_py("dedup_merge.py", ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir)]))
+        ep_args = ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir), "--prove-only"]
+        if pmap.exists():
+            ep_args.extend(["--paragraph-map", str(pmap)])
+        if prov_path.exists():
+            ep_args.extend(["--provenance", str(prov_path)])
+        st_ep = _run_py("evidence_prover.py", ep_args)
+        stages.append(st_ep)
+        if st_ep["returncode"] == 0 and proved_path.exists():
+            active_nps_path = proved_path
+
+    # 3. Near-duplicate grouping
+    if active_nps_path and active_nps_path.exists():
+        stages.append(_run_py("dedup_merge.py", ["--nanopubs", str(active_nps_path), "--work-dir", str(args.work_dir)]))
     dedup_path = args.work_dir / "dedup_groups.json"
 
     # 4. Paper argumentation graph (Mermaid + orphan inferences) & conflict clusters
     graph_path = args.work_dir / "argument_graph.json"
-    if checked_path.exists():
-        bg_args = ["--nanopubs", str(checked_path), "--work-dir", str(args.work_dir)]
+    if active_nps_path and active_nps_path.exists():
+        bg_args = ["--nanopubs", str(active_nps_path), "--work-dir", str(args.work_dir)]
         if prov_path.exists():
             bg_args.extend(["--provenance", str(prov_path)])
         if dedup_path.exists():
             bg_args.extend(["--dedup", str(dedup_path)])
         stages.append(_run_py("build_argument_graph.py", bg_args))
 
-    # 5. Assemble result.json + export W3C JSON-LD, TriG, Markdown report, Obsidian+Zotero, CSV
+    # 5. Assemble result.json + export W3C Trusty-URI JSON-LD, TriG, Markdown report, Obsidian+Zotero, CSV
     asm_args = [
         "--work-dir", str(args.work_dir),
         "--output-dir", str(args.output_dir),
-        "--nanopubs", str(checked_path if checked_path.exists() else nanopubs_input),
         "--merge-existing",
     ]
+    if active_nps_path and active_nps_path.exists():
+        asm_args.extend(["--nanopubs", str(active_nps_path)])
+    if proved_path.exists():
+        asm_args.extend(["--proved", str(proved_path)])
+    if args.portable_paths:
+        asm_args.append("--portable-paths")
     if args.case:
         asm_args.extend(["--case", str(args.case)])
     if dedup_path.exists():

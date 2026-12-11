@@ -1,8 +1,10 @@
 # Nanopublication Extraction & Audit Report — `EXAMPLE-nanopub-002`
 
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — regenerated_worked_example_v4_pass2
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — regenerated_nanopub_3_0_example
 - **Assertions**: `16` total | Tier 1 Verified: `4` | Tier 2 Scoped/Inferred: `2` | Tier 3 Flagged: `10`
 - **Provenance Grounding**: ID verified `15/15` (`100.0%`), evidence grounded `14/15`, reported numerics verified `8/8`
+- **W3C Trusty-URI Integrity**: `16/16` cryptographic hashes verified (`ok=True`)
+- **Minimal-Sufficiency Proof `[S/O/#/~]`**: `13/16` 4/4 proved (mean `0.953`, auto-trimmed bloated quotes: `0`)
 
 ## 0. Automated Verification Ledger (`7/7` passed)
 
@@ -14,7 +16,7 @@
 | `numeric_grounding` | `pass` | Reported numerics verified against cited paragraphs: 8/8 |
 | `claim_vs_evidence_separation` | `pass` | Separated author_claim & evidence_backed_claim=16/16, hedge_or_context_lost_hits=1 |
 | `source_metadata_and_dedup_audit` | `pass` | sources=1, dedup_groups=1, conflict_clusters=1 |
-| `w3c_exports_and_uncertainty` | `pass` | export_views=5, uncertainty_items=21 |
+| `w3c_exports_and_uncertainty` | `pass` | export_views=5, trusty_uris=16/16, mean_sufficiency=0.953, uncertainty_items=21 |
 
 ## Sources & Document Metadata
 
@@ -85,6 +87,21 @@ flowchart TD
 | Group | Primary | Members | Basis |
 | :--- | :--- | :--- | :--- |
 | `dedup-001` | `EXAMPLE-nanopub-002:np001` | `EXAMPLE-nanopub-002:np001` (primary), `EXAMPLE-nanopub-002:np014` (duplicate_merged), `EXAMPLE-nanopub-002:np012` (duplicate_merged) | author_claim token Jaccard=0.94 |
+
+## 4b. Claim-Scope Shrinkage Calibration (`author_claim` → `evidence_backed_claim`)
+
+| ID | Overbroad | Restored Boundaries | Calibrated Evidence-Backed Claim |
+| :--- | :---: | :--- | :--- |
+| `EXAMPLE-nanopub-002:np001` | `no` | `population_or_model`: bilinguals, laboratory, silent-reading; `statistical_caveat`:… | In 48 Mandarin–English bilinguals in a laboratory silent-reading task, object-relative clauses produced a +86… |
+| `EXAMPLE-nanopub-002:np002` | `no` | `statistical_caveat`: p = .004 | Regression-out probability from the critical verb region increased from 0.18 (subject-relative) to 0.31 (obje… |
+| `EXAMPLE-nanopub-002:np003` | `no` | `statistical_caveat`: not significant | The clause-type × preview interaction on go-past time was not significant (F(1,47) = 1.24, p = .27). |
+| `EXAMPLE-nanopub-002:np005` | `yes` | `population_or_model`: laboratory | A reliable object-relative go-past cost remained in Mandarin–English adults tested in one campus laboratory; … |
+| `EXAMPLE-nanopub-002:np007` | `yes` | explicit narrowing | Classroom eye-tracking data are absent from this report, so further reduction under classroom reading is unte… |
+| `EXAMPLE-nanopub-002:np009` | `no` | `population_or_model`: laboratory | Object-relative clauses increased go-past time by 86 ms and raised regression-out probability to 0.31 in the … |
+| `EXAMPLE-nanopub-002:np011` | `no` | `population_or_model`: bilinguals, laboratory, silent-reading | The +86 ms go-past contrast is reported for Mandarin–English bilinguals in the laboratory silent-reading task. |
+| `EXAMPLE-nanopub-002:np013` | `yes` | explicit narrowing | Neither universal elimination across all bilingual readers nor a left-IFG theta cause is established by the r… |
+| `EXAMPLE-nanopub-002:np015` | `no` | `statistical_caveat`: not significant, p = .27 | The clause-type × preview interaction was not significant (F(1,47) = 1.24, p = .27). |
+| `EXAMPLE-nanopub-002:np016` | `no` | `population_or_model`: laboratory | Go-past time increased for object-relative clauses at the critical verb region under the laboratory protocol. |
 
 ## 5. Atomic Nanopublications (Tiered Overview)
 
@@ -192,7 +209,7 @@ flowchart TD
 
 ## 7. Verified & Scoped Assertion Cards (Tier 1 & Tier 2)
 
-### `EXAMPLE-nanopub-002:np001` · Tier 1 (Verified Direct) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [258:477])
+### `EXAMPLE-nanopub-002:np001` · Tier 1 (Verified Direct) · Proof `[S/O/3/3/~]` (`1.0`) · `RAnXQxf3lY3n…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [258:477])
 - **Triple**: `object-relative clauses` — `increases` (subject_to_object) → `go-past time at critical verb region (+86 ms vs subject-relative)`
 - **Author claim**: Object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01).
 - **Evidence-backed claim**: In 48 Mandarin–English bilinguals in a laboratory silent-reading task, object-relative clauses produced a +86 ms go-past cost at the critical verb region relative to subject-relative clauses (p = .001).
@@ -200,7 +217,7 @@ flowchart TD
 - **Minimal evidence**: "Mean go-past time on the relative-clause verb region was 412 ms (SD 55) for subject-relative clauses and 498 ms (SD 61) for object-relative clauses, a +86 ms difference (paired t(47) = 3.41, p = .001, Cohen’s d = 0.49)."
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
 
-### `EXAMPLE-nanopub-002:np002` · Tier 1 (Verified Direct) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [478:618])
+### `EXAMPLE-nanopub-002:np002` · Tier 1 (Verified Direct) · Proof `[S/O/5/5/~]` (`1.0`) · `RAA5T9Ir3TGB…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [478:618])
 - **Triple**: `object-relative clauses` — `increases` (subject_to_object) → `regression-out probability 0.31 (vs 0.18)`
 - **Author claim**: Regression-out probability from the critical region rose from 0.18 to 0.31 for object-relative versus subject-relative clauses.
 - **Evidence-backed claim**: Regression-out probability from the critical verb region increased from 0.18 (subject-relative) to 0.31 (object-relative), Δ = 0.13 (z = 2.88, p = .004).
@@ -208,7 +225,7 @@ flowchart TD
 - **Minimal evidence**: "Regression-out probability from that region increased from 0.18 (subject-relative) to 0.31 (object-relative), Δ = 0.13 (z = 2.88, p = .004)."
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
 
-### `EXAMPLE-nanopub-002:np003` · Tier 1 (Verified Direct) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [204:288])
+### `EXAMPLE-nanopub-002:np003` · Tier 1 (Verified Direct) · Proof `[S/O/2/2/~]` (`1.0`) · `RAKou84TfMUR…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [204:288])
 - **Triple**: `audio preview of clause type` — `associated_with` (bidirectional) → `object-relative go-past penalty`
 - **Author claim**: A follow-up block with audio preview did not reliably change the go-past effect (interaction p = .27).
 - **Evidence-backed claim**: The clause-type × preview interaction on go-past time was not significant (F(1,47) = 1.24, p = .27).
@@ -217,7 +234,7 @@ flowchart TD
 - **Methods anchors**: `EXAMPLE_paper_synth_01:p003`: Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) compl…
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
 
-### `EXAMPLE-nanopub-002:np004` · Tier 2 (Scoped / Inferred) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [289:423])
+### `EXAMPLE-nanopub-002:np004` · Tier 2 (Scoped / Inferred) · Proof `[S/O/1/1/~]` (`1.0`) · `RATQxUK801TG…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [289:423])
 - **Triple**: `object-relative clauses` — `increases` (subject_to_object) → `spillover total reading time cost 24 ms (not FDR-surviving)`
 - **Author claim**: Total reading time on spillover regions showed a numerically smaller object-relative cost (24 ms) that did not survive FDR correction.
 - **Evidence-backed claim**: Spillover total reading time showed a 24 ms object-relative cost that did not survive FDR correction.
@@ -226,7 +243,7 @@ flowchart TD
 - **Methods anchors**: `EXAMPLE_paper_synth_01:p003`: Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) compl…
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
 
-### `EXAMPLE-nanopub-002:np006` · Tier 2 (Scoped / Inferred) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p007` [404:567])
+### `EXAMPLE-nanopub-002:np006` · Tier 2 (Scoped / Inferred) · Proof `[S/O/1/1/~]` (`1.0`) · `RAGvIGuOJo9p…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p007` [404:567])
 - **Triple**: `Park et al. Korean–English bilingual sample` — `cites` (subject_to_object) → `object-relative penalty 62 ms`
 - **Author claim**: Park et al. previously reported a 62 ms object-relative penalty in Korean–English bilinguals under a similar design.
 - **Evidence-backed claim**: This paper cites Park et al. as reporting a 62 ms object-relative penalty in Korean–English bilinguals; the present study does not re-analyze those data.
@@ -235,7 +252,7 @@ flowchart TD
 - **Methods anchors**: `EXAMPLE_paper_synth_01:p003`: Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) compl…
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
 
-### `EXAMPLE-nanopub-002:np014` · Tier 1 (Verified Direct) (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p002` [148:313])
+### `EXAMPLE-nanopub-002:np014` · Tier 1 (Verified Direct) · Proof `[S/O/2/2/~]` (`1.0`) · `RAIICv3-Qm_U…` (`EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p002` [148:313])
 - **Triple**: `object-relative clauses` — `increases` (subject_to_object) → `go-past time at critical verb region (+86 ms vs subject-relative)`
 - **Author claim**: In the laboratory silent-reading task, object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01).
 - **Evidence-backed claim**: Abstract reports an 86 ms object-relative go-past increase (p < .01) in the laboratory silent-reading task.
@@ -243,6 +260,25 @@ flowchart TD
 - **Minimal evidence**: "In the laboratory silent-reading task, object-relative clauses increased go-past time in the critical region by 86 ms relative to subject-relative clauses (p < .01)."
 - **Methods anchors**: `EXAMPLE_paper_synth_01:p003`: Forty-eight Mandarin–English bilinguals (mean age 22.4 years; mean L2 LexTALE 78.1) compl…
 - **Source**: EXAMPLE: Eye-movement costs of object-relative clauses in Mandarin–English bilingual L2 reading (2025, `10.0000/EXAMPLE.nanopub.eye.0002`)
+
+## 7b. Stratified Spot-Check Sampling Audit
+
+| Stratum | ID | Locator & Span | Sufficiency | Trusty URI |
+| :--- | :--- | :--- | :---: | :--- |
+| `claim_overbroad` | `EXAMPLE-nanopub-002:np005` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p007` [145:403] | `1.0` | `RAW81gG8z9b7uw…` |
+| `claim_overbroad` | `EXAMPLE-nanopub-002:np007` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p007` [568:701] | `1.0` | `RAKcBtjdhEWWc-…` |
+| `claim_overbroad` | `EXAMPLE-nanopub-002:np013` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p002` [634:921] | `1.0` | `RA_GXT_yVrizPw…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np008` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p006` [0:55] | `0.75` | `RAmnWQ5ayu4srD…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np009` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p008` [0:171] | `1.0` | `RA0tZQ-KfQOOHv…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np010` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p007` [0:144] | `1.0` | `RAR7C3IZTuD4l3…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np011` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [258:477] | `0.75` | `RA13gcm5_GUWEt…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np012` | `unreported` §`unreported` | `1.0` | `RAlOlIugCyoX0i…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np015` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [204:288] | `1.0` | `RAgW13dLlJZotp…` |
+| `tier3_flagged_review` | `EXAMPLE-nanopub-002:np016` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` | `0.75` | `RAAzj8FJ7GPs1p…` |
+| `stratified_tier1_verified` | `EXAMPLE-nanopub-002:np001` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [258:477] | `1.0` | `RAnXQxf3lY3n3k…` |
+| `stratified_tier1_verified` | `EXAMPLE-nanopub-002:np002` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p003` [478:618] | `1.0` | `RAA5T9Ir3TGBNA…` |
+| `stratified_tier1_verified` | `EXAMPLE-nanopub-002:np003` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p004` [204:288] | `1.0` | `RAKou84TfMURi7…` |
+| `stratified_tier1_verified` | `EXAMPLE-nanopub-002:np014` | `EXAMPLE_paper_synth_01` §`EXAMPLE_paper_synth_01:p002` [148:313] | `1.0` | `RAIICv3-Qm_Ufs…` |
 
 ## 8. Uncertainty, Anomalies & Human Handoff
 

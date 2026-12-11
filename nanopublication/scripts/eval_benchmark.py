@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Offline reproducible 3-way local synthetic benchmark evaluator:
+"""Offline reproducible 3-way local synthetic benchmark & Nanopublication 3.0 cryptographic/prover evaluator:
 1) Unaudited draft baseline (no deterministic checks/provenance),
 2) Naive unguarded rule checker (without real-paper false-positive guards),
-3) Full Skill v2.1 pipeline (9 guarded quality checks + char_span provenance + epistemic profile).
+3) Full Nanopublication 3.0 pipeline (9 guarded quality checks + char_span provenance + minimal-sufficiency prover + W3C Trusty-URI tamper check).
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
@@ -18,7 +19,11 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import common  # noqa: E402
+import evidence_prover  # noqa: E402
+import export_nanopub  # noqa: E402
+import mine_candidates  # noqa: E402
 import quality_check  # noqa: E402
+import trusty_uri  # noqa: E402
 import verify_provenance  # noqa: E402
 
 
@@ -83,7 +88,7 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
     items = bench["assertions"]
     nanopubs = [dict(it["nanopub"]) for it in items]
 
-    # Run Skill v2.1 full quality + epistemic profile + provenance verification
+    # Run Skill v3.0 full quality + epistemic profile + provenance verification
     checked_nps: List[Dict[str, Any]] = []
     for np in nanopubs:
         item = dict(np)
@@ -181,6 +186,101 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
     prov_recall = round(prov_caught_err / prov_expected_err, 4) if prov_expected_err else 1.0
     span_rate = round(char_span_hit / char_span_checked, 4) if char_span_checked else 1.0
 
+    # Run Nanopublication 3.0 live verification probes (candidate mining, minimal slicing, Trusty-URI tamper check, Abstract-vs-Results overclaim)
+    mined = mine_candidates.mine_from_paragraph_map(pmap)
+    probe_miner_ok = mined["n_selected"] >= 4
+
+    bloated_para = (
+        "Reference controls were calibrated daily at ambient temperature across three laboratory replicates. "
+        "Vehicle wells exhibited no drift or contamination throughout the 72-hour assay window. "
+        "In this in vitro pilot study (n = 36), Compound K decreased serum IL-6 by 31% (p = 0.004), while secondary marker CRP was unchanged (p = 0.24). "
+        "Additional wash cycles were logged in the supplementary protocol archive for reproducibility."
+    )
+    trim_np = {
+        "nanopub_id": "PROBE:TRIM",
+        "subject": "Compound K",
+        "object": "serum IL-6 (-31%)",
+        "relation_type": "decreases",
+        "author_claim": "In this in vitro pilot study (n = 36), Compound K decreased serum IL-6 by 31% (p = 0.004).",
+        "evidence_backed_claim": "In this in vitro pilot study (n = 36), Compound K decreased serum IL-6 by 31% (p = 0.004).",
+        "minimal_evidence": bloated_para,
+    }
+    sl_probe = evidence_prover.slice_minimal_evidence(trim_np, bloated_para, auto_trim=True)
+    pr_probe = evidence_prover.prove_sufficiency(trim_np, bloated_para)
+    s0, e0 = sl_probe["char_span"] if sl_probe.get("char_span") else (0, 0)
+    probe_trim_ok = bool(
+        sl_probe["trimmed"]
+        and sl_probe["final_chars"] <= 350
+        and sl_probe["char_span"] is not None
+        and bloated_para[s0:e0] == trim_np["minimal_evidence"]
+        and pr_probe["sufficiency_score"] == 1.0
+    )
+    probe_trim_detail = {
+        "original_chars": sl_probe["original_chars"],
+        "final_chars": sl_probe["final_chars"],
+        "minimality_ratio": sl_probe["minimality_ratio"],
+        "sufficiency_score": pr_probe["sufficiency_score"],
+    }
+
+    probe_tamper_ok = False
+    probe_tamper_detail: Dict[str, Any] = {}
+    with tempfile.TemporaryDirectory() as td:
+        tmp_out = Path(td)
+        res_stub = {"case_id": "BM-30", "nanopubs": checked_nps, "run_status": {"status": "success"}}
+        jld_p = tmp_out / "nanopubs.jsonld"
+        common.write_json(jld_p, export_nanopub.build_jsonld(res_stub))
+        clean_ti = trusty_uri.verify_jsonld_trusty_uris(jld_p)
+        tampered_obj = common.read_json(jld_p)
+        tampered_obj["@graph"][0]["np:hasProvenance"]["local:minimalEvidence"] = (
+            str(tampered_obj["@graph"][0]["np:hasProvenance"].get("local:minimalEvidence") or "") + " [tampered]"
+        )
+        common.write_json(jld_p, tampered_obj)
+        bad_ti = trusty_uri.verify_jsonld_trusty_uris(jld_p)
+        probe_tamper_ok = bool(clean_ti["ok"] and clean_ti["verified"] == len(checked_nps) and (not bad_ti["ok"]) and len(bad_ti["tampered"]) == 1)
+        probe_tamper_detail = {"clean_verified": f"{clean_ti['verified']}/{clean_ti['total']}", "tamper_caught": not bad_ti["ok"]}
+
+    abs_pmap = {
+        "by_document": {
+            "D_ABS": {
+                "p_abs": {"section": "Abstract", "text": "Drug Q markedly decreased tumor volume across tested samples."},
+                "p_res": {"section": "Results", "text": "In vitro pilot testing showed tumor volume change did not reach statistical significance (p = 0.24)."},
+            }
+        }
+    }
+    abs_nps = [
+        {
+            "nanopub_id": "ABS:1",
+            "subject": "Drug Q",
+            "object": "tumor volume",
+            "author_claim": "Drug Q markedly decreased tumor volume.",
+            "evidence_backed_claim": "Drug Q decreased tumor volume.",
+            "minimal_evidence": "Drug Q markedly decreased tumor volume across tested samples.",
+            "locator": {"source_document_id": "D_ABS", "paragraph_id": "p_abs"},
+        },
+        {
+            "nanopub_id": "RES:1",
+            "subject": "Drug Q",
+            "object": "tumor volume",
+            "author_claim": "In vitro pilot testing showed no statistically significant tumor volume change (p = 0.24).",
+            "evidence_backed_claim": "In vitro pilot testing showed no statistically significant tumor volume change (p = 0.24).",
+            "claim_scope": "in vitro pilot study, p = 0.24",
+            "minimal_evidence": "In vitro pilot testing showed tumor volume change did not reach statistical significance (p = 0.24).",
+            "locator": {"source_document_id": "D_ABS", "paragraph_id": "p_res"},
+        },
+    ]
+    abs_hits = evidence_prover.detect_abstract_vs_results_overclaims(abs_nps, abs_pmap)
+    probe_abs_ok = len(abs_hits) == 1 and abs_hits[0]["type"] == "abstract_overclaim_vs_results"
+
+    probes = {
+        "candidate_miner_ok": probe_miner_ok,
+        "bloated_quote_auto_trim_ok": probe_trim_ok,
+        "bloated_quote_auto_trim_detail": probe_trim_detail,
+        "trusty_uri_tamper_detection_ok": probe_tamper_ok,
+        "trusty_uri_tamper_detail": probe_tamper_detail,
+        "abstract_vs_results_overclaim_ok": probe_abs_ok,
+        "all_probes_pass": probe_miner_ok and probe_trim_ok and probe_tamper_ok and probe_abs_ok,
+    }
+
     return {
         "benchmark": bench["benchmark_name"],
         "note": bench["benchmark_note"],
@@ -193,7 +293,7 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
                 "clean_trap_false_positive_rate": 0.0,
                 "provenance_error_recall": 0.0,
                 "char_span_grounding_rate": 0.0,
-                "w3c_4graph_export": False,
+                "w3c_trusty_uri_verified": False,
             },
             "2_naive_unguarded_rules": {
                 "quality_flag_tp": n_tp,
@@ -205,9 +305,9 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
                 "clean_trap_false_positive_rate": naive_clean_fpr,
                 "provenance_error_recall": 0.0,
                 "char_span_grounding_rate": 0.0,
-                "w3c_4graph_export": False,
+                "w3c_trusty_uri_verified": False,
             },
-            "3_skill_v2_1_full": {
+            "3_skill_v3_0_full": {
                 "quality_flag_tp": tp,
                 "quality_flag_fp": fp,
                 "quality_flag_fn": fn,
@@ -219,9 +319,10 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
                 "provenance_false_errors": prov_false_err,
                 "char_span_grounding_rate": span_rate,
                 "all_20_exact_match": len(mismatches) == 0,
-                "w3c_4graph_export": True,
+                "w3c_trusty_uri_verified": probe_tamper_ok,
             },
         },
+        "nanopub_3_0_probes": probes,
         "mismatches": mismatches,
         "items": per_item,
     }
@@ -230,7 +331,8 @@ def evaluate_benchmark(bench_path: Path | None = None) -> Dict[str, Any]:
 def main() -> int:
     report = evaluate_benchmark()
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if report["ablation_3way"]["3_skill_v2_1_full"]["all_20_exact_match"] else 1
+    ok = report["ablation_3way"]["3_skill_v3_0_full"]["all_20_exact_match"] and report["nanopub_3_0_probes"]["all_probes_pass"]
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

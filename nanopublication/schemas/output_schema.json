@@ -59,7 +59,23 @@
         "additionalProperties": true,
         "properties": {
           "nanopub_id": { "type": "string" },
+          "trusty_uri": { "type": "string" },
+          "trusty_artifact_code": { "type": "string" },
           "content_hash": { "type": "string" },
+          "quality_checks_passed": { "type": "string" },
+          "sufficiency_proof": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "S_subject": { "type": "boolean" },
+              "O_object": { "type": "boolean" },
+              "N_numerics": { "type": "string" },
+              "H_caveat_preserved": { "type": "boolean" },
+              "sufficiency_score": { "type": "number" },
+              "minimality_ratio": { "type": ["number", "null"] },
+              "missing_slots": { "type": "array", "items": { "type": "string" } }
+            }
+          },
           "discourse_role": {
             "type": "string",
             "enum": [
@@ -215,6 +231,11 @@
     "quality_summary": { "type": "object", "additionalProperties": true },
     "provenance_verification": { "type": "object", "additionalProperties": true },
     "trust_tier_summary": { "type": "object", "additionalProperties": true },
+    "sufficiency_summary": { "type": "object", "additionalProperties": true },
+    "scope_shrinkage_audit": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "abstract_vs_results_audit": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+    "trusty_uri_integrity": { "type": "object", "additionalProperties": true },
+    "sampling_audit": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "dedup_groups": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "argument_graph": { "type": "object", "additionalProperties": true },
     "conflict_clusters": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
@@ -222,6 +243,7 @@
     "uncertainty": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "change_log": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
     "verification": { "type": "object", "additionalProperties": true },
+    "export_paths": { "type": "object", "additionalProperties": true },
     "exports": { "type": "object", "additionalProperties": true },
     "output_contract_passthrough": { "type": "object", "additionalProperties": true }
   }

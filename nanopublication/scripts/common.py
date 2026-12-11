@@ -38,11 +38,25 @@ def read_json(path: Path) -> Any:
         return json.load(f)
 
 
-def write_json(path: Path, obj: Any, indent: int = 2) -> None:
+def write_json(path: Path, obj: Any, indent: Optional[int] = 2) -> None:
     ensure_dir(path.parent)
-    with path.open("w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=indent)
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        if indent is None:
+            json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+        else:
+            json.dump(obj, f, ensure_ascii=False, indent=indent)
         f.write("\n")
+
+
+def write_json_smart(path: Path, obj: Any, compact_threshold_bytes: int = 80_000) -> None:
+    """Write pretty JSON <= threshold, compact JSON > threshold so large paper outputs stay lean for Judge."""
+    ensure_dir(path.parent)
+    pretty = json.dumps(obj, ensure_ascii=False, indent=2)
+    if len(pretty.encode("utf-8")) > compact_threshold_bytes:
+        text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n"
+    else:
+        text = pretty + "\n"
+    path.write_bytes(text.encode("utf-8"))
 
 
 def read_text(path: Path) -> str:
@@ -305,14 +319,24 @@ def infer_assertion_paradigm(np: Dict[str, Any]) -> str:
     return "empirical_triple"
 
 
-_TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)?", re.I)
+_TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)?|[\u4e00-\u9fff]+", re.I)
 
 
 def tokenize(text: Any) -> Set[str]:
     s = normalize_str(text)
     if not s:
         return set()
-    return {t.lower() for t in _TOKEN_RE.findall(s) if len(t) > 1}
+    out: Set[str] = set()
+    for t in _TOKEN_RE.findall(s):
+        if "\u4e00" <= t[0] <= "\u9fff":
+            if len(t) == 1:
+                out.add(t)
+            else:
+                for i in range(len(t) - 1):
+                    out.add(t[i : i + 2])
+        elif len(t) > 1:
+            out.add(t.lower())
+    return out
 
 
 def claim_overbroad_value(raw: Any) -> str:
