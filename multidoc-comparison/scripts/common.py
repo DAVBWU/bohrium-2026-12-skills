@@ -237,6 +237,96 @@ def normalize_str(v: Any) -> str:
     return re.sub(r"\s+", " ", str(v).strip().lower())
 
 
+_COMPACT_KEY_ALIASES = {
+    "v": "value",
+    "u": "unit",
+    "pid": "paragraph_id",
+    "q": "quote_or_locator",
+    "quote": "quote_or_locator",
+    "key": "comparable_key",
+    "def": "definition_or_operationalization",
+    "definition": "definition_or_operationalization",
+    "conf": "confidence",
+}
+
+
+def _apply_compact_aliases(cell: Dict[str, Any], src: Dict[str, Any]) -> None:
+    for k, v in src.items():
+        if v is None and k not in {"v", "value"}:
+            continue
+        target_k = _COMPACT_KEY_ALIASES.get(k, k)
+        if target_k not in cell or target_k == "value":
+            cell[target_k] = v
+
+
+def _expand_compact_field_entry(
+    field_path: str,
+    spec: Any,
+    doc_id: Optional[str],
+    arm_id: Optional[str],
+) -> Optional[Dict[str, Any]]:
+    """Expand a compact Paper Card field entry (list shorthand or terse dict) into a canonical comparison_matrix cell."""
+    cell: Dict[str, Any] = {"field_path": str(field_path)}
+    if doc_id:
+        cell["source_document_id"] = doc_id
+    if arm_id:
+        cell["arm_id"] = arm_id
+
+    if isinstance(spec, list):
+        # Shorthand: [value, pid] | [value, pid, quote] | [value, pid, quote, unit_or_conf_or_dict] | [value, pid, quote, unit, conf]
+        if len(spec) < 2:
+            return None
+        val = spec[0]
+        pid = spec[1]
+        quote = spec[2] if len(spec) >= 3 else None
+        cell["value"] = None if (isinstance(val, str) and val.strip().lower() == "unreported") else val
+        cell["paragraph_id"] = pid
+        if quote is not None:
+            cell["quote_or_locator"] = quote
+        for extra in spec[3:5]:
+            if extra is None:
+                continue
+            if isinstance(extra, dict):
+                _apply_compact_aliases(cell, extra)
+            elif isinstance(extra, str):
+                low = extra.strip().lower()
+                if low in {"reported", "inferred", "unreported"}:
+                    cell["confidence"] = low
+                else:
+                    cell["unit"] = extra
+        if "confidence" not in cell:
+            cell["confidence"] = "unreported" if cell["value"] is None else "reported"
+        return cell
+
+    if isinstance(spec, dict):
+        val = spec.get("value") if "value" in spec else spec.get("v")
+        if isinstance(val, str) and val.strip().lower() == "unreported":
+            val = None
+        cell["value"] = val
+        pid = spec.get("paragraph_id") or spec.get("pid")
+        if pid is not None:
+            cell["paragraph_id"] = pid
+        unit = spec.get("unit") if "unit" in spec else spec.get("u")
+        if unit is not None:
+            cell["unit"] = unit
+        quote = spec.get("quote_or_locator") or spec.get("quote") or spec.get("q")
+        if quote is not None:
+            cell["quote_or_locator"] = quote
+        ckey = spec.get("comparable_key") if "comparable_key" in spec else spec.get("key")
+        if ckey is not None:
+            cell["comparable_key"] = ckey
+        defn = spec.get("definition_or_operationalization") or spec.get("definition") or spec.get("def")
+        if defn is not None:
+            cell["definition_or_operationalization"] = defn
+        conf = spec.get("confidence") or spec.get("conf")
+        cell["confidence"] = conf if conf else ("unreported" if cell["value"] is None else "reported")
+        for pass_k in ("arm_id", "record_group", "reason", "notes", "claim_overbroad", "was_inferred", "page", "section", "evidence_modality"):
+            if pass_k in spec and spec[pass_k] is not None:
+                cell[pass_k] = spec[pass_k]
+        return cell
+    return None
+
+
 def load_extractions(path: Path) -> List[Dict[str, Any]]:
     """Load extraction cells from either a single JSON file OR a directory of per-doc JSON shards.
 
@@ -244,6 +334,7 @@ def load_extractions(path: Path) -> List[Dict[str, Any]]:
     - list of cell dicts
     - {"comparison_matrix": [...]} / {"extractions": [...]} / {"records": [...]}
     - compact per-doc shard: {"source_document_id": "...", "arm_id": "...", "cells": [...]}
+    - ultra-compact Paper Card: {"source_document_id": "...", "fields": {...}, "arms": [{"arm_id": "...", "fields": {...}}]}
     """
     files: List[Path]
     if path.is_dir():
@@ -256,24 +347,53 @@ def load_extractions(path: Path) -> List[Dict[str, Any]]:
         raw = read_json(f)
         default_doc: Optional[str] = None
         default_arm: Optional[str] = None
+        items: List[Any] = []
         if isinstance(raw, list):
             items = raw
         elif isinstance(raw, dict):
             default_doc = raw.get("source_document_id")
             default_arm = raw.get("arm_id") or raw.get("record_group")
-            items = (
+            items = list(
                 raw.get("comparison_matrix")
                 or raw.get("extractions")
                 or raw.get("records")
                 or raw.get("cells")
                 or []
             )
-        else:
-            items = []
+            # Ultra-compact Paper Card format: {"source_document_id": "...", "fields": {fp: ...}, "arms": [...]}
+            if isinstance(raw.get("fields"), dict):
+                for fp, spec in raw["fields"].items():
+                    exp = _expand_compact_field_entry(fp, spec, default_doc, default_arm)
+                    if exp is not None:
+                        items.append(exp)
+            if isinstance(raw.get("arms"), list):
+                for arm_obj in raw["arms"]:
+                    if not isinstance(arm_obj, dict):
+                        continue
+                    a_id = arm_obj.get("arm_id") or arm_obj.get("record_group") or default_arm
+                    a_doc = arm_obj.get("source_document_id") or default_doc
+                    if isinstance(arm_obj.get("fields"), dict):
+                        for fp, spec in arm_obj["fields"].items():
+                            exp = _expand_compact_field_entry(fp, spec, a_doc, a_id)
+                            if exp is not None:
+                                items.append(exp)
+                    if isinstance(arm_obj.get("cells"), list):
+                        for c_item in arm_obj["cells"]:
+                            if isinstance(c_item, dict):
+                                c_copy = dict(c_item)
+                                if a_doc and not c_copy.get("source_document_id"):
+                                    c_copy["source_document_id"] = a_doc
+                                if a_id and not (c_copy.get("arm_id") or c_copy.get("record_group")):
+                                    c_copy["arm_id"] = a_id
+                                items.append(c_copy)
         for item in items:
             if not isinstance(item, dict):
                 continue
             cell = dict(item)
+            # Normalize short key aliases on legacy cell dicts too (preserving falsy values like v=0)
+            for short_k, full_k in _COMPACT_KEY_ALIASES.items():
+                if full_k not in cell and short_k in cell:
+                    cell[full_k] = cell.pop(short_k)
             if default_doc and not cell.get("source_document_id"):
                 cell["source_document_id"] = default_doc
             if default_arm and not (cell.get("arm_id") or cell.get("record_group")):

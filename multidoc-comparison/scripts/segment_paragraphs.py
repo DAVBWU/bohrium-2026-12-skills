@@ -104,8 +104,109 @@ def _strip_ns(tag: str) -> str:
     return tag.split("}", 1)[-1] if "}" in tag else tag
 
 
+_BLOCK_SEP_TAGS = {"p", "label", "title", "li", "fn", "tr"}
+
+
 def _xml_text(elem: ET.Element) -> str:
-    return re.sub(r"\s+", " ", "".join(elem.itertext())).strip()
+    """Serialize XML element text while preserving scientific <sup> exponents/ions, tight <sub> chemical formulas,
+    <alternatives> deduplication, and whitespace between sibling block children."""
+    parts: List[str] = []
+
+    def _rec(n: ET.Element) -> None:
+        t = _strip_ns(n.tag).lower()
+        if t == "alternatives":
+            # Prefer <tex-math> inside <alternatives> (avoid duplicating TeX + MathML)
+            children = list(n)
+            picked = next((c for c in children if _strip_ns(c.tag).lower() == "tex-math"), children[0] if children else None)
+            if picked is not None:
+                _rec(picked)
+            if n.tail:
+                parts.append(n.tail)
+            return
+        if t == "sup":
+            inner = re.sub(r"\s+", "", "".join(n.itertext())).replace("−", "-")
+            has_xref = any(_strip_ns(c.tag).lower() == "xref" for c in n.iter())
+            if inner:
+                prev_tail = "".join(parts).rstrip(" ")
+                is_ion = bool(re.fullmatch(r"\d*[+-]", inner) and re.search(r"[A-Za-z\)]$", prev_tail))
+                is_neg_exp = bool(
+                    re.fullmatch(r"-\d+", inner)
+                    and re.search(r"(?:10|\)|(?:^|[^A-Za-z])(?:m|cm|mm|nm|km|um|μm|g|kg|mg|L|mL|s|ms|h|mol|K|W|V|A|Hz|Pa|eV|M))$", prev_tail)
+                )
+                is_pos_exp = bool(
+                    re.fullmatch(r"[234]", inner)
+                    and not re.search(r"\b(?:19|20)\d{2}$|(?:Table|Fig\.?|Section|Ref\.?)\s*\d+$", prev_tail, re.I)
+                    and re.search(r"(?:\b10|(?:^|[^A-Za-z])(?:m|cm|mm|nm|km|um|μm|s|L|R|r|x|y|n|χ))$", prev_tail)
+                )
+                if (not has_xref) and (is_ion or is_neg_exp or is_pos_exp):
+                    while parts and parts[-1].endswith(" "):
+                        parts[-1] = parts[-1].rstrip(" ")
+                        if parts[-1]:
+                            break
+                    parts.append(f"^{inner}")
+                else:
+                    parts.append(f"[{inner}]")
+            if n.tail:
+                parts.append(n.tail)
+            return
+        if t == "sub":
+            inner = re.sub(r"\s+", "", "".join(n.itertext()))
+            if inner:
+                while parts and parts[-1].endswith(" "):
+                    parts[-1] = parts[-1].rstrip(" ")
+                    if parts[-1]:
+                        break
+                parts.append(inner)
+            if n.tail:
+                parts.append(n.tail)
+            return
+        if t in _BLOCK_SEP_TAGS and parts and not parts[-1].endswith((" ", "\n")):
+            parts.append(" ")
+        if n.text:
+            parts.append(n.text)
+        for ch in n:
+            _rec(ch)
+        if t in _BLOCK_SEP_TAGS and parts and not parts[-1].endswith((" ", "\n")):
+            parts.append(" ")
+        if n.tail:
+            parts.append(n.tail)
+
+    _rec(elem)
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
+def _xml_table_markdown(table_wrap: ET.Element) -> str:
+    """Render JATS <table-wrap> with label/caption, pipe-delimited Markdown rows, AND <table-wrap-foot> footnotes."""
+    header_bits: List[str] = []
+    footer_bits: List[str] = []
+    for ch in table_wrap:
+        ct = _strip_ns(ch.tag).lower()
+        if ct in {"label", "caption"}:
+            txt = _xml_text(ch)
+            if txt:
+                header_bits.append(txt)
+        elif ct == "table-wrap-foot":
+            fns = [fn for fn in ch.iter() if _strip_ns(fn.tag).lower() == "fn"]
+            if fns:
+                for fn in fns:
+                    ft = _xml_text(fn)
+                    if ft:
+                        footer_bits.append(ft)
+            else:
+                ft = _xml_text(ch)
+                if ft:
+                    footer_bits.append(ft)
+    rows: List[str] = []
+    for tr in table_wrap.iter():
+        if _strip_ns(tr.tag).lower() == "tr":
+            cells = [_xml_text(td).replace("|", "/") for td in tr if _strip_ns(td.tag).lower() in {"th", "td"}]
+            if any(cells):
+                rows.append("| " + " | ".join(cells) + " |")
+    if rows:
+        prefix = (" ".join(header_bits) + "\n") if header_bits else ""
+        suffix = ("\n" + "\n".join(footer_bits)) if footer_bits else ""
+        return prefix + "\n".join(rows) + suffix
+    return _xml_text(table_wrap)
 
 
 def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[Dict[str, Any]]], List[Dict[str, Any]]]:
@@ -171,11 +272,31 @@ def extract_jats_xml_paragraphs(path: Path, doc_id: str) -> Tuple[Optional[List[
                 paragraphs.append(rec)
             return
 
-        if tag in {"table-wrap", "fig"}:
+        if tag == "table-wrap":
+            txt = _xml_table_markdown(node)
+            if txt:
+                pid, src = _next_id(tag, node.attrib.get("id"))
+                rec = {"paragraph_id": pid, "text": txt, "source": src, "element_type": "table", "evidence_modality": "table"}
+                if section:
+                    rec["section"] = section
+                paragraphs.append(rec)
+            return
+
+        if tag == "fig":
             txt = _xml_text(node)
             if txt:
                 pid, src = _next_id(tag, node.attrib.get("id"))
-                rec = {"paragraph_id": pid, "text": txt, "source": src, "element_type": tag}
+                rec = {"paragraph_id": pid, "text": txt, "source": src, "element_type": "fig", "evidence_modality": "figure_caption"}
+                if section:
+                    rec["section"] = section
+                paragraphs.append(rec)
+            return
+
+        if tag == "disp-formula":
+            txt = _xml_text(node)
+            if txt:
+                pid, src = _next_id("eq", node.attrib.get("id"))
+                rec = {"paragraph_id": pid, "text": txt, "source": src, "element_type": "formula", "evidence_modality": "formula"}
                 if section:
                     rec["section"] = section
                 paragraphs.append(rec)
@@ -562,6 +683,10 @@ def build_paragraph_map_payload(
                 rec["page"] = para.get("page")
             if para.get("section"):
                 rec["section"] = para.get("section")
+            if para.get("element_type"):
+                rec["element_type"] = para.get("element_type")
+            if para.get("evidence_modality"):
+                rec["evidence_modality"] = para.get("evidence_modality")
             by_doc.setdefault(sid, {})[pid] = rec
 
     return {

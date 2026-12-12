@@ -127,7 +127,7 @@
     },
     "export_paths": {
       "type": "object",
-      "description": "Rendered Markdown report and CSV matrix paths.",
+      "description": "Rendered Markdown report, standalone Cross-Document Evidence Cards, and CSV matrix paths.",
       "additionalProperties": true
     },
     "comparability_gates_summary": {
@@ -208,6 +208,16 @@
     "mermaid_comparability_graph": {
       "type": "string",
       "description": "Deterministic Mermaid flowchart LR visualizing maximal comparable cliques, 1-factor barrier edges, and matched-condition contradictions."
+    },
+    "epistemic_calibration": {
+      "type": "object",
+      "description": "Deterministic 4-level intra-paper Claim-Evidence Calibration and cross-paper Telephone-Game Hedge-Decay Audit.",
+      "additionalProperties": true
+    },
+    "replication_blueprint": {
+      "type": "array",
+      "description": "Prioritized 4-tier Experimental Replication & Resolution Blueprint derived strictly from comparability gates, counterfactual barriers, and citation audits.",
+      "items": { "type": "object", "additionalProperties": true }
     }
   }
 }

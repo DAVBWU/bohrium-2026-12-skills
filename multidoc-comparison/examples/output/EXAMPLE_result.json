@@ -6,7 +6,7 @@
     "status": "success",
     "parse_status": "ok",
     "case_status": "complete",
-    "reason": "example_reproducible_multidoc_4_0",
+    "reason": "example_reproducible_multidoc_5_0",
     "anomalies": [
       {
         "type": "anti_pooling_violations",
@@ -54,7 +54,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p006",
       "quote_or_locator": "photocatalytic removal of Rhodamine B (RhB)",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "object.object_scope",
@@ -65,7 +66,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p006",
       "quote_or_locator": "confined to RhB under UV batch operation",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.data_source",
@@ -76,7 +78,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "laboratory-scale batch only",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.dataset_version",
@@ -87,7 +90,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p021",
       "quote_or_locator": "Only RhB was tested",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "data.sample_size",
@@ -98,7 +102,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "repeated three times",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.sample_population",
@@ -110,7 +115,8 @@
       "quote_or_locator": "C0 = 10 mg/L",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "aqueous_RhB|C0=10mg/L|250mL"
+      "comparable_key": "aqueous_RhB|C0=10mg/L|250mL",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "data.split_protocol",
@@ -121,7 +127,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "Sampling occurred at 0, 15, 30, 45, and 60 minutes",
       "confidence": "inferred",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.method_name",
@@ -132,7 +139,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p006",
       "quote_or_locator": "ultraviolet (UV) driven photocatalytic removal",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "method.method_settings",
@@ -143,7 +151,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "Catalyst loading was 0.5 g/L",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.baseline_models",
@@ -157,7 +166,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p015",
       "quote_or_locator": "Dark control (TiO2, no UV) and UV-only control",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.3 Controls and baselines"
     },
     {
       "field_path": "condition.material",
@@ -168,7 +178,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p011",
       "quote_or_locator": "commercial anatase TiO2",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.pollutant",
@@ -179,7 +190,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p011",
       "quote_or_locator": "model pollutant was Rhodamine B (RhB)",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.dye",
@@ -190,7 +202,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p011",
       "quote_or_locator": "No other dye was tested",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.budget",
@@ -201,7 +214,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "experimental budget is laboratory-scale batch only",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.protocol",
@@ -213,7 +227,8 @@
       "quote_or_locator": "UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.reading_endpoint",
@@ -224,7 +239,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p017",
       "quote_or_locator": "Total organic carbon (TOC) was not measured",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "metric.metric_name",
@@ -235,7 +251,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.metric_value",
@@ -246,7 +263,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p017",
       "quote_or_locator": "mean removal efficiency at 60 minutes was 95%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "metric.unit",
@@ -257,7 +275,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "reported as a percentage",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.operationalization",
@@ -268,7 +287,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0 and reported as a percentage",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "conclusion.main_conclusion",
@@ -279,7 +299,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p023",
       "quote_or_locator": "60-minute removal efficiency was 95%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "6. Conclusion"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -290,7 +311,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p017",
       "quote_or_locator": "Dark control removal was 6%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "limitation.limitations",
@@ -307,7 +329,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p021",
       "quote_or_locator": "mineralization endpoints (TOC) ... were not reported",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "author_claim",
@@ -318,7 +341,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p019",
       "quote_or_locator": "universal excellence for removing all organic dyes in wastewater",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -329,7 +353,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p017",
       "quote_or_locator": "mean removal efficiency at 60 minutes was 95%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "claim_scope",
@@ -340,7 +365,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p019",
       "quote_or_locator": "Within the RhB + UV + batch TiO2 setting",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "claim_overbroad",
@@ -351,7 +377,8 @@
       "paragraph_id": "EXAMPLE_paper_A:p019",
       "quote_or_locator": "universal excellence for removing all organic dyes",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "object.object_name",
@@ -362,7 +389,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p006",
       "quote_or_locator": "methylene blue (MB) removal",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "object.object_scope",
@@ -373,7 +401,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p006",
       "quote_or_locator": "MB under visible illumination",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.data_source",
@@ -384,7 +413,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "laboratory-scale batch",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.dataset_version",
@@ -395,7 +425,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p021",
       "quote_or_locator": "lab batch MB-vis-2024",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "data.sample_size",
@@ -406,7 +437,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "Triplicate means",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.sample_population",
@@ -418,7 +450,8 @@
       "quote_or_locator": "MB at C0 = 10 mg/L",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "aqueous_MB|C0=10mg/L|250mL"
+      "comparable_key": "aqueous_MB|C0=10mg/L|250mL",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "data.split_protocol",
@@ -429,7 +462,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "after 60 minutes",
       "confidence": "inferred",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.method_name",
@@ -440,7 +474,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p006",
       "quote_or_locator": "under visible light",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "method.method_settings",
@@ -451,7 +486,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "visible LED panel (400–700 nm; 15 mW/cm2",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.baseline_models",
@@ -465,7 +501,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p015",
       "quote_or_locator": "Dark + TiO2 and visible-light-only",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.3 Controls"
     },
     {
       "field_path": "condition.material",
@@ -476,7 +513,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p011",
       "quote_or_locator": "Commercial anatase TiO2",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.pollutant",
@@ -487,7 +525,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p011",
       "quote_or_locator": "methylene blue (MB)",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.dye",
@@ -498,7 +537,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p011",
       "quote_or_locator": "Rhodamine B was not included",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.budget",
@@ -509,7 +549,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "laboratory-scale batch",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.protocol",
@@ -521,7 +562,8 @@
       "quote_or_locator": "UV-cutoff filter",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2"
+      "comparable_key": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.reading_endpoint",
@@ -532,7 +574,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p021",
       "quote_or_locator": "No TOC mineralization",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "metric.metric_name",
@@ -543,7 +586,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.metric_value",
@@ -554,7 +598,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p017",
       "quote_or_locator": "MB removal at 60 minutes ... was 62%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "metric.unit",
@@ -565,7 +610,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "reported in percent",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.operationalization",
@@ -576,7 +622,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0 reported in percent",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "conclusion.main_conclusion",
@@ -587,7 +634,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p023",
       "quote_or_locator": "62% at 60 minutes versus ~5% dark control",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "6. Conclusion"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -598,7 +646,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p017",
       "quote_or_locator": "Dark control removal was 5%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "limitation.limitations",
@@ -614,7 +663,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p021",
       "quote_or_locator": "Single dye (MB)",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "author_claim",
@@ -625,7 +675,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p019",
       "quote_or_locator": "clear positive effect on MB removal relative to dark control",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -636,7 +687,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p017",
       "quote_or_locator": "was 62%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "claim_scope",
@@ -647,7 +699,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p019",
       "quote_or_locator": "supported for MB with the visible LED",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "claim_overbroad",
@@ -658,7 +711,8 @@
       "paragraph_id": "EXAMPLE_paper_B:p019",
       "quote_or_locator": "do not claim superiority over UV–RhB systems",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "object.object_name",
@@ -669,7 +723,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p006",
       "quote_or_locator": "UV–TiO2 photocatalysis of Rhodamine B",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "object.object_scope",
@@ -680,7 +735,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p006",
       "quote_or_locator": "batch protocol aligned with common UV–RhB laboratory settings",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.data_source",
@@ -691,7 +747,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "laboratory-scale batch budget",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.dataset_version",
@@ -702,7 +759,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p022",
       "quote_or_locator": "Unreplicated across laboratories",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "data.sample_size",
@@ -713,7 +771,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "Means of three replicates are reported",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "data.sample_population",
@@ -725,7 +784,8 @@
       "quote_or_locator": "Rhodamine B at C0 = 10 mg/L",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "aqueous_RhB|C0=10mg/L|250mL"
+      "comparable_key": "aqueous_RhB|C0=10mg/L|250mL",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "data.split_protocol",
@@ -736,7 +796,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "percent at 60 minutes",
       "confidence": "inferred",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.method_name",
@@ -747,7 +808,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p006",
       "quote_or_locator": "ultraviolet TiO2 photocatalysis",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "method.method_settings",
@@ -758,7 +820,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "incident intensity 1.2 mW/cm2",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "method.baseline_models",
@@ -772,7 +835,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p015",
       "quote_or_locator": "Dark + TiO2 and UV-only controls",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.3 Controls"
     },
     {
       "field_path": "condition.material",
@@ -783,7 +847,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p011",
       "quote_or_locator": "Anatase TiO2 (commercial, ~20 nm)",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.pollutant",
@@ -794,7 +859,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p011",
       "quote_or_locator": "Rhodamine B at C0 = 10 mg/L",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.dye",
@@ -805,7 +871,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p011",
       "quote_or_locator": "No second dye was tested",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "field_path": "condition.budget",
@@ -816,7 +883,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "laboratory-scale batch budget",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.protocol",
@@ -828,7 +896,8 @@
       "quote_or_locator": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2"
+      "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "condition.reading_endpoint",
@@ -839,7 +908,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p022",
       "quote_or_locator": "No TOC",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "metric.metric_name",
@@ -850,7 +920,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0 as percent",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.metric_value",
@@ -861,7 +932,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p017",
       "quote_or_locator": "Mean RhB removal at 60 minutes under UV + TiO2 was 41%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "metric.unit",
@@ -872,7 +944,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "as percent at 60 minutes",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "metric.operationalization",
@@ -883,7 +956,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p013",
       "quote_or_locator": "η = (C0 − Ct) / C0 as percent at 60 minutes",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "2.2 Protocol and budget"
     },
     {
       "field_path": "conclusion.main_conclusion",
@@ -894,7 +968,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p024",
       "quote_or_locator": "41% removal at 60 minutes",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "6. Conclusion"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -905,7 +980,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p017",
       "quote_or_locator": "photocatalysis still beat controls",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "3. Results"
     },
     {
       "field_path": "limitation.limitations",
@@ -921,7 +997,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p022",
       "quote_or_locator": "Drivers of divergence versus the prior 95% report were not experimentally isolated",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "5. Limitations"
     },
     {
       "field_path": "author_claim",
@@ -932,7 +1009,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p019",
       "quote_or_locator": "60-minute removal was only 41%",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -943,7 +1021,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p019",
       "quote_or_locator": "causal attribution remains open",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "claim_scope",
@@ -954,7 +1033,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p019",
       "quote_or_locator": "matched UV–TiO2–RhB batch protocol",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "claim_overbroad",
@@ -965,7 +1045,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p019",
       "quote_or_locator": "causal attribution remains open",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "field_path": "citation.restatement_of_EXAMPLE_paper_A",
@@ -976,7 +1057,8 @@
       "paragraph_id": "EXAMPLE_paper_C:p020",
       "quote_or_locator": "nearly complete mineralization of RhB within 10 minutes under UV–TiO2",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "4. Discussion"
     },
     {
       "source_document_id": "EXAMPLE_paper_A",
@@ -988,7 +1070,8 @@
       "comparable_key": "aqueous_RhB|C0=10mg/L|250mL",
       "unit": null,
       "definition_or_operationalization": "normalized sample_population key for gates",
-      "quote_or_locator": "C0 = 10 mg/L"
+      "quote_or_locator": "C0 = 10 mg/L",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "source_document_id": "EXAMPLE_paper_A",
@@ -1000,7 +1083,8 @@
       "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
       "unit": null,
       "definition_or_operationalization": "normalized protocol key for gates",
-      "quote_or_locator": "UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2"
+      "quote_or_locator": "UV lamp (peak ~365 nm; incident intensity 1.2 mW/cm2",
+      "section": "2.2 Protocol and budget"
     },
     {
       "source_document_id": "EXAMPLE_paper_B",
@@ -1012,7 +1096,8 @@
       "comparable_key": "aqueous_MB|C0=10mg/L|250mL",
       "unit": null,
       "definition_or_operationalization": "normalized sample_population key for gates",
-      "quote_or_locator": "MB at C0 = 10 mg/L"
+      "quote_or_locator": "MB at C0 = 10 mg/L",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "source_document_id": "EXAMPLE_paper_B",
@@ -1024,7 +1109,8 @@
       "comparable_key": "visible_LED|400-700nm|15mWcm2|UVcutoff|250mL|60min|0.5gL_TiO2",
       "unit": null,
       "definition_or_operationalization": "normalized protocol key for gates",
-      "quote_or_locator": "UV-cutoff filter"
+      "quote_or_locator": "UV-cutoff filter",
+      "section": "2.2 Protocol and budget"
     },
     {
       "source_document_id": "EXAMPLE_paper_C",
@@ -1036,7 +1122,8 @@
       "comparable_key": "aqueous_RhB|C0=10mg/L|250mL",
       "unit": null,
       "definition_or_operationalization": "normalized sample_population key for gates",
-      "quote_or_locator": "Rhodamine B at C0 = 10 mg/L"
+      "quote_or_locator": "Rhodamine B at C0 = 10 mg/L",
+      "section": "2.1 Materials and pollutant"
     },
     {
       "source_document_id": "EXAMPLE_paper_C",
@@ -1048,7 +1135,8 @@
       "comparable_key": "uv_batch|365nm|1.2mWcm2|250mL|60min|0.5gL_TiO2",
       "unit": null,
       "definition_or_operationalization": "normalized protocol key for gates",
-      "quote_or_locator": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm"
+      "quote_or_locator": "A 250 mL quartz batch reactor was used with a UV lamp near 365 nm",
+      "section": "2.2 Protocol and budget"
     }
   ],
   "comparability_gates": [
@@ -2034,17 +2122,20 @@
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p017",
-          "quote_or_locator": "mean removal efficiency at 60 minutes was 95%"
+          "quote_or_locator": "mean removal efficiency at 60 minutes was 95%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_C",
           "paragraph_id": "EXAMPLE_paper_C:p017",
-          "quote_or_locator": "Mean RhB removal at 60 minutes under UV + TiO2 was 41%"
+          "quote_or_locator": "Mean RhB removal at 60 minutes under UV + TiO2 was 41%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_C",
           "paragraph_id": "EXAMPLE_paper_C:p013",
-          "quote_or_locator": "Declared protocol keys match the UV–RhB batch settings of the prior 95% report"
+          "quote_or_locator": "Declared protocol keys match the UV–RhB batch settings of the prior 95% report",
+          "section": "2.2 Protocol and budget"
         }
       ],
       "gate_breakdown": {
@@ -2087,27 +2178,32 @@
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p017",
-          "quote_or_locator": "removal efficiency at 60 minutes was 95%"
+          "quote_or_locator": "removal efficiency at 60 minutes was 95%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p011",
-          "quote_or_locator": "model pollutant was Rhodamine B (RhB)"
+          "quote_or_locator": "model pollutant was Rhodamine B (RhB)",
+          "section": "2.1 Materials and pollutant"
         },
         {
           "source_document_id": "EXAMPLE_paper_B",
           "paragraph_id": "EXAMPLE_paper_B:p017",
-          "quote_or_locator": "MB removal at 60 minutes ... was 62%"
+          "quote_or_locator": "MB removal at 60 minutes ... was 62%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_B",
           "paragraph_id": "EXAMPLE_paper_B:p011",
-          "quote_or_locator": "pollutant was methylene blue (MB)"
+          "quote_or_locator": "pollutant was methylene blue (MB)",
+          "section": "2.1 Materials and pollutant"
         },
         {
           "source_document_id": "EXAMPLE_paper_B",
           "paragraph_id": "EXAMPLE_paper_B:p019",
-          "quote_or_locator": "those reports used another dye and UV lamps"
+          "quote_or_locator": "those reports used another dye and UV lamps",
+          "section": "4. Discussion"
         }
       ],
       "gate_breakdown": {
@@ -2146,17 +2242,20 @@
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p017",
-          "quote_or_locator": "95% ... Dark control removal was 6%"
+          "quote_or_locator": "95% ... Dark control removal was 6%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_B",
           "paragraph_id": "EXAMPLE_paper_B:p017",
-          "quote_or_locator": "62% ... Dark control removal was 5%"
+          "quote_or_locator": "62% ... Dark control removal was 5%",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_C",
           "paragraph_id": "EXAMPLE_paper_C:p017",
-          "quote_or_locator": "41% ... Dark control was 5%"
+          "quote_or_locator": "41% ... Dark control was 5%",
+          "section": "3. Results"
         }
       ],
       "gate_breakdown": {
@@ -2187,17 +2286,20 @@
         {
           "source_document_id": "EXAMPLE_paper_C",
           "paragraph_id": "EXAMPLE_paper_C:p020",
-          "quote_or_locator": "nearly complete mineralization of RhB within 10 minutes under UV–TiO2"
+          "quote_or_locator": "nearly complete mineralization of RhB within 10 minutes under UV–TiO2",
+          "section": "4. Discussion"
         },
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p017",
-          "quote_or_locator": "mean removal efficiency at 60 minutes was 95% ... TOC was not measured"
+          "quote_or_locator": "mean removal efficiency at 60 minutes was 95% ... TOC was not measured",
+          "section": "3. Results"
         },
         {
           "source_document_id": "EXAMPLE_paper_A",
           "paragraph_id": "EXAMPLE_paper_A:p021",
-          "quote_or_locator": "mineralization endpoints (TOC) ... were not reported"
+          "quote_or_locator": "mineralization endpoints (TOC) ... were not reported",
+          "section": "5. Limitations"
         }
       ],
       "gate_breakdown": {
@@ -2273,7 +2375,7 @@
       }
     ]
   },
-  "synthesis_notes": "Photocatalytic dye degradation synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.",
+  "synthesis_notes": "Photocatalytic dye degradation synthesis derived strictly from verified matrix, comparability gates, magnitude divergence & counterfactual barriers, epistemic calibration, replication blueprint, and conditional consensus.",
   "sources": [
     {
       "source_document_id": "EXAMPLE_paper_A",
@@ -2393,9 +2495,9 @@
       "note": "Empty template; Agent fills incrementally and writes early partial results."
     },
     {
-      "ts": "2026-12-11T14:56:44.900563+00:00",
+      "ts": "2026-12-12T13:00:19.309033+00:00",
       "step": "assemble_result",
-      "note": "example_reproducible_multidoc_4_0",
+      "note": "example_reproducible_multidoc_5_0",
       "case_status": "complete",
       "n_matrix": 88,
       "n_gates": 29,
@@ -2489,6 +2591,7 @@
       },
       "direction_concordance": "unanimous_positive",
       "candidate_true_contradiction": true,
+      "candidate_magnitude_contradiction": false,
       "within_subset_quantitative_summary": null,
       "excluded_entities": [
         {
@@ -2511,6 +2614,18 @@
           "counterfactual_impact": "Cannot be harmonized without new matched experiments (dataset_version, dye, pollutant)."
         }
       ],
+      "magnitude_divergence_alert": {
+        "high_entity": "EXAMPLE_paper_A",
+        "high_value": 95.0,
+        "high_paragraph_id": "EXAMPLE_paper_A:p017",
+        "low_entity": "EXAMPLE_paper_C",
+        "low_value": 41.0,
+        "low_paragraph_id": "EXAMPLE_paper_C:p017",
+        "signed_delta": 54.0,
+        "ratio": 2.317,
+        "unit": "%",
+        "magnitude_contradiction": true
+      },
       "quantitative_pooling_suppressed_reason": "true_contradiction_do_not_pool_or_average"
     },
     {
@@ -2536,7 +2651,8 @@
         "task": "photocatalytic_dye_removal"
       },
       "direction_concordance": "unanimous_positive",
-      "candidate_true_contradiction": true,
+      "candidate_true_contradiction": false,
+      "candidate_magnitude_contradiction": false,
       "within_subset_quantitative_summary": null,
       "excluded_entities": [],
       "quantitative_pooling_suppressed_reason": "qualitative_scope_only_active_condition_gates_failed"
@@ -2742,6 +2858,99 @@
     }
   ],
   "mermaid_comparability_graph": "flowchart LR\n  subgraph SG_subset_01[\"subset_01 (matched/contradicted)\"]\n    E_EXAMPLE_paper_A[\"EXAMPLE_paper_A\"]\n    E_EXAMPLE_paper_C[\"EXAMPLE_paper_C\"]\n  end\n  E_EXAMPLE_paper_B[\"EXAMPLE_paper_B\"]\n  E_EXAMPLE_paper_A x--x|\"TRUE CONTRADICTION\"| E_EXAMPLE_paper_C\n  E_EXAMPLE_paper_A -.->|\"confounded: pollutant,sample_populati…\"| E_EXAMPLE_paper_B\n  E_EXAMPLE_paper_C -.->|\"confounded: pollutant,sample_populati…\"| E_EXAMPLE_paper_B",
+  "epistemic_calibration": {
+    "scale_definition": {
+      "0": "L0_null_or_inconclusive",
+      "1": "L1_bounded_exploratory",
+      "2": "L2_conditional_empirical",
+      "3": "L3_universal_or_causal_boost"
+    },
+    "summary": {
+      "n_entities_calibrated": 3,
+      "n_self_inflated_entities": 1,
+      "n_citation_links_audited": 1,
+      "n_hedge_decay_links": 1,
+      "max_telephone_game_delta": 1
+    },
+    "intra_paper_overclaim": [
+      {
+        "entity_id": "EXAMPLE_paper_A",
+        "source_document_id": "EXAMPLE_paper_A",
+        "paragraph_id": "EXAMPLE_paper_A:p019",
+        "author_claim_level": 3,
+        "author_claim_label": "L3_universal_or_causal_boost",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 1,
+        "calibrated": false
+      },
+      {
+        "entity_id": "EXAMPLE_paper_B",
+        "source_document_id": "EXAMPLE_paper_B",
+        "paragraph_id": "EXAMPLE_paper_B:p019",
+        "author_claim_level": 2,
+        "author_claim_label": "L2_conditional_empirical",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 0,
+        "calibrated": true
+      },
+      {
+        "entity_id": "EXAMPLE_paper_C",
+        "source_document_id": "EXAMPLE_paper_C",
+        "paragraph_id": "EXAMPLE_paper_C:p019",
+        "author_claim_level": 2,
+        "author_claim_label": "L2_conditional_empirical",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 0,
+        "calibrated": true
+      }
+    ],
+    "cross_paper_hedge_decay": [
+      {
+        "citing_document_id": "EXAMPLE_paper_C",
+        "citing_paragraph_id": "EXAMPLE_paper_C:p020",
+        "cited_document_id": "EXAMPLE_paper_A",
+        "cited_paragraph_id": "EXAMPLE_paper_A:p017",
+        "original_level": 2,
+        "original_label": "L2_conditional_empirical",
+        "citing_level": 3,
+        "citing_label": "L3_universal_or_causal_boost",
+        "telephone_game_delta": 1,
+        "distortion_signals": [
+          "consensus_verified_citation_distortion"
+        ],
+        "hedge_decay_detected": true
+      }
+    ]
+  },
+  "replication_blueprint": [
+    {
+      "priority": "P1_critical",
+      "action_type": "resolve_matched_condition_contradiction",
+      "target_entities": [
+        "EXAMPLE_paper_A",
+        "EXAMPLE_paper_C"
+      ],
+      "hold_constant_dimensions": [
+        "budget",
+        "dye",
+        "material",
+        "metric",
+        "pollutant",
+        "protocol",
+        "sample_population",
+        "task"
+      ],
+      "target_dimensions_or_gaps": [
+        "unmeasured_confounders",
+        "calibration_and_controls"
+      ],
+      "expected_impact": "Adjudicate conflicting outcomes (41.0 vs 95.0 %, Δ=54.0) under matched declared conditions.",
+      "recommended_protocol": "Replicate while holding budget, dye, material, metric, pollutant constant and explicitly auditing measurement/instrument calibration, protocol implementation fidelity, random seeds, or unreported subgroup covariates."
+    }
+  ],
   "corpus_hygiene": {
     "n_documents_scanned": 3,
     "n_alerts": 0,
@@ -2755,8 +2964,9 @@
   },
   "export_paths": {
     "report_md": "comparison_report.md",
+    "evidence_cards_md": "evidence_cards.md",
     "matrix_csv": "comparison_matrix.csv"
   },
   "example_flag": "EXAMPLE_ONLY_synthetic_development",
-  "_example_notice": "SYNTHETIC EXAMPLE OUTPUT regenerated by Multidoc 4.0 scripts/run_checks.py (not from any official hidden competition case)."
+  "_example_notice": "SYNTHETIC EXAMPLE OUTPUT regenerated by Multidoc 5.0 scripts/run_checks.py (not from any official hidden competition case)."
 }

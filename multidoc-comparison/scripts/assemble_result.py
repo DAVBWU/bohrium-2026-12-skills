@@ -51,6 +51,8 @@ _MANAGED_CONTRACT_ALIASES = {
     "matrix",
     "comparison_table",
     "method_matrix",
+    "methodology_comparison",
+    "table_of_findings",
     "extracted_fields",
     "cells",
     "table",
@@ -62,6 +64,9 @@ _MANAGED_CONTRACT_ALIASES = {
     "conflicts",
     "conflict_explanations",
     "disagreements",
+    "discrepancies",
+    "contradictions",
+    "agreements",
     "consensus",
     "answers",
     "question_answers",
@@ -76,6 +81,11 @@ _MANAGED_CONTRACT_ALIASES = {
     "evidence",
     "provenance",
     "citations",
+    "citation_audit",
+    "citation_distortions",
+    "epistemic_audit",
+    "replication_plan",
+    "next_experiments",
     "sampling_audit",
     "status",
     "execution_status",
@@ -103,6 +113,13 @@ _ALLOW_EMPTY_COLLECTION_KEYS = {
     "conflicts",
     "conflict_explanations",
     "disagreements",
+    "discrepancies",
+    "contradictions",
+    "agreements",
+    "citation_audit",
+    "citation_distortions",
+    "replication_plan",
+    "next_experiments",
     "uncertainties",
     "uncertainty",
     "limitations",
@@ -314,9 +331,9 @@ def _mirror_semantic_contract_value(
     result: Dict[str, Any],
 ) -> Any:
     kl = str(key or "").strip().lower()
-    if kl in {"matrix", "comparison_table", "extracted_fields", "cells", "table"}:
+    if kl in {"matrix", "comparison_table", "table_of_findings", "extracted_fields", "cells", "table"}:
         return result.get("comparison_matrix") or []
-    if kl == "method_matrix":
+    if kl in {"method_matrix", "methodology_comparison"}:
         return [
             c for c in (result.get("comparison_matrix") or [])
             if isinstance(c, dict) and str(c.get("field_path") or "").startswith(("object.", "data.", "method.", "condition.", "metric."))
@@ -325,8 +342,18 @@ def _mirror_semantic_contract_value(
         return result.get("comparability_gates") or []
     if kl in {"comparable_subsets", "subsets"}:
         return result.get("comparable_subsets") or []
-    if kl in {"conflicts", "conflict_explanations", "disagreements"}:
+    if kl in {"conflicts", "conflict_explanations", "disagreements", "discrepancies"}:
         return result.get("conflict_attributions") or []
+    if kl == "contradictions":
+        return [c for c in (result.get("conditional_consensus") or []) if isinstance(c, dict) and c.get("classification") in {"true_contradiction", "false_conflict"}]
+    if kl == "agreements":
+        return [c for c in (result.get("conditional_consensus") or []) if isinstance(c, dict) and c.get("classification") == "true_agreement"]
+    if kl in {"citation_audit", "citation_distortions"}:
+        return result.get("citation_fidelity_audit") or []
+    if kl == "epistemic_audit":
+        return result.get("epistemic_calibration") or default_v
+    if kl in {"replication_plan", "next_experiments"}:
+        return result.get("replication_blueprint") or []
     if kl in {"consensus", "answers", "question_answers", "conclusions", "findings", "evidence_cards"}:
         return result.get("conditional_consensus") or []
     if kl in {"summary", "answer", "conclusion", "synthesis", "executive_summary"}:
@@ -612,6 +639,66 @@ def collect_claim_overbroad_audit(matrix: List[Dict[str, Any]], existing: Any) -
     return out
 
 
+def _hydrate_provenance_metadata(result: Dict[str, Any], pmap_obj: Optional[Dict[str, Any]]) -> None:
+    """Deterministically hydrate real PDF page, section, and multimodal element type from paragraph_map.json; never fabricate PDF pages."""
+    if not isinstance(pmap_obj, dict):
+        return
+    by_doc = pmap_obj.get("by_document")
+    if not isinstance(by_doc, dict) or not by_doc:
+        return
+    low_doc_map = {str(k).lower(): str(k) for k in by_doc.keys()}
+    doc_has_pdf: Dict[str, bool] = {}
+    for did, pdict in by_doc.items():
+        if isinstance(pdict, dict):
+            doc_has_pdf[did] = any(isinstance(r, dict) and r.get("page") is not None for r in pdict.values())
+
+    def _hydrate_item(item: Dict[str, Any]) -> None:
+        raw_sid = item.get("source_document_id")
+        pid = item.get("paragraph_id")
+        if not raw_sid:
+            return
+        sid_base = str(raw_sid).split("#", 1)[0]
+        sid = sid_base if sid_base in by_doc else low_doc_map.get(sid_base.lower(), sid_base)
+        pdict = by_doc.get(sid)
+        if not isinstance(pdict, dict):
+            return
+        # Always sanitize fabricated PDF pages on non-PDF docs even if pid lookup misses
+        if not doc_has_pdf.get(sid, False) and item.get("page") not in (None, "", "unreported"):
+            item["page"] = "unreported"
+        if not pid:
+            return
+        pid_s = str(pid)
+        prec = pdict.get(pid_s)
+        if prec is None and ":" in pid_s:
+            prec = pdict.get(pid_s.split(":", 1)[1])
+        if not isinstance(prec, dict):
+            return
+        if prec.get("page") is not None:
+            item["page"] = prec["page"]
+        if prec.get("section") and not item.get("section"):
+            item["section"] = prec["section"]
+        mod = prec.get("evidence_modality")
+        if not mod:
+            et = str(prec.get("element_type") or "").lower()
+            if et in {"table", "table-wrap"}:
+                mod = "table"
+            elif et == "fig":
+                mod = "figure_caption"
+            elif et in {"formula", "disp-formula"}:
+                mod = "formula"
+        if mod and not item.get("evidence_modality"):
+            item["evidence_modality"] = mod
+
+    for cell in result.get("comparison_matrix") or []:
+        if isinstance(cell, dict):
+            _hydrate_item(cell)
+    for cs in result.get("conditional_consensus") or []:
+        if isinstance(cs, dict):
+            for ev in cs.get("evidence") or []:
+                if isinstance(ev, dict):
+                    _hydrate_item(ev)
+
+
 def _refresh_list_by_type(items: List[Dict[str, Any]], managed_types: set) -> List[Dict[str, Any]]:
     """Keep user/domain items while stripping stale system-managed diagnostic entries before re-adding fresh ones."""
     return [x for x in (items or []) if not (isinstance(x, dict) and x.get("type") in managed_types)]
@@ -804,6 +891,16 @@ def main() -> int:
             result["mermaid_comparability_graph"] = sub_obj["mermaid_comparability_graph"]
         else:
             result.pop("mermaid_comparability_graph", None)
+        if sub_obj.get("epistemic_calibration"):
+            result["epistemic_calibration"] = sub_obj["epistemic_calibration"]
+        else:
+            result.pop("epistemic_calibration", None)
+        if sub_obj.get("replication_blueprint"):
+            result["replication_blueprint"] = sub_obj["replication_blueprint"]
+        else:
+            result.pop("replication_blueprint", None)
+
+    _hydrate_provenance_metadata(result, pmap_obj)
 
     hygiene_p = args.hygiene if (args.hygiene and args.hygiene.exists()) else (args.work_dir / "corpus_hygiene.json" if (args.work_dir / "corpus_hygiene.json").exists() else None)
     if hygiene_p:
@@ -955,11 +1052,13 @@ def main() -> int:
         if os.name == "nt" or not str(args.output_dir).startswith("/"):
             result["export_paths"] = {
                 "report_md": "comparison_report.md",
+                "evidence_cards_md": "evidence_cards.md",
                 "matrix_csv": "comparison_matrix.csv",
             }
         else:
             result["export_paths"] = {
                 "report_md": str(args.output_dir / "comparison_report.md"),
+                "evidence_cards_md": str(args.output_dir / "evidence_cards.md"),
                 "matrix_csv": str(args.output_dir / "comparison_matrix.csv"),
             }
 

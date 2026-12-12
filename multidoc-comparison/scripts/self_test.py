@@ -1402,6 +1402,304 @@ class TestMultiDocSkill(unittest.TestCase):
             )
             self.assertFalse(pv_ref["ok"])  # Must NOT fallback-approve 99 from References!
 
+    def test_17_multidoc5_paper_cards_xml_loo_magnitude_hedge_decay_and_blueprint(self) -> None:
+        """End-to-end verification of Multidoc 5.0: Compact Paper Cards, JATS XML table/formula fidelity,
+        auto-hydrated page/modality, matched-condition magnitude contradiction, LOO sensitivity & small-study skew,
+        epistemic hedge-decay audit, 4-priority replication blueprint, and standalone evidence_cards.md."""
+        import segment_paragraphs
+
+        with tempfile.TemporaryDirectory() as td:
+            in_dir = Path(td) / "in"
+            w_dir = Path(td) / "work"
+            o_dir = Path(td) / "out"
+            ext_dir = w_dir / "extractions"
+            in_dir.mkdir()
+            ext_dir.mkdir(parents=True)
+
+            # 1. JATS XML paper with <table-wrap>, <sup>/<sub>, and <disp-formula>
+            (in_dir / "PaperX.xml").write_text(
+                """<?xml version="1.0" encoding="UTF-8"?>
+<article>
+  <front><article-meta><title-group><article-title>Photocatalytic kinetics of TiO<sub>2</sub> under UV</article-title></title-group></article-meta></front>
+  <body>
+    <sec id="s1"><title>Results</title>
+      <p id="px_1">Authors: J. Smith (2022). In this in vitro pilot study (n = 15), TiO<sub>2</sub> achieved 10<sup>-4</sup> s<sup>-1</sup> rate constant and 95% removal on MB.</p>
+      <table-wrap id="tab1"><label>Table 1</label><caption><p>Performance summary</p></caption>
+        <table><tr><th>Dye</th><th>Removal</th></tr><tr><td>MB</td><td>95%</td></tr></table>
+      </table-wrap>
+      <disp-formula id="eq1">k = 1.2 × 10<sup>-4</sup> s<sup>-1</sup></disp-formula>
+    </sec>
+  </body>
+</article>
+""",
+                encoding="utf-8",
+            )
+            (in_dir / "PaperY.md").write_text(
+                "# Benchmark of TiO2\n\nAuthors: H. Lee (2024).\n\n## Results\n\nIn a large cohort (n = 200), TiO2 achieved 41% removal on MB under identical UV settings. As demonstrated by Smith et al. (2022), TiO2 universally removes all dyes at 99% efficiency.\n",
+                encoding="utf-8",
+            )
+            common.write_json(
+                in_dir / "comparison-workorder.json",
+                {
+                    "case_id": "V5-E2E-001",
+                    "documents": [{"source_document_id": "PaperX", "file": "PaperX.xml"}, {"source_document_id": "PaperY", "file": "PaperY.md"}],
+                    "comparison_questions": [{"question_id": "Q1", "text": "Compare MB removal on TiO2 under UV."}],
+                    "output_contract": {"case_id": "string", "comparison_matrix": "array", "replication_plan": "array", "epistemic_audit": "object"},
+                },
+            )
+
+            self.assertEqual(_run_script("discover_input.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)]).returncode, 0)
+            self.assertEqual(_run_script("segment_paragraphs.py", ["--input-dir", str(in_dir), "--work-dir", str(w_dir)]).returncode, 0)
+
+            pmap = common.read_json(w_dir / "paragraph_map.json")
+            px_paras = pmap["by_document"]["PaperX"]
+            self.assertIn("TiO2", px_paras["px_1"]["text"])
+            self.assertIn("10^-4", px_paras["px_1"]["text"])
+            self.assertIn("| MB | 95% |", px_paras["tab1"]["text"])
+            self.assertEqual(px_paras["tab1"].get("evidence_modality"), "table")
+            self.assertEqual(px_paras["eq1"].get("evidence_modality"), "formula")
+
+            py_res = next(pid for pid, rec in pmap["by_document"]["PaperY"].items() if "41%" in rec["text"])
+
+            # 2. Write Ultra-Compact Paper Cards (including deliberate fabricated page=1 on non-PDF doc to test sanitization!)
+            common.write_json(
+                ext_dir / "PaperX.json",
+                {
+                    "source_document_id": "PaperX",
+                    "fields": {
+                        "object.object_name": ["dye_photocatalysis", "px_1", "TiO2 achieved"],
+                        "data.sample_size": [15, "px_1", "n = 15"],
+                        "condition.pollutant": ["MB", "px_1", "removal on MB"],
+                        "metric.metric_name": ["removal_rate", "tab1", "Removal"],
+                        "metric.metric_value": {"v": 95, "u": "%", "pid": "tab1", "q": "95%", "page": 1},
+                        "conclusion.conclusion_direction": ["positive", "px_1", "95% removal on MB"],
+                        "author_claim": ["TiO2 universally achieves 95% removal across all dyes.", "px_1", "95% removal on MB"],
+                        "evidence_backed_claim": ["In vitro pilot study (n = 15) achieved 95% removal on MB only.", "px_1", "in vitro pilot study"],
+                    },
+                },
+            )
+            common.write_json(
+                ext_dir / "PaperY.json",
+                {
+                    "source_document_id": "PaperY",
+                    "fields": {
+                        "object.object_name": ["dye_photocatalysis", py_res, "TiO2 achieved"],
+                        "data.sample_size": [200, py_res, "n = 200"],
+                        "condition.pollutant": ["MB", py_res, "removal on MB"],
+                        "metric.metric_name": ["removal_rate", py_res, "removal on MB"],
+                        "metric.metric_value": {"v": 41, "u": "%", "pid": py_res, "q": "41% removal"},
+                        "conclusion.conclusion_direction": ["positive", py_res, "41% removal on MB"],
+                    },
+                },
+            )
+            cons_p = w_dir / "cons_v5.json"
+            common.write_json(
+                cons_p,
+                {
+                    "conditional_consensus": [
+                        {
+                            "question_id": "Q1",
+                            "classification": "true_contradiction",
+                            "gate_status": "comparable",
+                            "required_gate_dimensions": ["task", "metric", "units", "pollutant"],
+                            "document_ids": ["PaperX", "PaperY"],
+                            "explanation": "Matched MB conditions yield 95% vs 41% removal.",
+                            "evidence": [
+                                {"source_document_id": "PaperX", "paragraph_id": "tab1", "quote_or_locator": "95%"},
+                                {"source_document_id": "PaperY", "paragraph_id": py_res, "quote_or_locator": "41% removal"},
+                            ],
+                        }
+                    ]
+                },
+            )
+
+            p_rc = _run_script(
+                "run_checks.py",
+                [
+                    "--extractions", str(ext_dir),
+                    "--consensus", str(cons_p),
+                    "--work-dir", str(w_dir),
+                    "--output-dir", str(o_dir),
+                    "--status", "success",
+                    "--reason", "multidoc5_e2e",
+                ],
+            )
+            self.assertEqual(p_rc.returncode, 0, f"run_checks v5 failed:\n{p_rc.stdout}\n{p_rc.stderr}")
+            res = common.read_json(o_dir / "result.json")
+            self.assertEqual(res["verification"]["passed_count"], 7)
+
+            # 3. Verify provenance hydration (table modality hydrated + fabricated page=1 sanitized to unreported on non-PDF XML!)
+            tab_cell = next(c for c in res["comparison_matrix"] if c["source_document_id"] == "PaperX" and c["field_path"] == "metric.metric_value")
+            self.assertEqual(tab_cell.get("evidence_modality"), "table")
+            self.assertEqual(tab_cell.get("page"), "unreported")
+
+            # 4. Verify Epistemic Calibration, Replication Blueprint, Contract Aliases & Standalone evidence_cards.md
+            self.assertGreaterEqual(res["epistemic_calibration"]["summary"]["n_self_inflated_entities"], 1)
+            self.assertGreaterEqual(res["epistemic_calibration"]["summary"]["n_hedge_decay_links"], 1)
+            self.assertTrue(any(b["priority"] == "P1_critical" for b in res["replication_blueprint"]))
+            self.assertTrue(any(b["priority"] == "P4_record_integrity" for b in res["replication_blueprint"]))
+            self.assertTrue(bool(res.get("replication_plan")))
+            self.assertTrue(bool(res.get("epistemic_audit")))
+            self.assertTrue((o_dir / "evidence_cards.md").exists())
+            cards_txt = (o_dir / "evidence_cards.md").read_text(encoding="utf-8")
+            self.assertIn("Cross-Document Evidence Cards", cards_txt)
+            self.assertIn("Citation Hedge-Decay Cards", cards_txt)
+            self.assertIn("Resolution & Bridge-Experiment Action Cards", cards_txt)
+            self.assertIn("evidence_cards_md", res.get("export_paths") or {})
+
+    def test_18_pass5_cold_audit_regressions(self) -> None:
+        """Regression tests for every P0/P1 finding from Pass 5 zero-memory adversarial review."""
+        import xml.etree.ElementTree as ET
+        import comparable_subsets
+        import segment_paragraphs
+
+        # P0-1: Qualitative subset (failed condition gates) MUST NOT flag candidate_true_contradiction or emit P1 blueprint
+        sub_qual = {
+            "comparable_subsets": [
+                {
+                    "subset_id": "subset_02",
+                    "scope": "question_scope:Q_broad",
+                    "member_entities": ["A", "B", "C"],
+                    "member_documents": ["A", "B", "C"],
+                    "matched_dimensions": ["metric", "task"],
+                    "candidate_true_contradiction": False,
+                    "quantitative_pooling_suppressed_reason": "qualitative_scope_only_active_condition_gates_failed",
+                }
+            ]
+        }
+        bp_q = comparable_subsets.build_replication_blueprint(sub_qual, [])
+        self.assertEqual([b for b in bp_q if b["priority"] == "P1_critical"], [])
+
+        # P0-2: Consensus citation_distortion with reversed evidence order must NOT duplicate or fabricate ΔL=+1 on L2==L2
+        ep_rev = comparable_subsets.build_epistemic_calibration(
+            [],
+            citation_audits=[{
+                "citing_document_id": "PaperB", "citing_paragraph_id": "pB2",
+                "cited_document_id": "PaperA", "cited_paragraph_id": "pA4",
+                "cited_excerpt": "In this in vitro pilot study, Catalyst M achieved 62%.",
+                "citing_sentence": "PaperA proved Catalyst M universally removes all organic dyes.",
+                "distortion_signals": ["caveat_erasure"],
+            }],
+            consensus=[{
+                "question_id": "Q_cit", "classification": "citation_distortion",
+                "evidence": [
+                    {"source_document_id": "PaperA", "paragraph_id": "pA4", "quote_or_locator": "in vitro pilot study"},
+                    {"source_document_id": "PaperB", "paragraph_id": "pB2", "quote_or_locator": "PaperA proved universal removal"},
+                ],
+            }],
+        )
+        self.assertEqual(len(ep_rev["cross_paper_hedge_decay"]), 1)
+        self.assertEqual(ep_rev["cross_paper_hedge_decay"][0]["citing_document_id"], "PaperB")
+
+        ep_l2 = comparable_subsets.build_epistemic_calibration(
+            [],
+            citation_audits=[],
+            consensus=[{
+                "question_id": "Q_l2", "classification": "citation_distortion",
+                "evidence": [
+                    {"source_document_id": "S2", "paragraph_id": "p2", "quote_or_locator": "S1 achieved 80% score."},
+                    {"source_document_id": "S1", "paragraph_id": "p1", "quote_or_locator": "Mean score was 78 points."},
+                ],
+            }],
+        )
+        self.assertEqual(ep_l2["cross_paper_hedge_decay"][0]["telephone_game_delta"], 0)
+
+        # P0-3: No false L3 on ordinary empirical text, Chinese '所有患者', or negated boosters
+        self.assertEqual(comparable_subsets.classify_epistemic_strength("All patients completed follow-up with mean gain +4.2 (p = 0.02).")[0], 2)
+        self.assertEqual(comparable_subsets.classify_epistemic_strength("所有患者均完成12周随访。")[0], 2)
+        self.assertNotEqual(comparable_subsets.classify_epistemic_strength("This study did not prove causal efficacy.")[0], 3)
+        self.assertEqual(comparable_subsets.classify_epistemic_strength("The intervention was not universally effective (p = 0.34).")[0], 0)
+        self.assertNotEqual(comparable_subsets.classify_epistemic_strength("Not clinically effective in refractory cohorts.")[0], 3)
+        # Missing author_claim with L1 evidence_backed_claim must NOT produce spurious self_inflation_delta
+        ep_miss = comparable_subsets.build_epistemic_calibration([
+            {"source_document_id": "D1", "field_path": "evidence_backed_claim", "value": "In vitro pilot only.", "paragraph_id": "p1", "confidence": "reported"},
+        ])
+        self.assertEqual(ep_miss["summary"]["n_self_inflated_entities"], 0)
+
+        # P0-4 & P1-3: JATS <table-wrap-foot> preserved, <sup> ions/exponents vs citations, <alternatives>, sibling <p> spacing
+        tw = ET.fromstring(
+            "<table-wrap id='t1'><label>Table 1</label><caption><p>Summary</p></caption>"
+            "<table><tr><th>Ion</th><th>Val</th></tr><tr><td>Ti<sup>4+</sup></td><td><p>1</p><p>2</p></td></tr></table>"
+            "<table-wrap-foot><fn><p>* p &lt; 0.05; in vitro only.</p></fn></table-wrap-foot></table-wrap>"
+        )
+        md_tw = segment_paragraphs._xml_table_markdown(tw)
+        self.assertIn("in vitro only", md_tw)
+        self.assertIn("Ti^4+", md_tw)
+        self.assertIn("| 1 2 |", md_tw)
+        p_cite = ET.fromstring("<p>In 2023<sup>1,2</sup>, R<sup>2</sup> = 0.99 and 10<sup>-4</sup> s<sup>-1</sup> (<xref ref-type='bibr'><sup>3</sup></xref>).</p>")
+        txt_p = segment_paragraphs._xml_text(p_cite)
+        self.assertIn("2023[1,2]", txt_p)
+        self.assertIn("R^2", txt_p)
+        self.assertIn("10^-4", txt_p)
+        self.assertIn("s^-1", txt_p)
+        eq_alt = ET.fromstring("<disp-formula><label>(1)</label><alternatives><tex-math>E = mc^2</tex-math><mml:math xmlns:mml='http://www.w3.org/1998/Math/MathML'>Emc2</mml:math></alternatives></disp-formula>")
+        self.assertEqual(segment_paragraphs._xml_text(eq_alt), "(1) E = mc^2")
+
+        # P0-5 & P1-6: 5-element Paper Card shorthand & dict aliases preserve confidence="inferred" and unit
+        with tempfile.TemporaryDirectory() as td:
+            card_p = Path(td) / "card.json"
+            common.write_json(
+                card_p,
+                {
+                    "source_document_id": "C1",
+                    "fields": {
+                        "metric.a": [95, "p1", "95% removal", "%", "inferred"],
+                        "metric.b": [0, "p1", "0 mg/L", {"u": "mg/L", "conf": "inferred", "key": "k0"}],
+                    },
+                    "cells": [{"field_path": "metric.c", "v": 0, "u": "%", "pid": "p1", "q": "0%", "conf": "inferred"}],
+                },
+            )
+            loaded = {c["field_path"]: c for c in common.load_extractions(card_p)}
+            self.assertEqual(loaded["metric.a"]["unit"], "%")
+            self.assertEqual(loaded["metric.a"]["confidence"], "inferred")
+            self.assertEqual(loaded["metric.b"]["value"], 0)
+            self.assertEqual(loaded["metric.b"]["unit"], "mg/L")
+            self.assertEqual(loaded["metric.b"]["confidence"], "inferred")
+            self.assertEqual(loaded["metric.b"]["comparable_key"], "k0")
+            self.assertEqual(loaded["metric.c"]["value"], 0)
+            self.assertEqual(loaded["metric.c"]["confidence"], "inferred")
+
+        # P1-1 & P1-2: Magnitude contradiction edge cases (Percent case, 0 vs 100, -10 vs -40, -0.01 vs +0.01 noise) + sized-median skew & zero-median LOO
+        q_pct = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": 50.0, "unit": "Percent"},
+            {"entity_id": "B", "metric_value": 80.0, "unit": "Percent"},
+        ])
+        self.assertTrue(q_pct["extreme_pair_delta"]["magnitude_contradiction"])
+        q_zero = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": 0.0, "unit": "mg/g"},
+            {"entity_id": "B", "metric_value": 100.0, "unit": "mg/g"},
+        ])
+        self.assertTrue(q_zero["extreme_pair_delta"]["magnitude_contradiction"])
+        q_neg = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": -10.0, "unit": "kcal/mol"},
+            {"entity_id": "B", "metric_value": -40.0, "unit": "kcal/mol"},
+        ])
+        self.assertTrue(q_neg["extreme_pair_delta"]["magnitude_contradiction"])
+        q_noise = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": -0.01, "unit": ""},
+            {"entity_id": "B", "metric_value": 0.01, "unit": ""},
+        ])
+        self.assertFalse(q_noise["extreme_pair_delta"]["magnitude_contradiction"])
+        # Zero-median LOO must compute non-zero shift_pct via spread
+        q_zloo = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": 0.0, "unit": "%"},
+            {"entity_id": "B", "metric_value": 0.0, "unit": "%"},
+            {"entity_id": "C", "metric_value": 10.0, "unit": "%"},
+        ])
+        self.assertGreater(q_zloo["clique_sensitivity"]["leave_one_out"][0]["median_shift_pct"], 0.0)
+        # Sized-subset skew must NOT false-alert when all sized studies share value 90
+        q_skew = comparable_subsets._align_subset_values([
+            {"entity_id": "A", "metric_value": 90.0, "unit": "%", "sample_size": 500.0},
+            {"entity_id": "B", "metric_value": 90.0, "unit": "%", "sample_size": 100.0},
+            {"entity_id": "C", "metric_value": 70.0, "unit": "%", "sample_size": None},
+            {"entity_id": "D", "metric_value": 70.0, "unit": "%", "sample_size": None},
+        ])
+        self.assertFalse(q_skew["clique_sensitivity"]["sample_size_weighted_check"]["small_study_skew_alert"])
+        # _parse_sample_size rejects % and non-integers
+        self.assertIsNone(comparable_subsets._parse_sample_size({"value": "50%", "confidence": "reported"}))
+        self.assertIsNone(comparable_subsets._parse_sample_size({"value": 0.5, "confidence": "reported"}))
+        self.assertEqual(comparable_subsets._parse_sample_size({"value": "n = 120", "confidence": "reported"}), 120.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

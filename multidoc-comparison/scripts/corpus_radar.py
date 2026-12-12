@@ -109,6 +109,7 @@ _CONTRAST_CITE_RE = re.compile(
 _META_HEADER_RE = re.compile(r"^(?:title|authors?|abstract|keywords?|doi|journal|published)\s*[:：]", re.I)
 _META_STOP = {"title", "authors", "author", "abstract", "keywords", "doi", "journal", "published", "pilot", "evaluation", "follow"}
 _STOPWORDS = {
+    "in", "on", "at", "by", "of", "to", "as", "is", "be", "an", "or", "we", "it", "all", "our", "its", "via", "per", "may",
     "the", "and", "for", "that", "with", "this", "from", "were", "have", "has", "been", "are", "was", "not",
     "but", "can", "also", "into", "more", "than", "their", "these", "those", "which", "such", "when", "where",
     "while", "using", "used", "based", "study", "paper", "results", "showed", "found", "reported", "between",
@@ -313,11 +314,13 @@ def _build_doc_signatures(
         if wd.get("year") and re.match(r"^(19|20)\d{2}$", str(wd["year"])):
             years.add(str(wd["year"]))
 
-        # 2. From explicit author/header lines in first 2 header paragraphs (not abstract body citations)
+        # 2. From explicit author/header lines in first 2 header paragraphs (stop before body sentences after year/period)
         for m in re.finditer(r"(?:authors?|by|作者)\s*[:：]\s*([^\n]{2,160})", head_blob, re.I):
-            _parse_author_list(m.group(1), first_surnames, all_surnames)
-            for ym in re.finditer(r"\b((?:19|20)\d{2})\b", m.group(1)):
+            raw_line = m.group(1)
+            for ym in re.finditer(r"\b((?:19|20)\d{2})\b", raw_line[:120]):
                 years.add(ym.group(1))
+            auth_part = re.split(r"\(\s*(?:19|20)\d{2}[a-z]?\s*\)|(?<![A-Z])\.\s+(?=[A-Z\u4e00-\u9fff])|。", raw_line, maxsplit=1)[0]
+            _parse_author_list(auth_part, first_surnames, all_surnames)
         for line in head_blob.splitlines()[:6]:
             if _META_HEADER_RE.match(line.strip()) or re.search(r"(?:作者|年份|发表|DOI|arXiv|Journal)", line, re.I):
                 for ym in re.finditer(r"\b((?:19|20)\d{2})\b", line):

@@ -1,7 +1,7 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-DYE-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_4_0
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_5_0
 - **Example Tag**: `EXAMPLE_ONLY_synthetic_development`
 - **Deterministic Provenance Verification**: ID verified `88/88` cells (`100.0%`), Quote grounded `88/88`, Reported numerics grounded `3/3`
 
@@ -19,7 +19,7 @@
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Photocatalytic dye degradation synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.
+Photocatalytic dye degradation synthesis derived strictly from verified matrix, comparability gates, magnitude divergence & counterfactual barriers, epistemic calibration, replication blueprint, and conditional consensus.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -116,8 +116,8 @@ flowchart LR
 
 | Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded & Counterfactual Barrier |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `subset_01` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric`, `pollutant`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_paper_B` ([irreducible_experimental_divergence] pollutant:not_comparable, sample_population:not_comparable, pr… |
-| `subset_02` | `EXAMPLE_paper_A`, `EXAMPLE_paper_B`, `EXAMPLE_paper_C` | `metric`, `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
+| `subset_01` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric`, `pollutant`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average; Δ=54.0 % (2.317×)) | `EXAMPLE_paper_B` ([irreducible_experimental_divergence] pollutant:not_comparable, sample_population:not_comparable, pr… |
+| `subset_02` | `EXAMPLE_paper_A`, `EXAMPLE_paper_B`, `EXAMPLE_paper_C` | `metric`, `task` | unanimous_positive | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
 
 ### Conflict Root-Cause Taxonomy
 
@@ -180,14 +180,32 @@ flowchart LR
   - `EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p017]`: "mean removal efficiency at 60 minutes was 95% ... TOC was not measured"
   - `EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p021]`: "mineralization endpoints (TOC) ... were not reported"
 
-## 5. Claim Over-Broadness, Direction Calibration & Corpus Hygiene Audits
+## 5. Epistemic Claim-Evidence Calibration & Hedge-Decay Audit (Self-Inflated: `1`, Hedge-Decay Links: `1`)
+
+| Entity | Author Claim Level | Evidence-Backed Level | Self-Inflation ΔL | Calibrated |
+| :--- | :--- | :--- | :---: | :---: |
+| `EXAMPLE_paper_A` (`§EXAMPLE_paper_A:p019`) | `L3_universal_or_causal_boost` | `L2_conditional_empirical` | `+1` | no |
+| `EXAMPLE_paper_B` (`§EXAMPLE_paper_B:p019`) | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | yes |
+| `EXAMPLE_paper_C` (`§EXAMPLE_paper_C:p019`) | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | yes |
+
+| Citation Link | Cited Original Level | Citing Text Level | Telephone-Game ΔL | Hedge Decay |
+| :--- | :--- | :--- | :---: | :---: |
+| `EXAMPLE_paper_C` `§EXAMPLE_paper_C:p020` → `EXAMPLE_paper_A` `§EXAMPLE_paper_A:p017` | `L2_conditional_empirical` | `L3_universal_or_causal_boost` | `+1` | 🔴 yes |
+
+## 6. Actionable Experimental Replication & Resolution Blueprint
+
+| Priority | Action Type | Target Studies | Hold Constant | Target Factor / Gap | Recommended Protocol |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P1_critical` | `resolve_matched_condition_contradiction` | `EXAMPLE_paper_A`, `EXAMPLE_paper_C` | `budget`, `dye`, `material`, `metric` | `unmeasured_confounders`, `calibration_and_controls` | Replicate while holding budget, dye, material, metric, pollutant constant and explicitly auditing measurement/instrumen… |
+
+## 7. Claim Over-Broadness, Direction Calibration & Corpus Hygiene Audits
 
 - **`audit_overbroad_EXAMPLE_paper_A_EXAMPLE_paper_A_p019`** (`EXAMPLE_paper_A` `[§EXAMPLE_paper_A:p019]`):
   - *Author claim*: These results demonstrate that TiO2 photocatalysis offers universal excellence for removing all organic dyes in wastewater
   - *Evidence-backed claim*: Under RhB+UV+batch TiO2 at stated settings, 60 min removal was 95% vs ≤7% controls; TOC not measured
   - *Reason*: all organic dyes vs RhB-only evidence
 
-## 6. Stratified Spot-Check Sampling Audit (`11` High-Risk & Stratified Cells)
+## 8. Stratified Spot-Check Sampling Audit (`11` High-Risk & Stratified Cells)
 
 | Stratum | Document | Paragraph | Ref | Recorded Value | Char Span | Source Snippet |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -203,7 +221,7 @@ flowchart LR
 | `stratified_reported_numeric` | `EXAMPLE_paper_B` | `§EXAMPLE_paper_B:p017` | `metric.metric_value` | 62 | `[5, 29]` | MB removal at 60 minutes under visible light |
 | `stratified_reported_numeric` | `EXAMPLE_paper_C` | `§EXAMPLE_paper_C:p017` | `metric.metric_value` | 41 | `[0, 54]` | Mean RhB removal at 60 minutes under UV + TiO2 was 41% (standard deviation |
 
-## 7. Uncertainties, Anomalies & Human Handoff
+## 9. Uncertainties, Anomalies & Human Handoff
 
 - **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `data.dataset_version`, `§EXAMPLE_paper_A:p021`): Field 'data.dataset_version' is unreported in EXAMPLE_paper_A.
 - **`unreported_matrix_field`** (`EXAMPLE_paper_A`, `condition.reading_endpoint`, `§EXAMPLE_paper_A:p017`): Field 'condition.reading_endpoint' is unreported in EXAMPLE_paper_A.

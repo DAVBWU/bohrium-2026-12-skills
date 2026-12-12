@@ -275,13 +275,30 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
                 if s.get("candidate_true_contradiction"):
                     conc = f"🔴 `{conc}`"
                 q = s.get("within_subset_quantitative_summary")
+                ma = s.get("magnitude_divergence_alert")
                 if isinstance(q, dict):
+                    sens = q.get("clique_sensitivity") or {}
+                    sens_bits = []
+                    if sens.get("iqr") is not None:
+                        sens_bits.append(f"IQR={sens['iqr']}")
+                    if sens.get("influential_studies"):
+                        sens_bits.append(f"LOO-outlier={','.join(sens['influential_studies'][:2])}")
+                    ssw = sens.get("sample_size_weighted_check") or {}
+                    if ssw.get("small_study_skew_alert"):
+                        sens_bits.append(f"N-weighted={ssw.get('sample_size_weighted_mean')}")
+                    extra_s = ("; " + ", ".join(sens_bits)) if sens_bits else ""
                     q_str = (
                         f"{q.get('min')}–{q.get('max')} {q.get('canonical_unit')} "
-                        f"(median={q.get('median')}, n={q.get('n_numeric_studies')}, {q.get('synthesis_confidence')})"
+                        f"(median={q.get('median')}, n={q.get('n_numeric_studies')}, {q.get('synthesis_confidence')}{extra_s})"
                     )
                 elif s.get("quantitative_pooling_suppressed_reason"):
-                    q_str = f"suppressed ({s['quantitative_pooling_suppressed_reason']})"
+                    ma_s = (
+                        f"; Δ={ma.get('signed_delta')} {ma.get('unit')}"
+                        + (f" ({ma.get('ratio')}×)" if ma.get("ratio") else "")
+                        if isinstance(ma, dict) and ma.get("signed_delta") is not None
+                        else ""
+                    )
+                    q_str = f"suppressed ({s['quantitative_pooling_suppressed_reason']}{ma_s})"
                 else:
                     q_str = "n/a (qualitative / <2 aligned numerics)"
                 excl_list = s.get("excluded_entities") or []
@@ -291,7 +308,7 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
                     bt_s = f"[{bt}] " if bt else ""
                     excl_parts.append(f"`{e['entity_id']}` ({bt_s}{', '.join(e.get('blocking_gates') or [])})")
                 excl_str = "; ".join(excl_parts) or "—"
-                lines.append(f"| `{sid}` | {mems} | {dims} | {conc} | {_md_escape(q_str, 95)} | {_md_escape(excl_str, 120)} |")
+                lines.append(f"| `{sid}` | {mems} | {dims} | {conc} | {_md_escape(q_str, 125)} | {_md_escape(excl_str, 120)} |")
             lines.append("")
 
     # Sub-section 3c: Conflict Root-Cause Taxonomy
@@ -332,8 +349,13 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
             if ev:
                 lines.append("- **Traceable Evidence**:")
                 for e in ev:
+                    loc_bits = [f"§{e.get('paragraph_id')}"]
+                    if e.get("page") not in (None, "", "unreported"):
+                        loc_bits.append(f"p.{e['page']}")
+                    if e.get("evidence_modality") and e.get("evidence_modality") != "text":
+                        loc_bits.append(str(e["evidence_modality"]))
                     lines.append(
-                        f"  - `{e.get('source_document_id')}` `[§{e.get('paragraph_id')}]`: "
+                        f"  - `{e.get('source_document_id')}` `[{' | '.join(loc_bits)}]`: "
                         f"\"{_md_escape(e.get('quote_or_locator'), 180)}\""
                     )
             lines.append("")
@@ -360,6 +382,53 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
                 f"| `{ca.get('citing_document_id')}` `§{ca.get('citing_paragraph_id')}` | "
                 f"`{ca.get('cited_document_id')}` `§{ca.get('cited_paragraph_id')}` | "
                 f"{sigs} | {_md_escape(ca.get('detail'), 120)} |"
+            )
+        lines.append("")
+        next_sec += 1
+
+    ep_cal = result.get("epistemic_calibration") or {}
+    if isinstance(ep_cal, dict) and (ep_cal.get("intra_paper_overclaim") or ep_cal.get("cross_paper_hedge_decay")):
+        esum = ep_cal.get("summary") or {}
+        lines.append(
+            f"## {next_sec}. Epistemic Claim-Evidence Calibration & Hedge-Decay Audit "
+            f"(Self-Inflated: `{esum.get('n_self_inflated_entities', 0)}`, Hedge-Decay Links: `{esum.get('n_hedge_decay_links', 0)}`)"
+        )
+        lines.append("")
+        intra = ep_cal.get("intra_paper_overclaim") or []
+        if intra:
+            lines.append("| Entity | Author Claim Level | Evidence-Backed Level | Self-Inflation ΔL | Calibrated |")
+            lines.append("| :--- | :--- | :--- | :---: | :---: |")
+            for r in intra[:12]:
+                lines.append(
+                    f"| `{r.get('entity_id')}` (`§{r.get('paragraph_id')}`) | `{r.get('author_claim_label')}` | "
+                    f"`{r.get('evidence_backed_label')}` | `+{r.get('self_inflation_delta', 0)}` | {'yes' if r.get('calibrated') else 'no'} |"
+                )
+            lines.append("")
+        decay = ep_cal.get("cross_paper_hedge_decay") or []
+        if decay:
+            lines.append("| Citation Link | Cited Original Level | Citing Text Level | Telephone-Game ΔL | Hedge Decay |")
+            lines.append("| :--- | :--- | :--- | :---: | :---: |")
+            for d in decay[:10]:
+                lines.append(
+                    f"| `{d.get('citing_document_id')}` `§{d.get('citing_paragraph_id')}` → `{d.get('cited_document_id')}` `§{d.get('cited_paragraph_id')}` | "
+                    f"`{d.get('original_label')}` | `{d.get('citing_label')}` | `{d.get('telephone_game_delta', 0):+d}` | "
+                    f"{'🔴 yes' if d.get('hedge_decay_detected') else 'no'} |"
+                )
+            lines.append("")
+        next_sec += 1
+
+    blueprint = result.get("replication_blueprint") or []
+    if blueprint:
+        lines.append(f"## {next_sec}. Actionable Experimental Replication & Resolution Blueprint")
+        lines.append("")
+        lines.append("| Priority | Action Type | Target Studies | Hold Constant | Target Factor / Gap | Recommended Protocol |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
+        for b in blueprint[:10]:
+            t_ents = ", ".join(f"`{x}`" for x in (b.get("target_entities") or [])[:4])
+            fixed = ", ".join(f"`{x}`" for x in (b.get("hold_constant_dimensions") or [])[:4]) or "—"
+            t_dims = ", ".join(f"`{x}`" for x in (b.get("target_dimensions_or_gaps") or [])[:3]) or "—"
+            lines.append(
+                f"| `{b.get('priority')}` | `{b.get('action_type')}` | {t_ents} | {fixed} | {t_dims} | {_md_escape(b.get('recommended_protocol'), 120)} |"
             )
         lines.append("")
         next_sec += 1
@@ -419,6 +488,106 @@ def render_markdown_report(result: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def render_evidence_cards_markdown(result: Dict[str, Any]) -> str:
+    """Zero-token standalone Cross-Document Evidence Cards (Obsidian/review-ready reusable artifact)."""
+    case_id = result.get("case_id") or "UNKNOWN_CASE_ID"
+    src_names = ", ".join(
+        f"`{s.get('source_document_id')}`"
+        for s in (result.get("sources") or [])
+        if isinstance(s, dict) and s.get("source_document_id")
+    )
+    lines: List[str] = [
+        f"# Cross-Document Evidence Cards — `{case_id}`",
+        "",
+        f"- **Generated by**: `{result.get('method', 'two-level-alignment-conditional-consensus')}` (Multidoc 5.0)",
+        f"- **Sources**: {src_names or '—'}",
+        "",
+    ]
+
+    # Card Group 1: Question-Scoped Consensus Evidence Cards
+    for idx_c, item in enumerate(result.get("conditional_consensus") or [], start=1):
+        qid = item.get("question_id") or f"Q{idx_c}"
+        cls = item.get("classification") or "unreported_or_unknowable"
+        lines.append(f"## Card {idx_c:02d} — `{qid}` ({_CLASS_LABEL.get(cls, cls)})")
+        lines.append("")
+        lines.append(f"- **Scope**: {', '.join(f'`{d}`' for d in (item.get('document_ids') or []))}")
+        lines.append(f"- **Gate Verdict**: `{item.get('gate_status', 'n/a')}` on `{', '.join(item.get('required_gate_dimensions') or [])}`")
+        if item.get("author_claim_layer"):
+            lines.append(f"- **Author Claim Layer**: {item['author_claim_layer']}")
+        if item.get("evidence_backed_layer"):
+            lines.append(f"- **Evidence-Backed Layer**: {item['evidence_backed_layer']}")
+        lines.append(f"- **Synthesis**: {item.get('explanation', '')}")
+        evs_c = item.get("evidence") or []
+        if evs_c:
+            lines.append("- **Grounded Locators**:")
+            for ev in evs_c:
+                bits = [f"§{ev.get('paragraph_id')}"]
+                if ev.get("page") not in (None, "", "unreported"):
+                    bits.append(f"p.{ev['page']}")
+                if ev.get("section"):
+                    bits.append(str(ev["section"]))
+                if ev.get("evidence_modality") and ev.get("evidence_modality") != "text":
+                    bits.append(str(ev["evidence_modality"]))
+                lines.append(f"  - `{ev.get('source_document_id')}` `[{' | '.join(bits)}]`: \"{_md_escape(ev.get('quote_or_locator'), 200)}\"")
+        lines.append("")
+
+    # Card Group 2: Comparable Clique & Sensitivity / Barrier Cards
+    for sub in (result.get("comparable_subsets") or [])[:6]:
+        lines.append(f"## Clique Card — `{sub.get('subset_id')}` ({', '.join(sub.get('member_entities') or [])})")
+        lines.append("")
+        lines.append(f"- **Matched Dimensions**: `{', '.join(sub.get('matched_dimensions') or [])}`")
+        lines.append(f"- **Direction Concordance**: `{sub.get('direction_concordance')}` | **Quantitative Pooling Allowed**: `{sub.get('quantitative_pooling_allowed')}`")
+        q = sub.get("within_subset_quantitative_summary")
+        if isinstance(q, dict):
+            lines.append(f"- **Aligned Range**: `{q.get('min')}–{q.get('max')} {q.get('canonical_unit')}` (median=`{q.get('median')}`, n=`{q.get('n_numeric_studies')}`)")
+            sens = q.get("clique_sensitivity") or {}
+            if sens:
+                cv_str = f"{sens['cv_pct']}%" if sens.get("cv_pct") is not None else "n/a"
+                inf_str = ", ".join(str(x) for x in (sens.get("influential_studies") or [])) or "none"
+                lines.append(
+                    f"- **LOO Sensitivity**: IQR=`{sens.get('iqr')}`, CV=`{cv_str}`, "
+                    f"Influential Outliers=`{inf_str}`"
+                )
+        elif sub.get("quantitative_pooling_suppressed_reason"):
+            lines.append(f"- **Pooling Suppressed**: `{sub['quantitative_pooling_suppressed_reason']}`")
+            ma = sub.get("magnitude_divergence_alert")
+            if isinstance(ma, dict):
+                ratio_part = f", ratio=`{ma.get('ratio')}×`" if ma.get("ratio") is not None else ""
+                lines.append(
+                    f"- **Magnitude Divergence**: `{ma.get('high_entity')}` (`{ma.get('high_value')}`) vs `{ma.get('low_entity')}` (`{ma.get('low_value')}`) "
+                    f"in `{ma.get('unit')}` (Δ=`{ma.get('signed_delta')}`{ratio_part})"
+                )
+        for ex in (sub.get("excluded_entities") or [])[:4]:
+            lines.append(
+                f"- **Excluded `{ex.get('entity_id')}`** (`{ex.get('barrier_type')}`): {ex.get('counterfactual_impact')}"
+            )
+        lines.append("")
+
+    # Card Group 3: Hedge-Decay & Resolution Blueprint Cards
+    ep = result.get("epistemic_calibration") or {}
+    decays = [d for d in (ep.get("cross_paper_hedge_decay") or []) if d.get("hedge_decay_detected")]
+    if decays:
+        lines.append("## Citation Hedge-Decay Cards")
+        lines.append("")
+        for d in decays[:6]:
+            sig_str = ", ".join(str(x) for x in (d.get("distortion_signals") or [])) or "none"
+            lines.append(
+                f"- **`{d.get('citing_document_id')}` `[§{d.get('citing_paragraph_id')}]` → `{d.get('cited_document_id')}` `[§{d.get('cited_paragraph_id')}]`**: "
+                f"`{d.get('original_label')}` → `{d.get('citing_label')}` (ΔL=`{d.get('telephone_game_delta', 0):+d}`, signals=`{sig_str}`)"
+            )
+        lines.append("")
+
+    bp = result.get("replication_blueprint") or []
+    if bp:
+        lines.append("## Resolution & Bridge-Experiment Action Cards")
+        lines.append("")
+        for b in bp[:6]:
+            lines.append(f"- **`{b.get('priority')}` / `{b.get('action_type')}`** ({', '.join(b.get('target_entities') or [])}): {b.get('recommended_protocol')}")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def export_matrix_csv(result: Dict[str, Any], csv_path: Path) -> int:
     ensure_dir(csv_path.parent)
     matrix = result.get("comparison_matrix") or []
@@ -430,6 +599,9 @@ def export_matrix_csv(result: Dict[str, Any], csv_path: Path) -> int:
         "unit",
         "confidence",
         "paragraph_id",
+        "page",
+        "section",
+        "evidence_modality",
         "quote_or_locator",
         "definition_or_operationalization",
         "comparable_key",
@@ -454,11 +626,20 @@ def render_outputs(result: Dict[str, Any], output_dir: Path) -> Dict[str, Any]:
     ensure_dir(output_dir)
     md_path = output_dir / "comparison_report.md"
     csv_path = output_dir / "comparison_matrix.csv"
+    cards_path = output_dir / "evidence_cards.md"
     md_text = render_markdown_report(result)
     with md_path.open("w", encoding="utf-8", newline="\n") as f:
         f.write(md_text)
+    cards_text = render_evidence_cards_markdown(result)
+    with cards_path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(cards_text)
     n_rows = export_matrix_csv(result, csv_path)
-    return {"report_md": str(md_path), "matrix_csv": str(csv_path), "n_csv_rows": n_rows}
+    return {
+        "report_md": str(md_path),
+        "evidence_cards_md": str(cards_path),
+        "matrix_csv": str(csv_path),
+        "n_csv_rows": n_rows,
+    }
 
 
 def main() -> int:

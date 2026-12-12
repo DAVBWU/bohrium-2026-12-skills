@@ -6,7 +6,7 @@
     "status": "success",
     "parse_status": "ok",
     "case_status": "complete",
-    "reason": "example_reproducible_multidoc_4_0",
+    "reason": "example_reproducible_multidoc_5_0",
     "anomalies": [
       {
         "type": "anti_pooling_violations",
@@ -52,7 +52,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p006",
       "quote_or_locator": "remote weekly tutoring",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.sample_population",
@@ -64,7 +65,8 @@
       "quote_or_locator": "grade-8 public-school students",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "grade-8"
+      "comparable_key": "grade-8",
+      "section": "Methods"
     },
     {
       "field_path": "data.sample_size",
@@ -75,7 +77,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "N=180 tutored; N=175 control",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "data.dataset_version",
@@ -86,7 +89,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "District D, spring term",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "method.method_name",
@@ -97,7 +101,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "remote weekly tutoring, 45 minutes per week",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "condition.protocol",
@@ -109,7 +114,8 @@
       "quote_or_locator": "45 minutes per week, budget = one teaching assistant per 20 students",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term"
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
+      "section": "Methods"
     },
     {
       "field_path": "condition.budget",
@@ -120,7 +126,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "one teaching assistant per 20 students",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_name",
@@ -131,7 +138,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "end-of-term standardized math score",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_value",
@@ -142,7 +150,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p010",
       "quote_or_locator": "Tutored mean math score = 78",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "metric.unit",
@@ -153,7 +162,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p008",
       "quote_or_locator": "0–100 scale",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -164,7 +174,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p010",
       "quote_or_locator": "Control mean = 71",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "author_claim",
@@ -175,7 +186,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p012",
       "quote_or_locator": "improves grade-8 math scores in District D",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -186,7 +198,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p010",
       "quote_or_locator": "78 ... 71",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "claim_overbroad",
@@ -197,7 +210,8 @@
       "paragraph_id": "EXAMPLE_survey_S1:p012",
       "quote_or_locator": "all secondary grades would exceed the sampled population",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "object.object_name",
@@ -208,7 +222,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p006",
       "quote_or_locator": "weekend bootcamps",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.sample_population",
@@ -220,7 +235,8 @@
       "quote_or_locator": "grade-11 students",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "grade-11_suburban_network"
+      "comparable_key": "grade-11_suburban_network",
+      "section": "Methods"
     },
     {
       "field_path": "data.sample_size",
@@ -231,7 +247,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p008",
       "quote_or_locator": "N=90 bootcamp; N=90 comparison",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "data.dataset_version",
@@ -242,7 +259,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p006",
       "quote_or_locator": "suburban network",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "method.method_name",
@@ -253,7 +271,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p008",
       "quote_or_locator": "in-person weekend bootcamp",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "condition.protocol",
@@ -265,7 +284,8 @@
       "quote_or_locator": "6 hours/day for 4 Saturdays",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "inperson_weekend|6h_x_4sat|commercial_vendor"
+      "comparable_key": "inperson_weekend|6h_x_4sat|commercial_vendor",
+      "section": "Methods"
     },
     {
       "field_path": "condition.budget",
@@ -276,7 +296,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p008",
       "quote_or_locator": "contracted commercial vendor",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_name",
@@ -287,7 +308,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p008",
       "quote_or_locator": "year-end GPA",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_value",
@@ -298,7 +320,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p010",
       "quote_or_locator": "Bootcamp GPA mean = 3.4",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "metric.unit",
@@ -309,7 +332,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p008",
       "quote_or_locator": "0–4.0 scale",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -320,7 +344,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p010",
       "quote_or_locator": "comparison mean = 3.1",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "author_claim",
@@ -331,7 +356,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p012",
       "quote_or_locator": "higher GPA in this grade-11 sample",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -342,7 +368,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p010",
       "quote_or_locator": "3.4; comparison mean = 3.1",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "claim_overbroad",
@@ -353,7 +380,8 @@
       "paragraph_id": "EXAMPLE_survey_S2:p012",
       "quote_or_locator": "mix metrics, grade bands, and delivery modes",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "object.object_name",
@@ -364,7 +392,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p006",
       "quote_or_locator": "remote weekly tutoring protocol for grade-8 math",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Abstract"
     },
     {
       "field_path": "data.sample_population",
@@ -376,7 +405,8 @@
       "quote_or_locator": "grade-8 students",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "grade-8"
+      "comparable_key": "grade-8",
+      "section": "Methods"
     },
     {
       "field_path": "data.sample_size",
@@ -387,7 +417,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "N=160 tutored; N=158 control",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "data.dataset_version",
@@ -398,7 +429,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "District E",
       "confidence": "unreported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "method.method_name",
@@ -409,7 +441,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "remote weekly tutoring, 45 minutes, video",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "condition.protocol",
@@ -421,7 +454,8 @@
       "quote_or_locator": "Protocol labels match the prior District D remote weekly study",
       "confidence": "reported",
       "example_flag": "EXAMPLE_ONLY",
-      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term"
+      "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
+      "section": "Methods"
     },
     {
       "field_path": "condition.budget",
@@ -432,7 +466,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "one teaching assistant per 20 students",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_name",
@@ -443,7 +478,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "standardized math score, 0–100 points",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "metric.metric_value",
@@ -454,7 +490,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p010",
       "quote_or_locator": "Tutored mean = 72",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "metric.unit",
@@ -465,7 +502,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p008",
       "quote_or_locator": "0–100 points",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Methods"
     },
     {
       "field_path": "conclusion.conclusion_direction",
@@ -476,7 +514,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p010",
       "quote_or_locator": "control mean = 70",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "author_claim",
@@ -487,7 +526,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p012",
       "quote_or_locator": "positive grade-8 math direction",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "evidence_backed_claim",
@@ -498,7 +538,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p010",
       "quote_or_locator": "72 ... 70",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Results"
     },
     {
       "field_path": "claim_overbroad",
@@ -509,7 +550,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p012",
       "quote_or_locator": "causes were not isolated",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "field_path": "citation.restatement_of_EXAMPLE_survey_S1",
@@ -520,7 +562,8 @@
       "paragraph_id": "EXAMPLE_survey_S3:p012",
       "quote_or_locator": "nearly doubles math mastery within two weeks",
       "confidence": "reported",
-      "example_flag": "EXAMPLE_ONLY"
+      "example_flag": "EXAMPLE_ONLY",
+      "section": "Discussion"
     },
     {
       "source_document_id": "EXAMPLE_survey_S1",
@@ -532,7 +575,8 @@
       "comparable_key": "grade-8",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "grade-8 public-school students"
+      "quote_or_locator": "grade-8 public-school students",
+      "section": "Methods"
     },
     {
       "source_document_id": "EXAMPLE_survey_S1",
@@ -544,7 +588,8 @@
       "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "45 minutes per week, budget = one teaching assistant per 20 students"
+      "quote_or_locator": "45 minutes per week, budget = one teaching assistant per 20 students",
+      "section": "Methods"
     },
     {
       "source_document_id": "EXAMPLE_survey_S2",
@@ -556,7 +601,8 @@
       "comparable_key": "grade-11_suburban_network",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "grade-11 students"
+      "quote_or_locator": "grade-11 students",
+      "section": "Methods"
     },
     {
       "source_document_id": "EXAMPLE_survey_S2",
@@ -568,7 +614,8 @@
       "comparable_key": "inperson_weekend|6h_x_4sat|commercial_vendor",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "6 hours/day for 4 Saturdays"
+      "quote_or_locator": "6 hours/day for 4 Saturdays",
+      "section": "Methods"
     },
     {
       "source_document_id": "EXAMPLE_survey_S3",
@@ -580,7 +627,8 @@
       "comparable_key": "grade-8",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "grade-8 students"
+      "quote_or_locator": "grade-8 students",
+      "section": "Methods"
     },
     {
       "source_document_id": "EXAMPLE_survey_S3",
@@ -592,7 +640,8 @@
       "comparable_key": "remote_weekly|45min_video|TA_per_20|one_term",
       "unit": null,
       "definition_or_operationalization": "normalized key for gates",
-      "quote_or_locator": "Protocol labels match the prior District D remote weekly study"
+      "quote_or_locator": "Protocol labels match the prior District D remote weekly study",
+      "section": "Methods"
     }
   ],
   "comparability_gates": [
@@ -1311,17 +1360,20 @@
         {
           "source_document_id": "EXAMPLE_survey_S1",
           "paragraph_id": "EXAMPLE_survey_S1:p010",
-          "quote_or_locator": "78"
+          "quote_or_locator": "78",
+          "section": "Results"
         },
         {
           "source_document_id": "EXAMPLE_survey_S3",
           "paragraph_id": "EXAMPLE_survey_S3:p010",
-          "quote_or_locator": "72"
+          "quote_or_locator": "72",
+          "section": "Results"
         },
         {
           "source_document_id": "EXAMPLE_survey_S3",
           "paragraph_id": "EXAMPLE_survey_S3:p008",
-          "quote_or_locator": "Protocol labels match"
+          "quote_or_locator": "Protocol labels match",
+          "section": "Methods"
         }
       ],
       "gate_breakdown": {
@@ -1356,17 +1408,20 @@
         {
           "source_document_id": "EXAMPLE_survey_S1",
           "paragraph_id": "EXAMPLE_survey_S1:p010",
-          "quote_or_locator": "78"
+          "quote_or_locator": "78",
+          "section": "Results"
         },
         {
           "source_document_id": "EXAMPLE_survey_S2",
           "paragraph_id": "EXAMPLE_survey_S2:p010",
-          "quote_or_locator": "3.4"
+          "quote_or_locator": "3.4",
+          "section": "Results"
         },
         {
           "source_document_id": "EXAMPLE_survey_S2",
           "paragraph_id": "EXAMPLE_survey_S2:p008",
-          "quote_or_locator": "0–4.0 scale"
+          "quote_or_locator": "0–4.0 scale",
+          "section": "Methods"
         }
       ],
       "gate_breakdown": {
@@ -1397,12 +1452,14 @@
         {
           "source_document_id": "EXAMPLE_survey_S3",
           "paragraph_id": "EXAMPLE_survey_S3:p012",
-          "quote_or_locator": "nearly doubles math mastery within two weeks"
+          "quote_or_locator": "nearly doubles math mastery within two weeks",
+          "section": "Discussion"
         },
         {
           "source_document_id": "EXAMPLE_survey_S1",
           "paragraph_id": "EXAMPLE_survey_S1:p010",
-          "quote_or_locator": "78 ... 71"
+          "quote_or_locator": "78 ... 71",
+          "section": "Results"
         }
       ],
       "gate_breakdown": {
@@ -1478,7 +1535,7 @@
       }
     ]
   },
-  "synthesis_notes": "Cross-study education tutoring synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.",
+  "synthesis_notes": "Cross-study education tutoring synthesis derived strictly from verified matrix, comparability gates, magnitude divergence & counterfactual barriers, epistemic calibration, replication blueprint, and conditional consensus.",
   "sources": [
     {
       "source_document_id": "EXAMPLE_survey_S1",
@@ -1546,9 +1603,9 @@
       "note": "Empty template; Agent fills incrementally and writes early partial results."
     },
     {
-      "ts": "2026-12-11T14:56:45.957725+00:00",
+      "ts": "2026-12-12T13:00:20.507071+00:00",
       "step": "assemble_result",
-      "note": "example_reproducible_multidoc_4_0",
+      "note": "example_reproducible_multidoc_5_0",
       "case_status": "complete",
       "n_matrix": 49,
       "n_gates": 18,
@@ -1622,6 +1679,7 @@
       },
       "direction_concordance": "unanimous_positive",
       "candidate_true_contradiction": true,
+      "candidate_magnitude_contradiction": false,
       "within_subset_quantitative_summary": null,
       "excluded_entities": [
         {
@@ -1644,6 +1702,18 @@
           "counterfactual_impact": "Cannot be harmonized without new matched experiments (budget, metric, protocol)."
         }
       ],
+      "magnitude_divergence_alert": {
+        "high_entity": "EXAMPLE_survey_S1",
+        "high_value": 78.0,
+        "high_paragraph_id": "EXAMPLE_survey_S1:p010",
+        "low_entity": "EXAMPLE_survey_S3",
+        "low_value": 72.0,
+        "low_paragraph_id": "EXAMPLE_survey_S3:p010",
+        "signed_delta": 6.0,
+        "ratio": 1.083,
+        "unit": "points_0_100",
+        "magnitude_contradiction": false
+      },
       "quantitative_pooling_suppressed_reason": "true_contradiction_do_not_pool_or_average"
     },
     {
@@ -1667,7 +1737,8 @@
         "task": "education_tutoring_outcome"
       },
       "direction_concordance": "unanimous_positive",
-      "candidate_true_contradiction": true,
+      "candidate_true_contradiction": false,
+      "candidate_magnitude_contradiction": false,
       "within_subset_quantitative_summary": null,
       "excluded_entities": [],
       "quantitative_pooling_suppressed_reason": "qualitative_scope_only_active_condition_gates_failed"
@@ -1820,6 +1891,97 @@
     }
   ],
   "mermaid_comparability_graph": "flowchart LR\n  subgraph SG_subset_01[\"subset_01 (matched/contradicted)\"]\n    E_EXAMPLE_survey_S1[\"EXAMPLE_survey_S1\"]\n    E_EXAMPLE_survey_S3[\"EXAMPLE_survey_S3\"]\n  end\n  E_EXAMPLE_survey_S2[\"EXAMPLE_survey_S2\"]\n  E_EXAMPLE_survey_S1 x--x|\"TRUE CONTRADICTION\"| E_EXAMPLE_survey_S3\n  E_EXAMPLE_survey_S1 -.->|\"confounded: metric,units\"| E_EXAMPLE_survey_S2\n  E_EXAMPLE_survey_S3 -.->|\"confounded: metric,units\"| E_EXAMPLE_survey_S2",
+  "epistemic_calibration": {
+    "scale_definition": {
+      "0": "L0_null_or_inconclusive",
+      "1": "L1_bounded_exploratory",
+      "2": "L2_conditional_empirical",
+      "3": "L3_universal_or_causal_boost"
+    },
+    "summary": {
+      "n_entities_calibrated": 3,
+      "n_self_inflated_entities": 0,
+      "n_citation_links_audited": 1,
+      "n_hedge_decay_links": 1,
+      "max_telephone_game_delta": 0
+    },
+    "intra_paper_overclaim": [
+      {
+        "entity_id": "EXAMPLE_survey_S1",
+        "source_document_id": "EXAMPLE_survey_S1",
+        "paragraph_id": "EXAMPLE_survey_S1:p012",
+        "author_claim_level": 2,
+        "author_claim_label": "L2_conditional_empirical",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 0,
+        "calibrated": true
+      },
+      {
+        "entity_id": "EXAMPLE_survey_S2",
+        "source_document_id": "EXAMPLE_survey_S2",
+        "paragraph_id": "EXAMPLE_survey_S2:p012",
+        "author_claim_level": 2,
+        "author_claim_label": "L2_conditional_empirical",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 0,
+        "calibrated": true
+      },
+      {
+        "entity_id": "EXAMPLE_survey_S3",
+        "source_document_id": "EXAMPLE_survey_S3",
+        "paragraph_id": "EXAMPLE_survey_S3:p012",
+        "author_claim_level": 2,
+        "author_claim_label": "L2_conditional_empirical",
+        "evidence_backed_level": 2,
+        "evidence_backed_label": "L2_conditional_empirical",
+        "self_inflation_delta": 0,
+        "calibrated": true
+      }
+    ],
+    "cross_paper_hedge_decay": [
+      {
+        "citing_document_id": "EXAMPLE_survey_S3",
+        "citing_paragraph_id": "EXAMPLE_survey_S3:p012",
+        "cited_document_id": "EXAMPLE_survey_S1",
+        "cited_paragraph_id": "EXAMPLE_survey_S1:p010",
+        "original_level": 2,
+        "original_label": "L2_conditional_empirical",
+        "citing_level": 2,
+        "citing_label": "L2_conditional_empirical",
+        "telephone_game_delta": 0,
+        "distortion_signals": [
+          "consensus_verified_citation_distortion"
+        ],
+        "hedge_decay_detected": true
+      }
+    ]
+  },
+  "replication_blueprint": [
+    {
+      "priority": "P1_critical",
+      "action_type": "resolve_matched_condition_contradiction",
+      "target_entities": [
+        "EXAMPLE_survey_S1",
+        "EXAMPLE_survey_S3"
+      ],
+      "hold_constant_dimensions": [
+        "budget",
+        "metric",
+        "protocol",
+        "sample_population",
+        "task",
+        "units"
+      ],
+      "target_dimensions_or_gaps": [
+        "unmeasured_confounders",
+        "calibration_and_controls"
+      ],
+      "expected_impact": "Adjudicate conflicting outcomes (72.0 vs 78.0 points_0_100, Δ=6.0) under matched declared conditions.",
+      "recommended_protocol": "Replicate while holding budget, metric, protocol, sample_population, task constant and explicitly auditing measurement/instrument calibration, protocol implementation fidelity, random seeds, or unreported subgroup covariates."
+    }
+  ],
   "corpus_hygiene": {
     "n_documents_scanned": 3,
     "n_alerts": 0,
@@ -1828,8 +1990,9 @@
   },
   "export_paths": {
     "report_md": "comparison_report.md",
+    "evidence_cards_md": "evidence_cards.md",
     "matrix_csv": "comparison_matrix.csv"
   },
   "example_flag": "EXAMPLE_ONLY_transfer_social",
-  "_example_notice": "SYNTHETIC EXAMPLE OUTPUT regenerated by Multidoc 4.0 scripts/run_checks.py (not from any official hidden competition case)."
+  "_example_notice": "SYNTHETIC EXAMPLE OUTPUT regenerated by Multidoc 5.0 scripts/run_checks.py (not from any official hidden competition case)."
 }

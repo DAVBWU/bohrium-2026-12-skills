@@ -134,12 +134,45 @@ def _coercible_float(val: Any) -> Optional[float]:
     return None
 
 
+_SAMPLE_N_RE = re.compile(r"(?:\bn\s*=\s*|sample\s+size\s*(?:of|=|:)?\s*)(\d{1,7}(?:,\d{3})*)|\b(\d{1,7}(?:,\d{3})*)\s*(?:patients|participants|subjects|students|samples|replicates?|runs?|trials?|cases)\b", re.I)
+_ALLOWED_COUNT_UNITS = {"", "n", "count", "patients", "participants", "subjects", "students", "samples", "replicates", "replicate", "runs", "trials", "cases", "studies", "schools", "observations"}
+
+
+def _parse_sample_size(cell: Optional[Dict[str, Any]]) -> Optional[float]:
+    if not isinstance(cell, dict) or cell.get("confidence") == "unreported":
+        return None
+    u = normalize_str(cell.get("unit"))
+    if u and u not in _ALLOWED_COUNT_UNITS:
+        return None
+    val = cell.get("value")
+    if isinstance(val, str) and "%" in val:
+        return None
+    n = _coercible_float(val)
+    if n is not None:
+        if n >= 1.0 and abs(n - round(n)) < 1e-6:
+            return float(round(n))
+        return None
+    if isinstance(val, str):
+        m = _SAMPLE_N_RE.search(val)
+        if m:
+            raw = (m.group(1) or m.group(2) or "").replace(",", "")
+            try:
+                v = float(raw)
+                if v >= 1.0 and abs(v - round(v)) < 1e-6:
+                    return float(round(v))
+            except ValueError:
+                return None
+    return None
+
+
 def _entity_metric_and_direction(
     ent: str,
     idx: Dict[str, Dict[str, Dict[str, Any]]],
 ) -> Dict[str, Any]:
     fields = idx.get(ent, {})
     m_cell = fields.get("metric.metric_value") or fields.get("metric_value") or fields.get("metric.value")
+    mn_cell = fields.get("metric.metric_name") or fields.get("metric_name")
+    metric_name = normalize_str((mn_cell or {}).get("value"))
     u_cell = lookup_cell(fields, "units")
     unit = None
     if m_cell and m_cell.get("unit") not in (None, "", "unreported"):
@@ -151,11 +184,15 @@ def _entity_metric_and_direction(
     val = _coercible_float(m_cell.get("value")) if m_cell and m_cell.get("confidence") != "unreported" else None
     dir_cell = fields.get("conclusion.conclusion_direction") or fields.get("conclusion_direction")
     direction = normalize_str(dir_cell.get("value")) if dir_cell and dir_cell.get("confidence") != "unreported" else ""
+    n_cell = fields.get("data.sample_size") or fields.get("sample_size")
+    sample_n = _parse_sample_size(n_cell)
     return {
         "entity_id": ent,
         "source_document_id": split_entity_key(ent)[0],
+        "metric_name": metric_name or None,
         "metric_value": val,
         "unit": unit,
+        "sample_size": sample_n,
         "paragraph_id": None if not m_cell else m_cell.get("paragraph_id"),
         "confidence": None if not m_cell else m_cell.get("confidence"),
         "direction": direction or None,
@@ -163,7 +200,7 @@ def _entity_metric_and_direction(
 
 
 def _align_subset_values(members: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """Compute unit-aligned descriptive range ONLY inside a verified comparable clique."""
+    """Compute unit-aligned descriptive range, magnitude-contradiction check, and LOO/sample-size sensitivity inside a comparable clique."""
     numeric_members = [m for m in members if m.get("metric_value") is not None]
     if len(numeric_members) < 2:
         return None
@@ -195,6 +232,7 @@ def _align_subset_values(members: List[Dict[str, Any]]) -> Optional[Dict[str, An
                     "original_value": val,
                     "original_unit": u or None,
                     "aligned_value": val,
+                    "sample_size": m.get("sample_size"),
                     "confidence": m.get("confidence") or "reported",
                     "paragraph_id": m.get("paragraph_id"),
                 }
@@ -213,6 +251,7 @@ def _align_subset_values(members: List[Dict[str, Any]]) -> Optional[Dict[str, An
                     "original_value": val,
                     "original_unit": u,
                     "aligned_value": cv,
+                    "sample_size": m.get("sample_size"),
                     "confidence": "inferred" if not conv.get("units_identical") else (m.get("confidence") or "reported"),
                     "paragraph_id": m.get("paragraph_id"),
                 }
@@ -222,7 +261,105 @@ def _align_subset_values(members: List[Dict[str, Any]]) -> Optional[Dict[str, An
     mx = max(aligned_vals)
     med = round(float(statistics.median(aligned_vals)), 6)
     spread = round(mx - mn, 6)
-    return {
+
+    # Identify extreme pair for magnitude discrepancy / contradiction audit
+    hi_rec = max(aligned_records, key=lambda r: float(r["aligned_value"]))
+    lo_rec = min(aligned_records, key=lambda r: float(r["aligned_value"]))
+    if mn > 0 and mx > 0:
+        ratio: Optional[float] = round(mx / mn, 3)
+    elif mn < 0 and mx < 0:
+        ratio = round(abs(mn) / abs(mx), 3)
+    else:
+        ratio = None
+    is_pct_scale = target_cu.lower() in {"%", "percent", "pct"}
+    is_pval_metric = any(
+        any(tok in str(m.get("metric_name") or "").lower() for tok in ("p_val", "pval", "p-val"))
+        for m in numeric_members
+    )
+    magnitude_contradiction = False
+    if not is_pval_metric:
+        if is_pct_scale and spread >= 25.0:
+            magnitude_contradiction = True
+        elif mn < 0 < mx and spread >= 0.1:
+            magnitude_contradiction = True
+        elif (not is_pct_scale) and mn == 0 and mx > 0 and (mx >= 1.0 or spread >= 0.25):
+            magnitude_contradiction = True
+        elif (not is_pct_scale) and mx == 0 and mn < 0 and (abs(mn) >= 1.0 or spread >= 0.25):
+            magnitude_contradiction = True
+        elif (not is_pct_scale) and ratio is not None and ratio >= 2.0 and (max(abs(mx), abs(mn)) >= 1.0 or spread >= 0.25):
+            magnitude_contradiction = True
+
+    extreme_delta = {
+        "high_entity": hi_rec["entity_id"],
+        "high_value": hi_rec["aligned_value"],
+        "high_paragraph_id": hi_rec.get("paragraph_id"),
+        "low_entity": lo_rec["entity_id"],
+        "low_value": lo_rec["aligned_value"],
+        "low_paragraph_id": lo_rec.get("paragraph_id"),
+        "signed_delta": spread,
+        "ratio": ratio,
+        "unit": target_u or "dimensionless",
+        "magnitude_contradiction": magnitude_contradiction,
+    }
+
+    # Leave-One-Out (LOO) Sensitivity & Sample-Size-Weighted Skew Audit for k >= 3 valid cliques
+    sensitivity: Optional[Dict[str, Any]] = None
+    if len(aligned_vals) >= 3:
+        qs = statistics.quantiles(aligned_vals, n=4)
+        iqr = round(float(qs[2] - qs[0]), 6)
+        mean_v = float(statistics.mean(aligned_vals))
+        cv_pct = round(100.0 * float(statistics.pstdev(aligned_vals)) / abs(mean_v), 2) if abs(mean_v) > 1e-9 else None
+        loo_rows: List[Dict[str, Any]] = []
+        influential: List[str] = []
+        denom_med = abs(med) if abs(med) > 1e-9 else (spread if spread > 1e-9 else 0.0)
+        for idx_i, rec_i in enumerate(aligned_records):
+            rem = [v for j, v in enumerate(aligned_vals) if j != idx_i]
+            med_wo = round(float(statistics.median(rem)), 6)
+            shift_pct = round(100.0 * abs(med_wo - med) / denom_med, 2) if denom_med > 1e-9 else 0.0
+            is_inf = shift_pct >= 15.0
+            if is_inf:
+                influential.append(str(rec_i["entity_id"]))
+            loo_rows.append(
+                {
+                    "omitted_entity": rec_i["entity_id"],
+                    "median_without_entity": med_wo,
+                    "median_shift_pct": shift_pct,
+                    "influential": is_inf,
+                }
+            )
+        loo_rows.sort(key=lambda x: (-x["median_shift_pct"], x["omitted_entity"]))
+
+        n_weighted_check: Optional[Dict[str, Any]] = None
+        sized = [r for r in aligned_records if isinstance(r.get("sample_size"), (int, float)) and r["sample_size"] > 0]
+        if len(sized) >= 2:
+            ns = [float(r["sample_size"]) for r in sized]
+            if max(ns) >= 2.0 * min(ns):
+                tot_n = sum(ns)
+                sized_vals = [float(r["aligned_value"]) for r in sized]
+                med_sized = round(float(statistics.median(sized_vals)), 6)
+                spread_sized = max(sized_vals) - min(sized_vals)
+                w_mean = round(sum(float(r["aligned_value"]) * float(r["sample_size"]) for r in sized) / tot_n, 6)
+                denom_s = abs(med_sized) if abs(med_sized) > 1e-9 else (spread_sized if spread_sized > 1e-9 else 0.0)
+                skew_pct = round(100.0 * abs(w_mean - med_sized) / denom_s, 2) if denom_s > 1e-9 else 0.0
+                n_weighted_check = {
+                    "n_studies_with_sample_size": len(sized),
+                    "total_sample_size": round(tot_n, 2),
+                    "unweighted_median_sized": med_sized,
+                    "sample_size_weighted_mean": w_mean,
+                    "skew_pct": skew_pct,
+                    "small_study_skew_alert": skew_pct >= 15.0,
+                }
+
+        sensitivity = {
+            "iqr": iqr,
+            "cv_pct": cv_pct,
+            "influential_studies": influential[:4],
+            "leave_one_out": loo_rows[:6],
+        }
+        if n_weighted_check is not None:
+            sensitivity["sample_size_weighted_check"] = n_weighted_check
+
+    out_quant: Dict[str, Any] = {
         "canonical_unit": target_u or "dimensionless",
         "n_numeric_studies": len(aligned_vals),
         "min": mn,
@@ -231,8 +368,12 @@ def _align_subset_values(members: List[Dict[str, Any]]) -> Optional[Dict[str, An
         "range_span": spread,
         "any_unit_converted": any_converted,
         "synthesis_confidence": "inferred" if any_converted else "reported_range",
+        "extreme_pair_delta": extreme_delta,
         "values": aligned_records,
     }
+    if sensitivity is not None:
+        out_quant["clique_sensitivity"] = sensitivity
+    return out_quant
 
 
 def compute_comparable_subsets(
@@ -405,7 +546,7 @@ def compute_comparable_subsets(
                     }
                 )
 
-            # Safe within-subset quantitative synthesis ONLY when ALL active gates pass AND not contradicted!
+            # Safe within-subset quantitative synthesis ONLY when ALL active gates pass AND no direction/magnitude contradiction!
             member_info = [_entity_metric_and_direction(e, idx) for e in clq]
             dirs = sorted({m["direction"] for m in member_info if m.get("direction")})
             if not dirs:
@@ -417,26 +558,48 @@ def compute_comparable_subsets(
 
             quant = None
             quant_suppression: Optional[str] = None
+            mag_alert: Optional[Dict[str, Any]] = None
+            cand_mag_contra = False
             if not all_active_gates_pass:
                 quant_suppression = "qualitative_scope_only_active_condition_gates_failed"
             elif has_true_contra or concordance == "divergent_under_matched_conditions":
                 quant_suppression = "true_contradiction_do_not_pool_or_average"
+                probe_q = _align_subset_values(member_info)
+                if probe_q and isinstance(probe_q.get("extreme_pair_delta"), dict):
+                    mag_alert = probe_q["extreme_pair_delta"]
             else:
-                quant = _align_subset_values(member_info)
+                cand_q = _align_subset_values(member_info)
+                if cand_q and (cand_q.get("extreme_pair_delta") or {}).get("magnitude_contradiction"):
+                    cand_mag_contra = True
+                    quant_suppression = "matched_condition_magnitude_contradiction_do_not_average"
+                    mag_alert = cand_q["extreme_pair_delta"]
+                else:
+                    quant = cand_q
 
             entry_sub: Dict[str, Any] = {
                 "subset_id": f"subset_{len(subsets) + 1:02d}",
                 "scope": scope_name,
-                "quantitative_pooling_allowed": bool(all_active_gates_pass and not has_true_contra and concordance != "divergent_under_matched_conditions"),
+                "quantitative_pooling_allowed": bool(
+                    all_active_gates_pass
+                    and not has_true_contra
+                    and concordance != "divergent_under_matched_conditions"
+                    and not cand_mag_contra
+                ),
                 "member_entities": clq,
                 "member_documents": base_docs,
                 "matched_dimensions": dims_used,
                 "shared_condition_signature": sig,
                 "direction_concordance": concordance,
-                "candidate_true_contradiction": bool(has_true_contra or concordance == "divergent_under_matched_conditions"),
+                "candidate_true_contradiction": bool(
+                    all_active_gates_pass
+                    and (has_true_contra or concordance == "divergent_under_matched_conditions" or cand_mag_contra)
+                ),
+                "candidate_magnitude_contradiction": bool(all_active_gates_pass and cand_mag_contra),
                 "within_subset_quantitative_summary": quant,
                 "excluded_entities": exclusions[:8],
             }
+            if mag_alert:
+                entry_sub["magnitude_divergence_alert"] = mag_alert
             if quant_suppression:
                 entry_sub["quantitative_pooling_suppressed_reason"] = quant_suppression
             subsets.append(entry_sub)
@@ -468,13 +631,24 @@ def compute_comparable_subsets(
                 }
             )
 
-    mermaid = build_mermaid_comparability_graph(entities, subsets, pair_active_dims, arm_contra_pairs, doc_contra_pairs)
+    mag_contra_pairs: Set[Tuple[str, str]] = set()
+    for sub in subsets:
+        if sub.get("candidate_magnitude_contradiction"):
+            ma = sub.get("magnitude_divergence_alert") or {}
+            hi_e, lo_e = str(ma.get("high_entity") or ""), str(ma.get("low_entity") or "")
+            if hi_e and lo_e and hi_e != lo_e:
+                mag_contra_pairs.add((min(hi_e, lo_e), max(hi_e, lo_e)))
+
+    mermaid = build_mermaid_comparability_graph(
+        entities, subsets, pair_active_dims, arm_contra_pairs, doc_contra_pairs, mag_contra_pairs=mag_contra_pairs
+    )
 
     return {
         "n_subsets": len(subsets),
         "comparable_subsets": subsets,
         "cross_subset_bridges": bridges[:10],
         "mermaid_comparability_graph": mermaid,
+        "_mag_contra_pairs": [list(p) for p in sorted(mag_contra_pairs)],
     }
 
 
@@ -500,11 +674,13 @@ def build_mermaid_comparability_graph(
     pair_active_dims: Dict[Tuple[str, str], List[Dict[str, Any]]],
     arm_contra_pairs: Set[Tuple[str, str]],
     doc_contra_pairs: Optional[Set[Tuple[str, str]]] = None,
+    mag_contra_pairs: Optional[Set[Tuple[str, str]]] = None,
 ) -> str:
     """Build a deterministic, syntax-safe Mermaid flowchart LR visualizing comparable cliques & barrier edges."""
     if len(entities) < 2:
         return ""
     doc_c = doc_contra_pairs if doc_contra_pairs is not None else set()
+    mag_c = mag_contra_pairs if mag_contra_pairs is not None else set()
     lines = ["flowchart LR"]
     # Prioritize clique members first before alphabetical overflow (cap at 12 nodes for readability)
     ordered_ents: List[str] = []
@@ -552,6 +728,10 @@ def build_mermaid_comparability_graph(
             lines.append(f'  {na} x--x|"TRUE CONTRADICTION"| {nb}')
             edge_count += 1
             continue
+        if pk in mag_c:
+            lines.append(f'  {na} x--x|"MAGNITUDE CONTRADICTION"| {nb}')
+            edge_count += 1
+            continue
         rows = pair_active_dims.get(pk) or []
         if not rows:
             continue
@@ -577,10 +757,12 @@ def build_mermaid_comparability_graph(
 def classify_conflict_taxonomy(
     gates_obj: Dict[str, Any],
     consensus: Optional[List[Dict[str, Any]]] = None,
+    mag_contra_pairs: Optional[Set[Tuple[str, ...]]] = None,
 ) -> List[Dict[str, Any]]:
-    """Classify each pair into a 4-class actionable Conflict Root-Cause Taxonomy."""
+    """Classify each pair into a 5-class actionable Conflict Root-Cause Taxonomy."""
     gate_rows = gates_obj.get("comparability_gates") or []
     attributions = gates_obj.get("conflict_attributions") or []
+    mag_c = {tuple(sorted(p)) for p in (mag_contra_pairs or [])}
 
     # Check if pair had an active unit_conversion
     unit_conv_pairs: Set[Tuple[str, ...]] = set()
@@ -630,6 +812,13 @@ def classify_conflict_taxonomy(
             action = (
                 "Declared required conditions match, yet outcomes contradict; investigate unmeasured confounders "
                 "(e.g., protocol implementation details, measurement calibration, or hidden subgroup differences)."
+            )
+        elif pk in mag_c:
+            root_cause = "matched_condition_magnitude_contradiction"
+            attributable = False
+            action = (
+                "Declared required conditions match and directions agree, yet numeric magnitudes diverge sharply; "
+                "do not average and audit protocol implementation, calibration, or subgroup heterogeneity."
             )
         elif len(gaps) == 1:
             root_cause = "single_reporting_gap"
@@ -816,8 +1005,303 @@ def build_sampling_audit(
     return samples
 
 
+_EP_NULL_RE = re.compile(
+    r"\b(?:no\s+(?:statistically\s+)?significant|not\s+statistically\s+significant|did\s+not\s+(?:improve|differ|reach|survive)|null\s+(?:effect|result)|p\s*(?:>=|≥|>|=)\s*0?\.(?:0[5-9]|[1-9]\d*))\b|(?:无显著差异|未达到统计学显著|不显著)",
+    re.I,
+)
+_EP_HEDGE_RE = re.compile(
+    r"\b(?:in\s+vitro|ex\s+vivo|pilot|preliminary|exploratory|small\s+sample|single[- ]center|cross[- ]sectional|retrospective|cannot\s+establish\s+causality|only\s+(?:in|for|under|tested)|restricted\s+to|limited\s+to|confined\s+to|not\s+established|unreplicated|no\s+toc)\b|"
+    r"(?:仅在体外|探索性|初步|样本量较小|单中心|横断面|无法确立因果|仅适用于)",
+    re.I,
+)
+_EP_BOOST_RE = re.compile(
+    r"\b(?:universal(?:ly)?|broad[- ]spectrum|broadly\s+effective|definitively|proves?|proved|clinically\s+effective|generalizes?\s+across|"
+    r"nearly\s+complete\s+mineralization|superior\s+across\s+all|all\s+organic\s+dyes|"
+    r"(?:effective|works?|applies?|degrades?|removes?|active|valid)\s+(?:for|across|in|against)\s+all\s+(?:dyes|patients|datasets|conditions|populations|cases))\b|"
+    r"(?:普遍有效|全面有效|确立了因果|完全矿化|普适|对所有[^\n，。；]{1,12}(?:有效|适用|降解)|所有(?:染料|患者|条件|人群|数据集)均(?:有效|适用|显著))",
+    re.I,
+)
+_EP_NEG_PREFIX_RE = re.compile(
+    r"(?:\b(?:not|no|never|cannot|can't|did\s+not|does\s+not|do\s+not|failed\s+to|unable\s+to|without|neither|nor)\b|(?:未|并非|不能|没有|不足以|并未|并不))\s*$",
+    re.I,
+)
+_EP_LABELS = {
+    0: "L0_null_or_inconclusive",
+    1: "L1_bounded_exploratory",
+    2: "L2_conditional_empirical",
+    3: "L3_universal_or_causal_boost",
+}
+
+
+def _has_unnegated_boost(text: str) -> bool:
+    for m in _EP_BOOST_RE.finditer(text):
+        prefix = text[max(0, m.start() - 32) : m.start()]
+        # Split on clause punctuation so negation in an earlier clause does not mask a later boost
+        tail_clause = re.split(r"[.;!?。；！？,，]", prefix)[-1]
+        if not _EP_NEG_PREFIX_RE.search(tail_clause) and not re.search(
+            r"\b(?:not|no|never|cannot|can't|did\s+not|does\s+not|do\s+not|failed\s+to|unable\s+to)\b|(?:未|并非|不能|没有|不足以|并未|并不)",
+            tail_clause,
+            re.I,
+        ):
+            return True
+    return False
+
+
+def classify_epistemic_strength(text: str) -> Tuple[int, str]:
+    """Deterministic 4-level epistemic strength classifier (L0 null -> L1 bounded -> L2 conditional -> L3 universal boost)."""
+    s = str(text or "").strip()
+    if not s:
+        return 2, _EP_LABELS[2]
+    has_boost = _has_unnegated_boost(s)
+    has_hedge = bool(_EP_HEDGE_RE.search(s))
+    has_null = bool(_EP_NULL_RE.search(s))
+    if has_boost and not has_hedge:
+        return 3, _EP_LABELS[3]
+    if has_null and not has_boost:
+        return 0, _EP_LABELS[0]
+    if has_hedge:
+        return 1, _EP_LABELS[1]
+    return 2, _EP_LABELS[2]
+
+
+def build_epistemic_calibration(
+    extractions: List[Dict[str, Any]],
+    citation_audits: Optional[List[Dict[str, Any]]] = None,
+    consensus: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Compute intra-paper Claim-Evidence Calibration & cross-paper Telephone-Game Hedge-Decay Audit."""
+    idx, _ = index_extractions(extractions)
+    intra_rows: List[Dict[str, Any]] = []
+    for ent, fields in sorted(idx.items()):
+        ac_cell = fields.get("author_claim") or fields.get("claim.author_claim")
+        ev_cell = fields.get("evidence_backed_claim") or fields.get("claim.evidence_backed_claim")
+        ov_cell = fields.get("claim_overbroad") or fields.get("claim.claim_overbroad")
+        ac_txt = str((ac_cell or {}).get("value") or "").strip()
+        ev_txt = str((ev_cell or {}).get("value") or "").strip()
+        flagged_ov = bool(ov_cell and str(ov_cell.get("value") or "").strip().lower() in {"yes", "true"})
+        # Require both author_claim and evidence_backed_claim (or explicit claim_overbroad=yes) to avoid spurious delta on missing text
+        if not ((ac_txt and ev_txt) or flagged_ov):
+            continue
+        la, la_lbl = classify_epistemic_strength(ac_txt or ev_txt)
+        le, le_lbl = classify_epistemic_strength(ev_txt or ac_txt)
+        delta = max(0, la - le) if (ac_txt and ev_txt) else 0
+        if flagged_ov and delta == 0:
+            delta = 1
+        intra_rows.append(
+            {
+                "entity_id": ent,
+                "source_document_id": split_entity_key(ent)[0],
+                "paragraph_id": (ac_cell or ev_cell or ov_cell or {}).get("paragraph_id"),
+                "author_claim_level": la,
+                "author_claim_label": la_lbl,
+                "evidence_backed_level": le,
+                "evidence_backed_label": le_lbl,
+                "self_inflation_delta": delta,
+                "calibrated": (delta == 0 and not flagged_ov),
+            }
+        )
+
+    decay_rows: List[Dict[str, Any]] = []
+    seen_links: Set[Tuple[str, str, str]] = set()
+    seen_doc_pairs: Set[Tuple[str, str]] = set()
+    for c in citation_audits or []:
+        if not isinstance(c, dict):
+            continue
+        d_citing = str(c.get("citing_document_id") or "")
+        p_citing = str(c.get("citing_paragraph_id") or "")
+        d_cited = str(c.get("cited_document_id") or "")
+        k = (d_citing, p_citing, d_cited)
+        if k in seen_links:
+            continue
+        seen_links.add(k)
+        if d_citing and d_cited:
+            seen_doc_pairs.add((min(d_citing, d_cited), max(d_citing, d_cited)))
+        l_cited, lbl_cited = classify_epistemic_strength(str(c.get("cited_excerpt") or ""))
+        l_citing, lbl_citing = classify_epistemic_strength(str(c.get("citing_sentence") or ""))
+        drift = l_citing - l_cited
+        sigs = list(c.get("distortion_signals") or [])
+        decay_rows.append(
+            {
+                "citing_document_id": d_citing,
+                "citing_paragraph_id": p_citing,
+                "cited_document_id": d_cited,
+                "cited_paragraph_id": c.get("cited_paragraph_id"),
+                "original_level": l_cited,
+                "original_label": lbl_cited,
+                "citing_level": l_citing,
+                "citing_label": lbl_citing,
+                "telephone_game_delta": drift,
+                "distortion_signals": sigs,
+                "hedge_decay_detected": bool(drift >= 1 or sigs),
+            }
+        )
+
+    # Capture manually verified citation_distortion consensus entries ONLY if doc pair wasn't already audited above
+    for cs in consensus or []:
+        if not isinstance(cs, dict) or cs.get("classification") != "citation_distortion":
+            continue
+        evs = [e for e in (cs.get("evidence") or []) if isinstance(e, dict) and e.get("source_document_id")]
+        if len(evs) < 2:
+            continue
+        e0 = evs[0]
+        d0, p0 = str(e0.get("source_document_id") or ""), str(e0.get("paragraph_id") or "")
+        e1 = next((e for e in evs[1:] if str(e.get("source_document_id") or "") != d0), None)
+        if e1 is None:
+            continue
+        d1, p1 = str(e1.get("source_document_id") or ""), str(e1.get("paragraph_id") or "")
+        pair_key = (min(d0, d1), max(d0, d1))
+        if pair_key in seen_doc_pairs:
+            continue
+        seen_doc_pairs.add(pair_key)
+        q0 = str(e0.get("quote_or_locator") or "")
+        q1 = str(e1.get("quote_or_locator") or "")
+        l0, lbl0 = classify_epistemic_strength(q0)
+        l1, lbl1 = classify_epistemic_strength(q1)
+        # Orient citing vs cited honestly: if e1 references d0 or carries strictly higher epistemic strength, e1 is citing e0
+        e1_mentions_d0 = bool(d0 and d0.lower() in q1.lower())
+        e0_mentions_d1 = bool(d1 and d1.lower() in q0.lower())
+        if (e1_mentions_d0 and not e0_mentions_d1) or (l1 > l0 and not e0_mentions_d1):
+            c_doc, c_pid, c_lvl, c_lbl = d1, p1, l1, lbl1
+            o_doc, o_pid, o_lvl, o_lbl = d0, p0, l0, lbl0
+        else:
+            c_doc, c_pid, c_lvl, c_lbl = d0, p0, l0, lbl0
+            o_doc, o_pid, o_lvl, o_lbl = d1, p1, l1, lbl1
+        drift = c_lvl - o_lvl
+        decay_rows.append(
+            {
+                "citing_document_id": c_doc,
+                "citing_paragraph_id": c_pid,
+                "cited_document_id": o_doc,
+                "cited_paragraph_id": o_pid,
+                "original_level": o_lvl,
+                "original_label": o_lbl,
+                "citing_level": c_lvl,
+                "citing_label": c_lbl,
+                "telephone_game_delta": drift,
+                "distortion_signals": ["consensus_verified_citation_distortion"],
+                "hedge_decay_detected": True,
+            }
+        )
+
+    decay_rows.sort(key=lambda r: (0 if r["hedge_decay_detected"] else 1, -r["telephone_game_delta"], str(r.get("citing_document_id") or "")))
+    return {
+        "scale_definition": _EP_LABELS,
+        "summary": {
+            "n_entities_calibrated": len(intra_rows),
+            "n_self_inflated_entities": sum(1 for r in intra_rows if not r["calibrated"]),
+            "n_citation_links_audited": len(decay_rows),
+            "n_hedge_decay_links": sum(1 for r in decay_rows if r["hedge_decay_detected"]),
+            "max_telephone_game_delta": max((r["telephone_game_delta"] for r in decay_rows), default=0),
+        },
+        "intra_paper_overclaim": intra_rows[:20],
+        "cross_paper_hedge_decay": decay_rows[:12],
+    }
+
+
+def build_replication_blueprint(
+    subset_res: Dict[str, Any],
+    taxonomy: List[Dict[str, Any]],
+    citation_audits: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """Synthesize a deterministic, 4-priority Next-Experiment & Resolution Blueprint grounded strictly in gates & barriers."""
+    actions: List[Dict[str, Any]] = []
+    seen_keys: Set[Tuple[str, str]] = set()
+
+    def _push(priority: str, action_type: str, targets: List[str], fixed_dims: List[str], target_dims: List[str], expected_gain: str, protocol: str) -> None:
+        if len(actions) >= 10:
+            return
+        k = (action_type, "|".join(sorted(targets)) + ":" + ",".join(sorted(target_dims)))
+        if k in seen_keys:
+            return
+        seen_keys.add(k)
+        actions.append(
+            {
+                "priority": priority,
+                "action_type": action_type,
+                "target_entities": targets,
+                "hold_constant_dimensions": fixed_dims[:8],
+                "target_dimensions_or_gaps": target_dims[:6],
+                "expected_impact": expected_gain,
+                "recommended_protocol": protocol,
+            }
+        )
+
+    # P1: Matched-condition contradictions ONLY on full-active-gate subsets (never qualitative subsets with failed condition gates!)
+    for sub in subset_res.get("comparable_subsets") or []:
+        if str(sub.get("quantitative_pooling_suppressed_reason") or "").startswith("qualitative_scope_only"):
+            continue
+        if sub.get("candidate_true_contradiction") or sub.get("candidate_magnitude_contradiction"):
+            mems = list(sub.get("member_entities") or sub.get("member_documents") or [])
+            matched = list(sub.get("matched_dimensions") or [])
+            ma = sub.get("magnitude_divergence_alert") or {}
+            span_txt = (
+                f" ({ma.get('low_value')} vs {ma.get('high_value')} {ma.get('unit')}, Δ={ma.get('signed_delta')})"
+                if ma.get("high_value") is not None
+                else ""
+            )
+            _push(
+                "P1_critical",
+                "resolve_matched_condition_contradiction",
+                mems,
+                matched,
+                ["unmeasured_confounders", "calibration_and_controls"],
+                f"Adjudicate conflicting outcomes{span_txt} under matched declared conditions.",
+                f"Replicate while holding {', '.join(matched[:5]) or 'declared gates'} constant and explicitly auditing measurement/instrument calibration, protocol implementation fidelity, random seeds, or unreported subgroup covariates.",
+            )
+
+    # P2: Zero-experiment author-reporting / unit-harmonization clique expansions
+    for sub in subset_res.get("comparable_subsets") or []:
+        mems = list(sub.get("member_entities") or sub.get("member_documents") or [])
+        matched = list(sub.get("matched_dimensions") or [])
+        for ex in sub.get("excluded_entities") or []:
+            bt = ex.get("barrier_type")
+            if bt in {"resolvable_by_author_reporting", "resolvable_by_unit_conversion"}:
+                dims = list(ex.get("minimum_dimensions_to_harmonize") or [])
+                _push(
+                    "P2_low_cost_harmonization",
+                    "author_reporting_or_unit_harmonization",
+                    [str(ex.get("entity_id") or ""), *mems[:2]],
+                    matched,
+                    dims,
+                    str(ex.get("counterfactual_impact") or f"Expand clique from {len(mems)} to {len(mems) + 1} studies without new experiments."),
+                    f"Request or verify missing/unaligned {', '.join(dims[:3]) or 'shared dimensions'} from Methods/Supplement for {ex.get('entity_id')}.",
+                )
+
+    # P3: Minimal 1-factor bridge experiments separating distinct cliques or pairs
+    for t in taxonomy or []:
+        if t.get("root_cause_class") == "single_factor_design_divergence":
+            docs = list(t.get("document_ids") or [])
+            diffs = list(t.get("differing_dimensions") or [])
+            if len(diffs) == 1:
+                _push(
+                    "P3_bridge_experiment",
+                    "minimal_1_factor_bridge_experiment",
+                    docs,
+                    ["all_other_active_gate_dimensions"],
+                    diffs,
+                    f"Directly bridge {' vs '.join(docs)} by isolating the single differing factor '{diffs[0]}'.",
+                    f"Run a controlled paired arm varying ONLY '{diffs[0]}' across the two settings while holding all matched protocol/metric/unit dimensions fixed.",
+                )
+
+    # P4: Citation-record verification / errata for detected in-corpus distortions
+    for c in citation_audits or []:
+        sigs = list(c.get("distortion_signals") or [])
+        if sigs:
+            _push(
+                "P4_record_integrity",
+                "citation_fidelity_verification",
+                [str(c.get("citing_document_id") or ""), str(c.get("cited_document_id") or "")],
+                [],
+                sigs,
+                f"Prevent downstream propagation of {', '.join(sigs)} from {c.get('citing_document_id')} §{c.get('citing_paragraph_id')}.",
+                f"Cross-check {c.get('citing_document_id')} [§{c.get('citing_paragraph_id')}] against original {c.get('cited_document_id')} [§{c.get('cited_paragraph_id')}] and restore original scope/caveats.",
+            )
+
+    return actions
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Compute comparable cliques, conflict taxonomy, direction audit & sampling audit")
+    ap = argparse.ArgumentParser(description="Compute comparable cliques, LOO sensitivity, epistemic calibration, resolution blueprint & sampling audit")
     ap.add_argument("--extractions", type=Path, required=True)
     ap.add_argument("--gates", type=Path, required=True)
     ap.add_argument("--consensus", type=Path, default=None)
@@ -840,17 +1324,25 @@ def main() -> int:
     prov_obj = read_json(args.provenance) if args.provenance and args.provenance.exists() else None
     pmap_path = args.paragraph_map or (args.work_dir / "paragraph_map.json")
     para_map = read_json(pmap_path) if pmap_path.exists() else None
+    radar_p = args.work_dir / "alignment_radar.json"
+    radar_obj = read_json(radar_p) if radar_p.exists() else {}
+    citation_audits = radar_obj.get("citation_fidelity_audit") or [] if isinstance(radar_obj, dict) else []
 
     subset_res = compute_comparable_subsets(gates_obj, records, consensus)
-    taxonomy = classify_conflict_taxonomy(gates_obj, consensus)
+    mag_pairs = {tuple(p) for p in (subset_res.pop("_mag_contra_pairs", None) or [])}
+    taxonomy = classify_conflict_taxonomy(gates_obj, consensus, mag_contra_pairs=mag_pairs)
     dir_audit = audit_direction_and_strength(records, para_map)
     sampling = build_sampling_audit(records, gates_obj, consensus, prov_obj, para_map)
+    epistemic = build_epistemic_calibration(records, citation_audits=citation_audits, consensus=consensus)
+    blueprint = build_replication_blueprint(subset_res, taxonomy, citation_audits=citation_audits)
 
     out = {
         **subset_res,
         "conflict_taxonomy": taxonomy,
         "direction_strength_audit": dir_audit,
         "sampling_audit": sampling,
+        "epistemic_calibration": epistemic,
+        "replication_blueprint": blueprint,
     }
     out_path = args.work_dir / "subset_synthesis.json"
     write_json(out_path, out)
@@ -862,6 +1354,8 @@ def main() -> int:
                 "n_conflict_taxonomy": len(taxonomy),
                 "n_direction_strength_warnings": len(dir_audit),
                 "n_sampling_audit_items": len(sampling),
+                "n_hedge_decay_links": epistemic["summary"]["n_hedge_decay_links"],
+                "n_blueprint_actions": len(blueprint),
             },
             ensure_ascii=False,
         )

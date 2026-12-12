@@ -1,28 +1,28 @@
-# Multi-Document Scientific Comparison & Conditional Consensus Skill (Multidoc 4.0)
+# Multi-Document Scientific Comparison & Conditional Consensus Skill (Multidoc 5.0)
 
-**Skill Name:** `two-level-alignment-conditional-consensus` (`v4.0.0`)  
+**Skill Name:** `two-level-alignment-conditional-consensus` (`v5.0.0`)  
 **Runtime:** Python 3 standard library only, 100% offline, domain-agnostic.
 
 ## Overview
 
-Comparing 2–10 research papers reliably requires surfacing alignment signals **before** extraction and enforcing strict comparability **after** extraction. Multidoc 4.0 structures multi-paper synthesis into a fast 4-step auditable workflow:
+Comparing 2–10 research papers reliably requires surfacing alignment signals **before** extraction and enforcing strict comparability, sensitivity, and epistemic calibration **after** extraction. Multidoc 5.0 structures multi-paper synthesis into a fast 4-step auditable workflow:
 
-1. **Pre-Extraction Cross-Document Alignment Radar & Citation-Fidelity Audit (`corpus_radar.py`, `segment_paragraphs.py`)**  
-   Immediately after segmentation, emits a compact `<= 6 KB` `/app/work/alignment_radar.md` surfacing per-paper `QUANT`/`NULL/NEG`/`LIMIT`/`COND/METH` cues, corpus-defined acronyms (`Methylene blue (MB)`), early unit/condition divergences, workorder question-to-paragraph maps, and an automated **In-Corpus Citation-Fidelity Audit** (`citation_fidelity_audit`) flagging `caveat_erasure`, `polarity_flip`, and `numeric_drift` with dual `(citing_pid -> cited_pid)` locators.
-2. **Two-Level Alignment & Acronym/Unit Equivalence Gates (`comparability_gate.py`)**  
-   Aligns papers onto a shared field schema (`field_dictionary.yaml`) with exact `(source_document_id, paragraph_id)` provenance and multi-arm (`arm_id`) isolation. Checks 9 default dimensions plus workorder dimensions with transparent corpus-acronym equivalence, conservative scientific aliases, and physical-unit normalization across numeric dimensions (`0.1 g/L` <-> `100 mg/L`, `%` <-> `fraction`, `1 h` <-> `60 min`).
-3. **Comparable Cliques, Counterfactual Harmonization Barriers & Mermaid Topology (`comparable_subsets.py`, `render_report.py`)**  
-   Enumerates maximal comparable cliques via Bron–Kerbosch, computes unit-aligned descriptive ranges (`min`, `median`, `max`) **only** inside gate-passing non-contradicted cliques, classifies every excluded study's **Counterfactual Harmonization Barrier** (`resolvable_by_unit_conversion`, `resolvable_by_author_reporting`, `irreducible_experimental_divergence`), and renders a syntax-safe Mermaid comparability graph (`flowchart LR`) in `comparison_report.md`.
-4. **Corpus Hygiene, 5-Class Conflict Taxonomy, P-Bound Grounding & Incremental Updates (`corpus_hygiene.py`, `verify_provenance.py`, `validate_consensus.py`, `incremental_update.py`)**  
-   Flags preprint/journal duplicates and TF-IDF off-topic outliers, blocks pseudo-agreement on duplicate versions, verifies scientific notation and p-value inequality bounds (`p < 0.01` vs `p = 0.003`), exports a stratified `sampling_audit` pack with `char_span`, and supports incremental paper addition without re-extracting prior papers.
+1. **Multimodal XML Fidelity, Pre-Extraction Alignment Radar & Citation-Fidelity Audit (`segment_paragraphs.py`, `corpus_radar.py`)**  
+   Preserves JATS XML `<table-wrap>` as pipe-delimited Markdown rows, scientific `<sup>`/`<sub>` notation (`10^-4`, `TiO2`), and `<disp-formula>` blocks; tracks headings across `.md`/`.txt`/`.pdf` to exclude bibliography noise; emits a strictly `<= 6 KB` UTF-8 `/app/work/alignment_radar.md` with per-paper `QUANT`/`NULL/NEG`/`LIMIT`/`COND/METH` cues, unambiguous corpus acronyms, question evidence maps, and an automated **In-Corpus Citation-Fidelity Audit** (`citation_fidelity_audit`).
+2. **Ultra-Compact Paper Card Extraction & Dimension-Scoped Acronym/Unit Gates (`common.py`, `comparability_gate.py`)**  
+   Supports compact per-paper cards (`fields: {fp: [value, pid, quote]}` + `arms[]`) alongside full cell lists, saving ~55–60% extraction output tokens. Evaluates 9 default + workorder dimensions with dimension-scoped scientific aliases, corpus acronyms, and Unicode physical-unit conversions (`0.1 g/L` ↔ `100 mg/L`, `100 μg/L` ↔ `0.1 mg/L`, `25 °C` ↔ `298.15 K`) while strictly honoring explicit `comparable_key`.
+3. **Comparable Cliques, Magnitude Contradiction Detection, LOO Sensitivity & Small-Study Skew (`comparable_subsets.py`)**  
+   Enumerates maximal comparable cliques via Bron–Kerbosch (arm-isolated), automatically blocks accidental pooling on **matched-condition magnitude contradictions** (e.g., `95%` vs `41%` even when both report positive direction), and inside valid `k >= 3` cliques computes deterministic **IQR**, **CV%**, **Leave-One-Out (LOO) median shifts**, and **sample-size-weighted small-study skew**.
+4. **Epistemic Calibration (Telephone-Game Hedge Decay), Counterfactual Barriers, Mermaid Topology & 4-Priority Resolution Blueprint (`comparable_subsets.py`, `render_report.py`, `assemble_result.py`)**  
+   Scores intra-paper overclaiming and cross-paper **Telephone-Game Hedge Decay** on a 4-level epistemic scale (`L0`–`L3`), classifies excluded-study counterfactual barriers, renders syntax-safe Mermaid topology, generates a 4-priority **Experimental Replication & Resolution Blueprint** (`replication_blueprint`), hydrates real PDF `page`/`section`/`evidence_modality`, and exports **4 deliverables**: `result.json`, `comparison_report.md`, standalone `evidence_cards.md`, and `comparison_matrix.csv`.
 
 ## Quickstart & Verification
 
 ```bash
-# Run 15-test regression suite
+# Run 18-test regression suite
 python3 -B scripts/self_test.py
 
-# Run 8-scenario offline 3-way synthetic ablation + 4 live Multidoc 4.0 probes
+# Run 8-scenario offline 3-way synthetic ablation + 7 live Multidoc 4.0/5.0 probes
 python3 -B scripts/eval_benchmark.py
 ```
 

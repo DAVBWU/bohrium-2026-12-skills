@@ -491,12 +491,93 @@ def run_ablation() -> Dict[str, Any]:
         and any(x.get("type") == "reported_numeric_not_in_paragraph" for x in pv_bound_bad["issues"])
     )
 
+    # Probe 5: Multidoc 5.0 — Matched-condition magnitude contradiction guard (blocks silent pooling of 95% vs 41% even when both are positive!)
+    mag_ext = [
+        {"source_document_id": "M1", "field_path": "condition.pollutant", "value": "RhB", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "M1", "field_path": "metric.metric_value", "value": 95, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "M1", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "M2", "field_path": "condition.pollutant", "value": "RhB", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "M2", "field_path": "metric.metric_value", "value": 41, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "M2", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+    ]
+    mag_idx, _ = comparability_gate.index_extractions(mag_ext)
+    mag_rows = comparability_gate.gate_pair("M1", "M2", mag_idx, ["pollutant", "units"])
+    mag_sub = comparable_subsets.compute_comparable_subsets({"comparability_gates": mag_rows, "entities_compared": ["M1", "M2"]}, mag_ext)["comparable_subsets"][0]
+    probe_mag_ok = bool(
+        mag_sub.get("candidate_magnitude_contradiction") is True
+        and mag_sub.get("quantitative_pooling_allowed") is False
+        and (mag_sub.get("magnitude_divergence_alert") or {}).get("signed_delta") == 54.0
+    )
+
+    # Probe 6: Multidoc 5.0 — Leave-One-Out (LOO) sensitivity & small-study sample-size skew inside valid k=3 clique
+    loo_ext = [
+        {"source_document_id": "L1", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L1", "field_path": "data.sample_size", "value": 15, "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L1", "field_path": "metric.metric_value", "value": 96, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L1", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L2", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L2", "field_path": "data.sample_size", "value": 200, "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L2", "field_path": "metric.metric_value", "value": 74, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L2", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L3", "field_path": "condition.pollutant", "value": "MB", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L3", "field_path": "data.sample_size", "value": 180, "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L3", "field_path": "metric.metric_value", "value": 76, "unit": "%", "paragraph_id": "p1", "confidence": "reported"},
+        {"source_document_id": "L3", "field_path": "conclusion.conclusion_direction", "value": "positive", "paragraph_id": "p1", "confidence": "reported"},
+    ]
+    loo_idx, _ = comparability_gate.index_extractions(loo_ext)
+    loo_rows = (
+        comparability_gate.gate_pair("L1", "L2", loo_idx, ["pollutant", "units"])
+        + comparability_gate.gate_pair("L1", "L3", loo_idx, ["pollutant", "units"])
+        + comparability_gate.gate_pair("L2", "L3", loo_idx, ["pollutant", "units"])
+    )
+    loo_sub = comparable_subsets.compute_comparable_subsets({"comparability_gates": loo_rows, "entities_compared": ["L1", "L2", "L3"]}, loo_ext)["comparable_subsets"][0]
+    loo_sens = (loo_sub.get("within_subset_quantitative_summary") or {}).get("clique_sensitivity") or {}
+    probe_loo_ok = bool(
+        loo_sub.get("quantitative_pooling_allowed") is True
+        and isinstance(loo_sens.get("leave_one_out"), list) and len(loo_sens["leave_one_out"]) == 3
+        and isinstance(loo_sens.get("sample_size_weighted_check"), dict)
+        and loo_sens["sample_size_weighted_check"]["sample_size_weighted_mean"] < 80.0
+    )
+
+    # Probe 7: Multidoc 5.0 — Epistemic Telephone-Game Hedge Decay & 4-Priority Replication Blueprint
+    ep_p = comparable_subsets.build_epistemic_calibration(
+        [
+            {"source_document_id": "Smith2022", "field_path": "author_claim", "value": "Catalyst M universally removes all organic dyes.", "paragraph_id": "p2", "confidence": "reported"},
+            {"source_document_id": "Smith2022", "field_path": "evidence_backed_claim", "value": "In vitro pilot study tested only MB (n=18).", "paragraph_id": "p2", "confidence": "reported"},
+        ],
+        citation_audits=radar_p["citation_fidelity_audit"],
+    )
+    bp_p = comparable_subsets.build_replication_blueprint(
+        {"comparable_subsets": [mag_sub]},
+        [{"document_ids": ["P1", "P4"], "root_cause_class": "single_factor_design_divergence", "differing_dimensions": ["pollutant"]}],
+        citation_audits=radar_p["citation_fidelity_audit"],
+    )
+    probe_ep_bp_ok = bool(
+        ep_p["summary"]["n_self_inflated_entities"] == 1
+        and ep_p["summary"]["n_hedge_decay_links"] >= 1
+        and ep_p["summary"]["max_telephone_game_delta"] >= 2
+        and any(b["priority"] == "P1_critical" for b in bp_p)
+        and any(b["priority"] == "P3_bridge_experiment" for b in bp_p)
+        and any(b["priority"] == "P4_record_integrity" for b in bp_p)
+    )
+
     probes = {
         "citation_fidelity_radar_ok": probe_radar_ok,
         "acronym_and_unit_equivalence_ok": probe_equiv_ok,
         "counterfactual_barrier_and_mermaid_ok": probe_barrier_mermaid_ok,
         "pvalue_bound_grounding_ok": probe_pbound_ok,
-        "all_probes_pass": probe_radar_ok and probe_equiv_ok and probe_barrier_mermaid_ok and probe_pbound_ok,
+        "magnitude_contradiction_guard_ok": probe_mag_ok,
+        "loo_sensitivity_and_sample_skew_ok": probe_loo_ok,
+        "epistemic_hedge_decay_and_blueprint_ok": probe_ep_bp_ok,
+        "all_probes_pass": (
+            probe_radar_ok
+            and probe_equiv_ok
+            and probe_barrier_mermaid_ok
+            and probe_pbound_ok
+            and probe_mag_ok
+            and probe_loo_ok
+            and probe_ep_bp_ok
+        ),
     }
 
     n = len(results)

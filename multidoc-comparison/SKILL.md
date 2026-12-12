@@ -2,19 +2,23 @@
 name: two-level-alignment-conditional-consensus
 description: >
   Compare and synthesize 2+ research papers using a pre-extraction
-  Cross-Document Alignment Radar, automated in-corpus Citation-Fidelity Audit,
-  shared field definitions, corpus-grounded acronym & unit comparability gates,
-  Bron-Kerbosch maximal comparable cliques with counterfactual harmonization
-  barriers and Mermaid topology, provenance/numeric grounding checks, and
-  conditional consensus (true_agreement, false_conflict, true_contradiction,
-  citation_distortion, unreported_or_unknowable). Use when building a
-  comparison matrix with exact source_document_id and paragraph_id, checking
-  comparability before any pooling, separating author claims from
-  evidence-backed claims, or auditing cross-paper citation fidelity. Do not
-  use for single-paper summaries or side-by-side abstracts without gates.
+  Cross-Document Alignment Radar, automated in-corpus Citation-Fidelity &
+  Telephone-Game Hedge-Decay Audit, XML table/formula fidelity with
+  auto-hydrated page/modality provenance, ultra-compact Paper Card extraction,
+  corpus-grounded acronym & unit comparability gates, Bron-Kerbosch maximal
+  comparable cliques with matched-condition magnitude contradiction detection,
+  Leave-One-Out (LOO) sensitivity & small-study skew diagnostics,
+  counterfactual harmonization barriers, Mermaid topology, an actionable
+  4-priority Experimental Resolution Blueprint, and conditional consensus
+  (true_agreement, false_conflict, true_contradiction, citation_distortion,
+  unreported_or_unknowable). Use when building a comparison matrix with exact
+  source_document_id and paragraph_id, checking comparability before any
+  pooling, auditing cross-paper citation fidelity, or generating reusable
+  cross-document evidence cards. Do not use for single-paper summaries or
+  side-by-side abstracts without gates.
 ---
 
-# Two-Level Alignment + Conditional Consensus (Multidoc 4.0)
+# Two-Level Alignment + Conditional Consensus (Multidoc 5.0)
 
 **First action:** Read `/input/comparison-workorder.json` and/or `/input/case.json` (`output_contract`) and `/input/task.md` verbatim. Record every required output filename, top-level JSON key, authoritative `source_document_id`, extra comparability dimension, and comparison question so no contract key is left `null` or empty.
 
@@ -43,27 +47,28 @@ Inspect **only** the compact reader files (never dump raw `/app/work/paragraph_m
 - **PDFs (`pdf_needs_runtime_parse` / `pdf_low_text_density_possible_scan`):** Run environment `pdf-text` / `pdf-render` / `ocr`, save to `/app/work/<doc_id>.txt`, and ingest via `segment_paragraphs.py --work-dir /app/work --ingest-text <source_document_id> /app/work/<doc_id>.txt` (automatically refreshes `alignment_radar.md` and `indexed_docs/`).
 - **Fewer than 2 relevant documents:** Set `--status refused` (or `unknowable`), state why in `--reason`, write `result.json`, and stop.
 
-### Step 2 — Extract Level-1 common-field shards per paper
+### Step 2 — Extract Level-1 common-field shards per paper (Ultra-Compact Paper Card preferred)
 
-Using `field_dictionary.yaml` and `/app/work/alignment_radar.md`, read each `/app/work/indexed_docs/<doc_id>.txt` and write one JSON shard per paper into `/app/work/extractions/<source_document_id>.json`:
+Using `field_dictionary.yaml` and `/app/work/alignment_radar.md`, read each `/app/work/indexed_docs/<doc_id>.txt` (JATS XML tables are already formatted as pipe-delimited Markdown rows with `<sup>`/`<sub>` preserved) and write **one compact Paper Card JSON per paper** into `/app/work/extractions/<source_document_id>.json`:
 
 ```json
 {
   "source_document_id": "<exact authoritative id>",
-  "cells": [
-    {
-      "arm_id": "default",
-      "field_path": "metric.metric_value",
-      "value": 95,
-      "unit": "%",
-      "definition_or_operationalization": "exact definition from paper",
-      "paragraph_id": "<exact native paragraph_id from [§...]>",
-      "quote_or_locator": "<short verbatim quote from that paragraph>",
-      "confidence": "reported"
-    }
-  ]
+  "fields": {
+    "object.object_name": ["photocatalytic_dye_removal", "<pid>", "<short verbatim quote>"],
+    "data.sample_size": [120, "<pid>", "<short verbatim quote>"],
+    "condition.protocol": {"v": "UV 365nm, 60 min", "key": "uv365|60min", "pid": "<pid>", "q": "<quote>"},
+    "metric.metric_value": {"v": 95, "u": "%", "pid": "<pid>", "q": "<quote>", "def": "exact operationalization"},
+    "conclusion.conclusion_direction": ["positive", "<pid>", "<quote>"],
+    "author_claim": ["<claim as stated>", "<pid>", "<quote>"],
+    "evidence_backed_claim": ["<bounded claim>", "<pid>", "<quote>"],
+    "claim_scope": ["<boundary conditions>", "<pid>", "<quote>"],
+    "claim_overbroad": {"v": "no", "pid": "<pid>", "q": "<quote>", "reason": "scope matches tested data"}
+  }
 }
 ```
+
+*(Shorthand `[value, pid, quote]` auto-sets `confidence="reported"` or `"unreported"` when `value` is `null`; pass 4th item `"inferred"` or a dict `{"v","u","pid","q","key","def","conf"}` when needed. For multi-arm papers, add `"arms": [{"arm_id": "armA", "fields": {...}}]`. Legacy full `{"cells": [...]}` shards remain 100% supported. `assemble_result.py` automatically hydrates real PDF `page`, `section`, and `evidence_modality` from `paragraph_map.json` — never fabricate PDF page numbers.)*
 
 Extraction rules:
 - Cover all 7 field groups (`object`, `data`, `method`, `condition`, `metric`, `conclusion`, `limitation`), plus `author_claim`, `evidence_backed_claim`, `claim_scope`, and `claim_overbroad` (`yes` | `no` | `unknowable` + `reason`). Pay special attention to `NULL/NEG` and `LIMIT` cues in `alignment_radar.md` so non-significant findings and boundary limits are never dropped.
@@ -111,9 +116,9 @@ Inspect stdout (`ok`, `blocking_reasons`, `repair_hints`) and `verification` / `
 2. **`multi_document_matrix_schema`**: `>= 2` distinct base documents, 0 matrix schema errors.
 3. **`provenance_and_quote_grounding`**: Native `paragraph_id` & quotes verified against `paragraph_map.json`, 0 hard provenance errors.
 4. **`numeric_grounding`**: All `confidence == "reported"` numerics verified against cited paragraphs (including scientific notation, APA decimals, and p-value inequality bounds like `p < 0.01` vs `p = 0.003`).
-5. **`comparability_gates_and_no_illegal_pooling`**: Pairwise gates (with corpus acronym & physical-unit equivalence), Bron–Kerbosch `comparable_subsets`, counterfactual harmonization barriers, Mermaid comparability topology, and 5-class `conflict_taxonomy` computed; `anti_pooling_violations == 0`.
+5. **`comparability_gates_and_no_illegal_pooling`**: Pairwise gates (with corpus acronym & physical-unit equivalence), Bron–Kerbosch `comparable_subsets` with automatic matched-condition **magnitude contradiction detection** and **LOO sensitivity + small-study skew**, counterfactual harmonization barriers, Mermaid comparability topology, 5-class `conflict_taxonomy`, `epistemic_calibration` (intra-paper overclaim + cross-paper hedge decay), and 4-priority `replication_blueprint` computed; `anti_pooling_violations == 0`.
 6. **`question_scoped_consensus_legality`**: All workorder questions covered; `true_agreement` / `true_contradiction` pass every `required_gate_dimensions`; `citation_distortion` cites both papers (cross-checked with `citation_fidelity_audit`); 0 hard consensus errors.
-7. **`claim_audit_and_report_exports`**: Over-broad claims collected in `claim_overbroad_audit`, uncertainties & `sampling_audit` declared, and `result.json`, `comparison_report.md`, `comparison_matrix.csv` written.
+7. **`claim_audit_and_report_exports`**: Over-broad claims collected in `claim_overbroad_audit`, uncertainties & `sampling_audit` declared, real PDF `page`/`section`/`evidence_modality` hydrated, and `result.json`, `comparison_report.md`, `evidence_cards.md`, `comparison_matrix.csv` written.
 
 ## Failure modes
 

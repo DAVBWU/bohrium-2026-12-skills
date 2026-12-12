@@ -1,7 +1,7 @@
 # Multi-Document Comparison & Conditional Consensus Report — `EXAMPLE-SYN-SOC-001`
 
 - **Method**: `two-level-alignment-conditional-consensus`
-- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_4_0
+- **Run Status**: `success` (parse=`ok`, case=`complete`) — example_reproducible_multidoc_5_0
 - **Example Tag**: `EXAMPLE_ONLY_transfer_social`
 - **Deterministic Provenance Verification**: ID verified `49/49` cells (`100.0%`), Quote grounded `49/49`, Reported numerics grounded `3/3`
 
@@ -19,7 +19,7 @@
 
 ## 1. Synthesis Summary (Derived Strictly From Tables & Gates)
 
-Cross-study education tutoring synthesis derived strictly from verified matrix, comparability gates, counterfactual barriers, and conditional consensus.
+Cross-study education tutoring synthesis derived strictly from verified matrix, comparability gates, magnitude divergence & counterfactual barriers, epistemic calibration, replication blueprint, and conditional consensus.
 
 ## 2. Level-1 Common-Field Comparison Matrix
 
@@ -92,8 +92,8 @@ flowchart LR
 
 | Subset | Members | Matched Dimensions | Direction Concordance | Within-Subset Numeric Summary | Excluded & Counterfactual Barrier |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `subset_01` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average) | `EXAMPLE_survey_S2` ([irreducible_experimental_divergence] metric:not_comparable, units:not_comparable, budget:not_comp… |
-| `subset_02` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S2`, `EXAMPLE_survey_S3` | `task` | 🔴 `unanimous_positive` | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
+| `subset_01` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population`, `task`, `units` | 🔴 `unanimous_positive` | suppressed (true_contradiction_do_not_pool_or_average; Δ=6.0 points_0_100 (1.083×)) | `EXAMPLE_survey_S2` ([irreducible_experimental_divergence] metric:not_comparable, units:not_comparable, budget:not_comp… |
+| `subset_02` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S2`, `EXAMPLE_survey_S3` | `task` | unanimous_positive | suppressed (qualitative_scope_only_active_condition_gates_failed) | — |
 
 ### Conflict Root-Cause Taxonomy
 
@@ -134,7 +134,25 @@ flowchart LR
   - `EXAMPLE_survey_S3` `[§EXAMPLE_survey_S3:p012]`: "nearly doubles math mastery within two weeks"
   - `EXAMPLE_survey_S1` `[§EXAMPLE_survey_S1:p010]`: "78 ... 71"
 
-## 5. Stratified Spot-Check Sampling Audit (`7` High-Risk & Stratified Cells)
+## 5. Epistemic Claim-Evidence Calibration & Hedge-Decay Audit (Self-Inflated: `0`, Hedge-Decay Links: `1`)
+
+| Entity | Author Claim Level | Evidence-Backed Level | Self-Inflation ΔL | Calibrated |
+| :--- | :--- | :--- | :---: | :---: |
+| `EXAMPLE_survey_S1` (`§EXAMPLE_survey_S1:p012`) | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | yes |
+| `EXAMPLE_survey_S2` (`§EXAMPLE_survey_S2:p012`) | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | yes |
+| `EXAMPLE_survey_S3` (`§EXAMPLE_survey_S3:p012`) | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | yes |
+
+| Citation Link | Cited Original Level | Citing Text Level | Telephone-Game ΔL | Hedge Decay |
+| :--- | :--- | :--- | :---: | :---: |
+| `EXAMPLE_survey_S3` `§EXAMPLE_survey_S3:p012` → `EXAMPLE_survey_S1` `§EXAMPLE_survey_S1:p010` | `L2_conditional_empirical` | `L2_conditional_empirical` | `+0` | 🔴 yes |
+
+## 6. Actionable Experimental Replication & Resolution Blueprint
+
+| Priority | Action Type | Target Studies | Hold Constant | Target Factor / Gap | Recommended Protocol |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `P1_critical` | `resolve_matched_condition_contradiction` | `EXAMPLE_survey_S1`, `EXAMPLE_survey_S3` | `budget`, `metric`, `protocol`, `sample_population` | `unmeasured_confounders`, `calibration_and_controls` | Replicate while holding budget, metric, protocol, sample_population, task constant and explicitly auditing measurement/… |
+
+## 7. Stratified Spot-Check Sampling Audit (`7` High-Risk & Stratified Cells)
 
 | Stratum | Document | Paragraph | Ref | Recorded Value | Char Span | Source Snippet |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -146,7 +164,7 @@ flowchart LR
 | `stratified_reported_numeric` | `EXAMPLE_survey_S2` | `§EXAMPLE_survey_S2:p010` | `metric.metric_value` | 3.4 | `[0, 23]` | Bootcamp GPA mean = 3.4; comparison mean = |
 | `stratified_reported_numeric` | `EXAMPLE_survey_S3` | `§EXAMPLE_survey_S3:p010` | `metric.metric_value` | 72 | `[0, 17]` | Tutored mean = 72 (SD 8); control mea |
 
-## 6. Uncertainties, Anomalies & Human Handoff
+## 8. Uncertainties, Anomalies & Human Handoff
 
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S1`, `data.dataset_version`, `§EXAMPLE_survey_S1:p008`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S1.
 - **`unreported_matrix_field`** (`EXAMPLE_survey_S2`, `data.dataset_version`, `§EXAMPLE_survey_S2:p006`): Field 'data.dataset_version' is unreported in EXAMPLE_survey_S2.
